@@ -10940,3 +10940,17 @@ html.dark body .referrals-management-page table tbody td p { color:#cbd5e1 !impo
 html.dark body .referrals-management-page h1, html.dark body .referrals-management-page h2 { color:#f8fafc !important; }
 html.dark body .referrals-management-page button[aria-label="Previous page"], html.dark body .referrals-management-page button[aria-label="Next page"] { background:#1c304d !important; border-color:#506585 !important; color:#ffffff !important; }
 /* END REFERRALS ADMIN THEME FIX */
+
+
+/* FIX: Sidebar hover text and icon visibility */
+html:not(.dark) body .dw-dashboard-shell aside a:not([aria-current='page']):hover,
+html:not(.dark) body .dw-dashboard-shell aside button:hover:not([class*='!bg-blue-600']) {
+  background: #dbeafe !important;
+  color: #1e40af !important;
+}
+
+html:not(.dark) body .dw-dashboard-shell aside a:not([aria-current='page']):hover *,
+html:not(.dark) body .dw-dashboard-shell aside button:hover:not([class*='!bg-blue-600']) * {
+  color: #1e40af !important;
+}
+

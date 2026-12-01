@@ -1,3 +1,4 @@
+﻿
 "use client";
 
 import { useState } from "react";
@@ -20,6 +21,13 @@ import {
   X,
   GraduationCap,
   Globe,
+  ChevronDown,
+  Map,
+  ArrowUpCircle,
+  Bot,
+  ClipboardList,
+  HandCoins,
+  CheckCircle,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import ThemeToggle from "@/components/theme/ThemeToggle";
@@ -45,11 +53,32 @@ const learnerItems: NavItem[] = [
   { label: "Learning Progress", href: "/progress", icon: ChartNoAxesCombined },
   { label: "My Account", href: "/account", icon: UserRound },
   { label: "Payments", href: "/payment", icon: Wallet },
-  { label: "Wallets", href: "/dashboard/wallets", icon: Coins },
-  { label: "Franchise", href: "/dashboard/franchise", icon: Building2 },
-  { label: "My Rewards", href: "/dashboard/rewards", icon: Gift },
   { label: "Invite & Earn", href: "/dashboard/inviteandearn", icon: Users },
   { label: "Activity", href: "/dashboard/activity", icon: Activity },
+];
+
+const walletItems: NavItem[] = [
+  { label: "My Wallets", href: "/dashboard/wallets", icon: Coins },
+  { label: "Reward", href: "/dashboard/rewards", icon: Gift },
+  { label: "Tour", href: "/dashboard/tour", icon: Map },
+  { label: "Upgrade", href: "/dashboard/upgrade", icon: ArrowUpCircle },
+  { label: "AI Community", href: "/dashboard/ai-community", icon: Bot },
+  { label: "Spil Entry", href: "/dashboard/spil-entry", icon: ClipboardList },
+  { label: "Loan", href: "/dashboard/loan", icon: HandCoins },
+  { label: "Activation", href: "/dashboard/activation", icon: CheckCircle },
+];
+
+const franchiseItems: NavItem[] = [
+  {
+    label: "My Franchise",
+    href: "/dashboard/franchise",
+    icon: LayoutDashboard,
+  },
+  {
+    label: "Buy Franchise",
+    href: "/dashboard/franchise/buy",
+    icon: Building2,
+  },
 ];
 
 const adminItems: NavItem[] = [
@@ -65,11 +94,40 @@ export default function DashboardShell({
   isAdmin,
 }: DashboardShellProps) {
   const pathname = usePathname();
+
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const [walletOpen, setWalletOpen] = useState(() =>
+    walletItems.some(
+      (item) =>
+        pathname === item.href ||
+        pathname.startsWith(`${item.href}/`)
+    )
+  );
+
+  const [franchiseOpen, setFranchiseOpen] = useState(() =>
+    franchiseItems.some(
+      (item) =>
+        pathname === item.href ||
+        pathname.startsWith(`${item.href}/`)
+    )
+  );
+
+  function getNavClass(active: boolean) {
+  return `flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold transition-colors duration-200 ${
+    active
+      ? "!bg-blue-600 !text-white shadow-md shadow-blue-600/20"
+      : "!bg-transparent !text-slate-700 hover:!bg-blue-100 hover:!text-blue-800 dark:!text-slate-300 dark:hover:!bg-slate-800 dark:hover:!text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+  }`;
+}
 
   function isActive(href: string) {
     if (href === "/dashboard") return pathname === href;
-    return pathname === href || pathname.startsWith(`${href}/`);
+
+    return (
+      pathname === href ||
+      pathname.startsWith(`${href}/`)
+    );
   }
 
   function renderNavItem(item: NavItem) {
@@ -82,17 +140,21 @@ export default function DashboardShell({
         href={item.href}
         onClick={() => setMobileOpen(false)}
         aria-current={active ? "page" : undefined}
-        className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold transition ${
-          active
-            ? "bg-blue-600 text-white shadow-md shadow-blue-600/20"
-            : "text-slate-600 hover:bg-slate-100 hover:text-blue-700 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
-        }`}
+        className={getNavClass(active)}
       >
         <Icon size={19} className="shrink-0" />
         <span>{item.label}</span>
       </Link>
     );
   }
+
+  const walletActive = walletItems.some((item) =>
+    isActive(item.href)
+  );
+
+  const franchiseActive = franchiseItems.some((item) =>
+    isActive(item.href)
+  );
 
   const sidebar = (
     <div className="flex h-full flex-col">
@@ -105,6 +167,7 @@ export default function DashboardShell({
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white">
             <GraduationCap size={23} />
           </span>
+
           <span>
             <span className="block text-base font-black tracking-tight text-slate-900 dark:text-white">
               DIGITAL WORLD
@@ -133,14 +196,74 @@ export default function DashboardShell({
           LEARNING
         </p>
 
-        {learnerItems.map(renderNavItem)}
+        {learnerItems.slice(0, 5).map(renderNavItem)}
+
+        {/* WALLET PARENT MENU */}
+        <button
+          type="button"
+          onClick={() => setWalletOpen((open) => !open)}
+          aria-expanded={walletOpen}
+          className={`w-full ${getNavClass(walletActive)}`}
+        >
+          <Wallet size={19} className="shrink-0" />
+
+          <span className="flex-1 text-left">
+            Wallet
+          </span>
+
+          <ChevronDown
+            size={17}
+            className={`transition-transform ${
+              walletOpen ? "rotate-180" : ""
+            }`}
+          />
+        </button>
+
+        {/* WALLET SUBMENU */}
+        {walletOpen && (
+          <div className="ml-3 space-y-1 border-l-2 border-slate-200 pl-3 dark:border-slate-700">
+            {walletItems.map(renderNavItem)}
+          </div>
+        )}
+
+        {/* FRANCHISE PARENT MENU */}
+        <button
+          type="button"
+          onClick={() => setFranchiseOpen((open) => !open)}
+          aria-expanded={franchiseOpen}
+          className={`w-full ${getNavClass(franchiseActive)}`}
+        >
+          <Building2 size={19} className="shrink-0" />
+
+          <span className="flex-1 text-left">
+            Franchise
+          </span>
+
+          <ChevronDown
+            size={17}
+            className={`transition-transform ${
+              franchiseOpen ? "rotate-180" : ""
+            }`}
+          />
+        </button>
+
+        {/* FRANCHISE SUBMENU */}
+        {franchiseOpen && (
+          <div className="ml-3 space-y-1 border-l-2 border-slate-200 pl-3 dark:border-slate-700">
+            {franchiseItems.map(renderNavItem)}
+          </div>
+        )}
+
+        {learnerItems.slice(5).map(renderNavItem)}
 
         {isAdmin && (
           <>
             <div className="my-5 border-t border-slate-200 dark:border-slate-800" />
+
             <p className="mb-3 px-3 text-[10px] font-extrabold tracking-[0.18em] text-slate-400">
               ADMINISTRATION
             </p>
+
             {adminItems.map(renderNavItem)}
           </>
         )}
@@ -151,9 +274,11 @@ export default function DashboardShell({
           <p className="truncate text-sm font-bold text-slate-900 dark:text-white">
             {userName}
           </p>
+
           <p className="mt-1 truncate text-xs text-slate-500 dark:text-slate-400">
             {userEmail || "Digital World member"}
           </p>
+
           <p className="mt-2 text-[10px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">
             {role.replaceAll("_", " ")}
           </p>
@@ -161,7 +286,7 @@ export default function DashboardShell({
 
         <Link
           href="/"
-          className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+          className={getNavClass(false)}
         >
           <Globe size={18} />
           Visit Website
@@ -172,12 +297,12 @@ export default function DashboardShell({
 
   return (
     <div className="dw-dashboard-shell">
-      {/* Desktop sidebar */}
+      {/* DESKTOP SIDEBAR */}
       <aside className="dw-dashboard-sidebar fixed inset-y-0 left-0 z-40 hidden w-[260px] border-r lg:block">
         {sidebar}
       </aside>
 
-      {/* Mobile sidebar */}
+      {/* MOBILE SIDEBAR */}
       {mobileOpen && (
         <>
           <button
@@ -186,6 +311,7 @@ export default function DashboardShell({
             onClick={() => setMobileOpen(false)}
             className="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-sm lg:hidden"
           />
+
           <aside className="dw-dashboard-sidebar fixed inset-y-0 left-0 z-50 w-[285px] max-w-[85vw] border-r shadow-2xl lg:hidden">
             {sidebar}
           </aside>
@@ -209,6 +335,7 @@ export default function DashboardShell({
               <p className="truncate text-sm font-bold text-slate-900 dark:text-white sm:text-base">
                 Welcome, {userName}
               </p>
+
               <p className="hidden text-xs text-slate-500 dark:text-slate-400 sm:block">
                 Your Digital World learning workspace
               </p>
@@ -224,6 +351,7 @@ export default function DashboardShell({
                 Payment Verification
               </Link>
             )}
+
             <ThemeToggle />
             <LogoutButton />
           </div>
@@ -236,3 +364,5 @@ export default function DashboardShell({
     </div>
   );
 }
+
+

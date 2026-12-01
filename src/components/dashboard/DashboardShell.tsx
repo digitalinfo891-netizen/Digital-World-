@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -12,6 +12,8 @@ import {
   Gift,
   Users,
   Activity,
+  Coins,
+  Building2,
   ShieldCheck,
   ClipboardCheck,
   Menu,
@@ -43,6 +45,8 @@ const learnerItems: NavItem[] = [
   { label: "Learning Progress", href: "/progress", icon: ChartNoAxesCombined },
   { label: "My Account", href: "/account", icon: UserRound },
   { label: "Payments", href: "/payment", icon: Wallet },
+  { label: "Wallets", href: "/dashboard/wallets", icon: Coins },
+  { label: "Franchise", href: "/dashboard/franchise", icon: Building2 },
   { label: "My Rewards", href: "/dashboard/rewards", icon: Gift },
   { label: "Invite & Earn", href: "/dashboard/inviteandearn", icon: Users },
   { label: "Activity", href: "/dashboard/activity", icon: Activity },

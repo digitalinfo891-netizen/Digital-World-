@@ -67,7 +67,7 @@ export async function GET(
 
     for (
       let level = 1;
-      level <= 12 && frontier.length > 0;
+      frontier.length > 0;
       level++
     ) {
       const placements = await prisma.binaryPlacement.findMany({

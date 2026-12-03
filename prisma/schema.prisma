@@ -71,6 +71,11 @@ enum RewardRedemptionStatus {
   FULFILLED
 }
 
+enum BinaryPosition {
+  LEFT
+  RIGHT
+}
+
 model User {
   id            String    @id @default(cuid())
   name          String
@@ -103,6 +108,24 @@ model User {
   enrollments        CourseEnrollment[]
   certificates       Certificate[]       @relation("CertificateRecipient")
   certificatesIssued Certificate[]       @relation("CertificateIssuer")
+  binaryPlacement   BinaryPlacement? @relation("BinaryPlacementUser")
+}
+
+model BinaryPlacement {
+  id        String          @id @default(cuid())
+  userId    String          @unique
+  parentId  String?
+  position  BinaryPosition?
+  depth     Int             @default(0)
+  createdAt DateTime        @default(now())
+
+  user     User              @relation("BinaryPlacementUser", fields: [userId], references: [id], onDelete: Restrict)
+  parent   BinaryPlacement?  @relation("BinaryPlacementTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children BinaryPlacement[] @relation("BinaryPlacementTree")
+
+  @@unique([parentId, position])
+  @@index([parentId])
+  @@index([depth])
 }
 
 model Payment {

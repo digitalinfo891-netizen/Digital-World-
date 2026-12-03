@@ -53,7 +53,7 @@ const learnerItems: NavItem[] = [
   { label: "Learning Progress", href: "/progress", icon: ChartNoAxesCombined },
   { label: "My Account", href: "/account", icon: UserRound },
   { label: "Payments", href: "/payment", icon: Wallet },
-  { label: "Invite & Earn", href: "/dashboard/inviteandearn", icon: Users },
+  { label: "Binary Network", href: "/dashboard/inviteandearn", icon: Users },
   { label: "Activity", href: "/dashboard/activity", icon: Activity },
 ];
 

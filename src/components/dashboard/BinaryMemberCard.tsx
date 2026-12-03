@@ -229,7 +229,7 @@ export default function ReferralMemberCard({
                         },
                         {
                           label: "Binary level",
-                          value: `Level ${details.level}`,
+                          value: `Level ${details.level} of 12`,
                         },
                         {
                           label: "Binary position",

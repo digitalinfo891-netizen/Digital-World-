@@ -3,6 +3,7 @@
 import ReferralMemberCard from "@/components/dashboard/ReferralMemberCard";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import BinaryDownlineSection from "@/components/dashboard/BinaryDownlineSection";
 
 export const instant = false;
 
@@ -58,6 +59,8 @@ export default async function RewardsPage() {
       where: { userId: user.id, type: "REFERRAL_BONUS" },
     }),
   ]);
+
+
 
   return (
     <main className="dw-referral-page mx-auto min-h-screen max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -193,6 +196,7 @@ export default async function RewardsPage() {
             number of members in your downline.
           </p>
         </section>
+      <BinaryDownlineSection />
     </main>
   );
 }

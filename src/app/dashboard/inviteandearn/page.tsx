@@ -83,11 +83,11 @@ export default async function RewardsPage() {
                 Referral network
               </p>
               <h2 className="mt-2 text-2xl font-extrabold text-slate-900">
-                My Downline Pyramid
+                My Referral Pyramid
               </h2>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
-                View the learners connected to your referral network. The pyramid
-                shows up to six levels beneath your account.
+                View members connected through your referral links. This pyramid
+represents referral relationships only, not binary placement.
               </p>
             </div>
             <div className="rounded-xl bg-emerald-50 px-4 py-3">

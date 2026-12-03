@@ -1,4 +1,5 @@
-﻿"use client";
+﻿
+"use client";
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
@@ -22,7 +23,6 @@ const countries = getCountries()
     if (b.country === "IN") return 1;
     return a.name.localeCompare(b.name);
   });
-
 
 function CountryPicker({
   selectedCountry,
@@ -50,15 +50,18 @@ function CountryPicker({
     </select>
   );
 }
+
 export default function AuthForm({
   mode,
 }: {
   mode: "login" | "register";
 }) {
   const router = useRouter();
+
   const [name, setName] = useState("");
   const [username, setUsername] = useState("");
-  const [selectedCountry, setSelectedCountry] = useState<CountryCode>("IN");
+  const [selectedCountry, setSelectedCountry] =
+    useState<CountryCode>("IN");
   const countryCode = `+${getCountryCallingCode(selectedCountry)}`;
   const [phone, setPhone] = useState("");
   const [postalCode, setPostalCode] = useState("");
@@ -67,12 +70,16 @@ export default function AuthForm({
   const [referralCode, setReferralCode] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
   const register = mode === "register";
   const isIndia = selectedCountry === "IN";
-useEffect(() => {
+
+  useEffect(() => {
     if (!register) return;
+
     const params = new URLSearchParams(window.location.search);
     const referral = params.get("ref");
+
     if (referral) {
       setReferralCode(referral.trim().slice(0, 32).toUpperCase());
     }
@@ -85,6 +92,7 @@ useEffect(() => {
     if (digits.startsWith(countryDigits) && digits.length > 10) {
       digits = digits.slice(countryDigits.length);
     }
+
     digits = digits.replace(/^0+/, "");
     return `${countryCode}${digits}`;
   }
@@ -94,10 +102,19 @@ useEffect(() => {
     setBusy(true);
     setError("");
 
+    const normalizedReferralCode = referralCode.trim().toUpperCase();
     const phoneE164 = getPhoneE164();
 
     if (register && !name.trim()) {
       setError("Enter your user name.");
+      setBusy(false);
+      return;
+    }
+
+    if (register && !normalizedReferralCode) {
+      setError(
+        "Referral code is required. Please enter a valid referral code."
+      );
       setBusy(false);
       return;
     }
@@ -108,7 +125,11 @@ useEffect(() => {
       return;
     }
 
-    if (register && !isIndia && phoneE164.replace(/\D/g, "").length < 7) {
+    if (
+      register &&
+      !isIndia &&
+      phoneE164.replace(/\D/g, "").length < 7
+    ) {
       setError("Enter a valid mobile number with your country code.");
       setBusy(false);
       return;
@@ -131,6 +152,7 @@ useEffect(() => {
       setBusy(false);
       return;
     }
+
     if (register && !isIndia && !email.trim()) {
       setError("Email address is required for international accounts.");
       setBusy(false);
@@ -152,9 +174,7 @@ useEffect(() => {
             postalCode: normalizedPostalCode,
             email: isIndia ? null : email.trim().toLowerCase(),
             password,
-            ...(referralCode.trim()
-              ? { referralCode: referralCode.trim().toUpperCase() }
-              : {}),
+            referralCode: normalizedReferralCode,
           }
         : {
             username: username.trim(),
@@ -190,7 +210,10 @@ useEffect(() => {
     <form onSubmit={submit} className="space-y-5">
       {register && (
         <div>
-          <label htmlFor="name" className="mb-2 block text-sm font-semibold text-slate-700">
+          <label
+            htmlFor="name"
+            className="mb-2 block text-sm font-semibold text-slate-700"
+          >
             User Name
           </label>
           <input
@@ -211,7 +234,10 @@ useEffect(() => {
 
       {!register && (
         <div>
-          <label htmlFor="username" className="mb-2 block text-sm font-semibold text-slate-700">
+          <label
+            htmlFor="username"
+            className="mb-2 block text-sm font-semibold text-slate-700"
+          >
             User Name
           </label>
           <input
@@ -231,96 +257,140 @@ useEffect(() => {
 
       {register && (
         <>
-      <div>
-        <label htmlFor="countryCode" className="mb-2 block text-sm font-semibold text-slate-700">
-          Country / Region
-        </label>
-        <CountryPicker selectedCountry={selectedCountry} onSelect={setSelectedCountry} inputClass={inputClass} />
-      </div>
+          <div>
+            <label
+              htmlFor="countryCode"
+              className="mb-2 block text-sm font-semibold text-slate-700"
+            >
+              Country / Region
+            </label>
+            <CountryPicker
+              selectedCountry={selectedCountry}
+              onSelect={setSelectedCountry}
+              inputClass={inputClass}
+            />
+          </div>
 
-      <div>
-        <label htmlFor="phone" className="mb-2 block text-sm font-semibold text-slate-700">
-          Mobile number
-        </label>
-        <input
-          id="phone"
-          name="phone"
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel-national"
-          required
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-          className={inputClass}
-          placeholder={isIndia ? "10-digit mobile number" : "Mobile number"}
-        />
-        <p className="mt-1 text-xs text-slate-500">
-          Country code: {countryCode}
-        </p>
-      </div>
+          <div>
+            <label
+              htmlFor="phone"
+              className="mb-2 block text-sm font-semibold text-slate-700"
+            >
+              Mobile number
+            </label>
+            <input
+              id="phone"
+              name="phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel-national"
+              required
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              className={inputClass}
+              placeholder={
+                isIndia ? "10-digit mobile number" : "Mobile number"
+              }
+            />
+            <p className="mt-1 text-xs text-slate-500">
+              Country code: {countryCode}
+            </p>
+          </div>
 
-            <div>
-        <label htmlFor="postalCode" className="mb-2 block text-sm font-semibold text-slate-700">
-          PIN Code / Post Code
-        </label>
-        <input
-          id="postalCode"
-          name="postalCode"
-          type="text"
-          autoComplete="postal-code"
-          required
-          maxLength={16}
-          value={postalCode}
-          onChange={(e) => setPostalCode(e.target.value.toUpperCase())}
-          className={inputClass}
-          placeholder={isIndia ? "Enter 6-digit PIN code" : "Enter postal / ZIP code"}
-        />
-        <p className="mt-1 text-xs text-slate-500">
-          {isIndia ? "Enter exactly 6 digits." : "Enter your local postal or ZIP code."}
-        </p>
-      </div>
-<div>
-        <label htmlFor="email" className="mb-2 block text-sm font-semibold text-slate-700">
-          Email address {isIndia ? "(optional)" : ""}
-        </label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          required={!isIndia}
-          disabled={isIndia}
-          maxLength={254}
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className={`${inputClass} disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500`}
-          placeholder={isIndia ? "Not required for Indian accounts" : "you@example.com"}
-        />
-      </div>
+          <div>
+            <label
+              htmlFor="postalCode"
+              className="mb-2 block text-sm font-semibold text-slate-700"
+            >
+              PIN Code / Post Code
+            </label>
+            <input
+              id="postalCode"
+              name="postalCode"
+              type="text"
+              autoComplete="postal-code"
+              required
+              maxLength={16}
+              value={postalCode}
+              onChange={(e) =>
+                setPostalCode(e.target.value.toUpperCase())
+              }
+              className={inputClass}
+              placeholder={
+                isIndia
+                  ? "Enter 6-digit PIN code"
+                  : "Enter postal / ZIP code"
+              }
+            />
+            <p className="mt-1 text-xs text-slate-500">
+              {isIndia
+                ? "Enter exactly 6 digits."
+                : "Enter your local postal or ZIP code."}
+            </p>
+          </div>
+
+          <div>
+            <label
+              htmlFor="email"
+              className="mb-2 block text-sm font-semibold text-slate-700"
+            >
+              Email address {isIndia ? "(optional)" : ""}
+            </label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              required={!isIndia}
+              disabled={isIndia}
+              maxLength={254}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className={`${inputClass} disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500`}
+              placeholder={
+                isIndia
+                  ? "Not required for Indian accounts"
+                  : "you@example.com"
+              }
+            />
+          </div>
         </>
       )}
 
       {register && (
         <div>
-          <label htmlFor="referralCode" className="mb-2 block text-sm font-semibold text-slate-700">
-            Referral code <span className="font-normal text-slate-500">(optional)</span>
+          <label
+            htmlFor="referralCode"
+            className="mb-2 block text-sm font-semibold text-slate-700"
+          >
+            Referral code{" "}
+            <span className="font-normal text-red-600">(required)</span>
           </label>
           <input
             id="referralCode"
             name="referralCode"
             type="text"
             autoComplete="off"
+            required
             maxLength={32}
             value={referralCode}
-            onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
+            onChange={(e) =>
+              setReferralCode(e.target.value.toUpperCase())
+            }
             placeholder="Enter referral code"
             className={inputClass}
           />
+          <p className="mt-1 text-xs text-slate-500">
+            A valid referral code is required to create your account.
+          </p>
         </div>
       )}
 
       <div>
-        <label htmlFor="password" className="mb-2 block text-sm font-semibold text-slate-700">
+        <label
+          htmlFor="password"
+          className="mb-2 block text-sm font-semibold text-slate-700"
+        >
           Password
         </label>
         <input
@@ -334,7 +404,9 @@ useEffect(() => {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           className={inputClass}
-          placeholder={register ? "At least 8 characters" : "Enter your password"}
+          placeholder={
+            register ? "At least 8 characters" : "Enter your password"
+          }
         />
       </div>
 
@@ -345,27 +417,29 @@ useEffect(() => {
           className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"
         >
           <div className="flex items-start gap-3">
-            <span className="text-lg leading-none" aria-hidden="true">!</span>
+            <span className="text-lg leading-none" aria-hidden="true">
+              !
+            </span>
             <div className="min-w-0 flex-1">
               <p className="font-bold">
                 {error.toLowerCase().includes("already registered")
                   ? "Mobile number already registered"
                   : "Unable to continue"}
               </p>
-              <p className="mt-1 leading-6">
-                {error}
-              </p>
-              {register && error.toLowerCase().includes("already registered") && (
-                <p className="mt-3">
-                  Already have an account?{" "}
-                  <Link
-                    href="/login"
-                    className="font-bold text-emerald-800 underline underline-offset-2"
-                  >
-                    Sign in here
-                  </Link>
-                </p>
-              )}
+              <p className="mt-1 leading-6">{error}</p>
+
+              {register &&
+                error.toLowerCase().includes("already registered") && (
+                  <p className="mt-3">
+                    Already have an account?{" "}
+                    <Link
+                      href="/login"
+                      className="font-bold text-emerald-800 underline underline-offset-2"
+                    >
+                      Sign in here
+                    </Link>
+                  </p>
+                )}
             </div>
           </div>
         </div>
@@ -391,7 +465,3 @@ useEffect(() => {
     </form>
   );
 }
-
-
-
-

@@ -98,7 +98,7 @@ export default function ReferralMemberCard({
       <button
         type="button"
         onClick={() => void showDetails()}
-        aria-label={`View binary details for ${member.name}`}
+        aria-label={`View placement details for ${member.name}`}
         className="group w-full rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:border-slate-700 dark:bg-slate-900"
       >
         <span className="flex items-center gap-3">
@@ -111,7 +111,7 @@ export default function ReferralMemberCard({
               {member.name}
             </span>
             <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">
-              Binary Level {member.level} · Joined {joined}
+              Level {member.level} · Joined {joined}
             </span>
           </span>
 
@@ -122,7 +122,7 @@ export default function ReferralMemberCard({
 
         <span className="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3 dark:border-slate-700">
           <span className="text-xs text-slate-500 dark:text-slate-400">
-            Binary position
+            Position
           </span>
 
           <span
@@ -160,7 +160,7 @@ export default function ReferralMemberCard({
                 <header className="flex shrink-0 items-start justify-between gap-4 bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-700 p-5 text-white sm:p-7">
                   <div className="min-w-0">
                     <p className="text-xs font-bold uppercase tracking-widest text-emerald-100">
-                      Binary Network · Level {member.level}
+                      Placement Network · Level {member.level}
                     </p>
 
                     <h2
@@ -171,7 +171,7 @@ export default function ReferralMemberCard({
                     </h2>
 
                     <p className="mt-2 text-sm text-emerald-50">
-                      Binary placement and member information
+                      Placement and member information
                     </p>
                   </div>
 
@@ -228,15 +228,15 @@ export default function ReferralMemberCard({
                           value: details.referralCode || "Not assigned",
                         },
                         {
-                          label: "Binary level",
+                          label: "Level",
                           value: `Level ${details.level} of 12`,
                         },
                         {
-                          label: "Binary position",
+                          label: "Position",
                           value: details.position || "Unassigned",
                         },
                         {
-                          label: "Binary parent",
+                          label: "Parent",
                           value: details.binaryParentName || "Not available",
                         },
                         {

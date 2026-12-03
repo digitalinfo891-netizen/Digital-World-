@@ -1,4 +1,4 @@
-﻿
+
 import BinaryMemberCard from "@/components/dashboard/BinaryMemberCard";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -103,22 +103,22 @@ export default async function BinaryDownlineSection() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-xs font-bold uppercase tracking-widest text-indigo-700">
-            Binary placement network
+            My placement network
           </p>
 
           <h2 className="mt-2 text-2xl font-extrabold text-slate-900">
-            My Binary Placement Pyramid
+            My Matrix
           </h2>
 
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
-            View your actual LEFT and RIGHT binary placements
+            View your actual LEFT and RIGHT placements
             across all available levels.
           </p>
         </div>
 
         <div className="rounded-xl bg-indigo-50 px-4 py-3">
           <p className="text-xs font-semibold uppercase tracking-wide text-indigo-800">
-            Total binary downline
+            Total downline
           </p>
 
           <p className="mt-1 text-2xl font-extrabold text-indigo-900">
@@ -171,11 +171,11 @@ export default async function BinaryDownlineSection() {
           </div>
 
           <p className="mt-2 font-extrabold text-indigo-950">
-            Your Binary Tree Root
+            Your Tree Root
           </p>
 
           <p className="mt-1 text-xs text-indigo-800">
-            Binary placement account
+            Placement account
           </p>
 
         </div>
@@ -189,7 +189,7 @@ export default async function BinaryDownlineSection() {
           <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center">
 
             <p className="font-bold text-slate-800">
-              No binary placements yet
+              No placements yet
             </p>
 
             <p className="mt-2 text-sm leading-6 text-slate-600">
@@ -337,7 +337,7 @@ export default async function BinaryDownlineSection() {
       </div>
 
       <p className="mt-5 text-xs leading-5 text-slate-500">
-        Binary placement is separate from referral relationships
+        Placement is separate from referral relationships
         and referral rewards.
       </p>
 

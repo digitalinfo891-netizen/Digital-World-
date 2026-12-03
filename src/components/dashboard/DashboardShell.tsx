@@ -1,4 +1,4 @@
-﻿
+
 "use client";
 
 import { useState } from "react";
@@ -54,7 +54,7 @@ const learnerItems: NavItem[] = [
   { label: "My Account", href: "/account", icon: UserRound },
   { label: "Payments", href: "/payment", icon: Wallet },
   { label: "Invite & Earn", href: "/dashboard/inviteandearn", icon: Users },
-  { label: "Binary Network", href: "/dashboard/binary-network", icon: Users },
+  { label: "Placement Network", href: "/dashboard/binary-network", icon: Users },
   { label: "Activity", href: "/dashboard/activity", icon: Activity },
 ];
 

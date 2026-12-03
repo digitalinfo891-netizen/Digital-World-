@@ -40,7 +40,7 @@ export default async function RewardsPage() {
 
         <p className="mt-3 max-w-2xl text-sm leading-6 text-emerald-50 sm:text-base">
           Share your referral code, invite new members, and view your
-          binary placement network.
+          placement network.
         </p>
       </header>
 
@@ -78,7 +78,7 @@ export default async function RewardsPage() {
           Registration and reward eligibility are separate. Only eligible
           190 INR payments confirmed by an administrator qualify for
           referral rewards. The reward limit applies to your own successful
-          referrals, not the total number of members in your binary network.
+          referrals, not the total number of members in your placement network.
         </p>
       </section>
 

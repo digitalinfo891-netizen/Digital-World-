@@ -382,7 +382,7 @@ export default function PaymentForm({
                     <h2 className="mt-1 text-2xl font-black">Complete your payment</h2>
                     <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
                       Use the exact destination and amount shown below.
-                    </p><div className="mt-5"><FieldLabel>Select another payment method</FieldLabel><select value={method} onChange={(event) => { setMethod(event.target.value as PaymentMethod); setDestinationId(""); }} className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm dark:border-slate-700 dark:bg-slate-950"><option value="QR">QR Code - INR</option><option value="UPI">UPI Transfer - INR</option><option value="USDT">USDT - Wallet</option></select><p className="mt-2 text-sm font-bold text-red-800 dark:text-red-300">An existing payment is active. You may select another method, but cannot create another request until the existing payment is resolved.</p></div>
+                    </p><div className="mt-5"><FieldLabel>Select another payment method</FieldLabel><select value={method} onChange={(event) => { setMethod(event.target.value as PaymentMethod); setDestinationId(""); }} className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm dark:border-slate-700 dark:bg-slate-950"><option value="QR">QR Code - INR</option><option value="UPI">UPI Transfer - INR</option><option value="USDT">USDT - Wallet</option></select><p className="mt-3 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm font-bold text-red-700 dark:border-red-500/40 dark:bg-red-950/40 dark:text-red-300">An existing payment is active. You may select another method, but cannot create another request until the existing payment is resolved.</p></div>
                   </div>
                   {paymentStatus && StatusIcon && (
                     <span
@@ -409,7 +409,7 @@ export default function PaymentForm({
                     </p>
                     <p className="mt-2 text-xl font-bold text-slate-950 dark:text-white">
                       {payment.method}
-                      {payment.network ? ` ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· ${payment.network}` : ""}
+                      {payment.network ? " - " + payment.network : ""}
                     </p>
                     <p className="mt-1 text-xs text-slate-500">
                       ID: <span className="font-mono">{payment.id}</span>
@@ -803,10 +803,10 @@ export default function PaymentForm({
                 <h2 className="text-sm font-bold">Payment safety</h2>
               </div>
               <ul className="mt-3 space-y-2 text-xs leading-5 text-slate-500 dark:text-slate-400">
-                <li>ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ Always verify the payment destination before transferring.</li>
-                <li>ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ USDT is accepted only on BEP20 and Polygon.</li>
-                <li>ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ Payment references are reviewed by an administrator.</li>
-                <li>ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ Access is not activated automatically after submission.</li>
+                <li>Always verify the payment destination before transferring.</li>
+                <li>USDT is accepted only on BEP20 and Polygon.</li>
+                <li>Payment references are reviewed by an administrator.</li>
+                <li>Access is not activated automatically after submission.</li>
               </ul>
             </div>
           </aside>

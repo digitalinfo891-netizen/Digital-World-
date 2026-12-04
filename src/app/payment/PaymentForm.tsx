@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import {
@@ -372,7 +372,7 @@ export default function PaymentForm({
                   </div>
                 </div>
               </div>
-            ) : payment ? (
+            ) : payment && (isPending || isUnderReview) ? (
               <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
@@ -382,7 +382,7 @@ export default function PaymentForm({
                     <h2 className="mt-1 text-2xl font-black">Complete your payment</h2>
                     <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
                       Use the exact destination and amount shown below.
-                    </p>
+                    </p><div className="mt-5"><FieldLabel>Select another payment method</FieldLabel><select value={method} onChange={(event) => { setMethod(event.target.value as PaymentMethod); setDestinationId(""); }} className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm dark:border-slate-700 dark:bg-slate-950"><option value="QR">QR Code - INR</option><option value="UPI">UPI Transfer - INR</option><option value="USDT">USDT Wallet</option></select><p className="mt-2 text-sm font-bold text-red-800 dark:text-red-300">An existing payment is active. You may select another method, but cannot create another request until the existing payment is resolved.</p></div>
                   </div>
                   {paymentStatus && StatusIcon && (
                     <span
@@ -572,60 +572,7 @@ export default function PaymentForm({
                   </p>
                 </div>
 
-                <div className="mt-6 grid gap-3 sm:grid-cols-3">
-                  {([
-                    ["QR", "QR Code", "INR", QrCode, "Scan with any supported UPI app"],
-                    ["UPI", "UPI Transfer", "INR", CreditCard, "Pay using your UPI ID"],
-                    ["USDT", "USDT Wallet", "USDT", Wallet, "External wallet transfer"],
-                  ] as const).map(([value, label, currency, Icon, description]) => {
-                    const enabled =
-                      value === "USDT"
-                        ? membershipUsdtEnabled && membershipPriceUsdt !== null
-                        : membershipEnabled && membershipPriceInr !== null;
-
-                    const active = method === value;
-
-                    return (
-                      <button
-                        key={value}
-                        type="button"
-                        disabled={!enabled}
-                        onClick={() => {
-                          setMethod(value);
-                          setDestinationId("");
-                          setMessage("");
-                        }}
-                        className={`group relative rounded-2xl border p-4 text-left transition-all ${
-                          active
-                            ? "border-indigo-500 bg-indigo-50 ring-2 ring-indigo-500/20 dark:border-indigo-400 dark:bg-indigo-950/50"
-                            : "border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800"
-                        } disabled:cursor-not-allowed disabled:opacity-40`}
-                      >
-                        {active && (
-                          <span className="absolute right-3 top-3 flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600 text-white">
-                            <Check size={12} />
-                          </span>
-                        )}
-                        <span className={`flex h-11 w-11 items-center justify-center rounded-xl ${
-                          active
-                            ? "bg-indigo-600 text-white"
-                            : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
-                        }`}>
-                          <Icon size={22} />
-                        </span>
-                        <span className="mt-4 block font-bold">{label}</span>
-                        <span className="mt-1 block text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-                          {currency}
-                        </span>
-                        <span className="mt-2 block text-xs leading-5 text-slate-500 dark:text-slate-400">
-                          {description}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {method === "USDT" && (
+                <div className="mt-6"><FieldLabel>Select payment method</FieldLabel><select value={method} onChange={(event) => { setMethod(event.target.value as PaymentMethod); setDestinationId(""); setMessage(""); }} className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm dark:border-slate-700 dark:bg-slate-950"><option value="QR" disabled={!membershipEnabled || membershipPriceInr === null}>QR Code - INR</option><option value="UPI" disabled={!membershipEnabled || membershipPriceInr === null}>UPI Transfer - INR</option><option value="USDT" disabled={!membershipUsdtEnabled || membershipPriceUsdt === null}>USDT Wallet</option></select></div>{method === "USDT" && (
                   <div className="mt-6">
                     <FieldLabel>Select USDT network</FieldLabel>
                     <div className="grid grid-cols-2 gap-3">

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import {
@@ -409,7 +409,7 @@ export default function PaymentForm({
                     </p>
                     <p className="mt-2 text-xl font-bold text-slate-950 dark:text-white">
                       {payment.method}
-                      {payment.network ? ` Â· ${payment.network}` : ""}
+                      {payment.network ? ` Ã‚Â· ${payment.network}` : ""}
                     </p>
                     <p className="mt-1 text-xs text-slate-500">
                       ID: <span className="font-mono">{payment.id}</span>
@@ -802,7 +802,7 @@ export default function PaymentForm({
               </div>
               <div className="mt-5 space-y-4">
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-sm text-slate-500 dark:text-slate-400">INR Â· QR / UPI</span>
+                  <span className="text-sm text-slate-500 dark:text-slate-400">INR Ã‚Â· QR / UPI</span>
                   <strong className="text-right">
                     {membershipPriceInr !== null
                       ? formatAmount(membershipPriceInr, "INR")
@@ -811,7 +811,7 @@ export default function PaymentForm({
                 </div>
                 <div className="h-px bg-slate-100 dark:bg-slate-800" />
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-sm text-slate-500 dark:text-slate-400">USDT Â· Wallet</span>
+                  <span className="text-sm text-slate-500 dark:text-slate-400">USDT Ã‚Â· Wallet</span>
                   <strong className="text-right">
                     {membershipPriceUsdt !== null
                       ? formatAmount(membershipPriceUsdt, "USDT")
@@ -856,10 +856,10 @@ export default function PaymentForm({
                 <h2 className="text-sm font-bold">Payment safety</h2>
               </div>
               <ul className="mt-3 space-y-2 text-xs leading-5 text-slate-500 dark:text-slate-400">
-                <li>â€¢ Always verify the payment destination before transferring.</li>
-                <li>â€¢ USDT is accepted only on BEP20 and Polygon.</li>
-                <li>â€¢ Payment references are reviewed by an administrator.</li>
-                <li>â€¢ Access is not activated automatically after submission.</li>
+                <li>Ã¢â‚¬Â¢ Always verify the payment destination before transferring.</li>
+                <li>Ã¢â‚¬Â¢ USDT is accepted only on BEP20 and Polygon.</li>
+                <li>Ã¢â‚¬Â¢ Payment references are reviewed by an administrator.</li>
+                <li>Ã¢â‚¬Â¢ Access is not activated automatically after submission.</li>
               </ul>
             </div>
           </aside>
@@ -878,7 +878,7 @@ export default function PaymentForm({
             {message && (
               <p
                 role="status"
-                className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+                className={`rounded-xl border px-4 py-3 text-sm ${message.includes("already have a membership payment") ? "border-red-300 bg-red-50 font-bold text-red-900 dark:border-red-800 dark:bg-red-950/50 dark:text-red-200" : "border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"}`}
               >
                 {message}
               </p>
@@ -899,3 +899,4 @@ export default function PaymentForm({
     </main>
   );
 }
+

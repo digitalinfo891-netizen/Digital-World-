@@ -257,17 +257,17 @@ export default function SettingsForm() {
 
   if (loading) {
     return (
-      <div className="rounded-2xl bg-white p-8 text-slate-600 shadow">
+      <div className="rounded-2xl bg-white dark:bg-slate-900 p-8 text-slate-600 dark:text-slate-300 shadow">
         Loading platform settings...
       </div>
     );
   }
 
   const inputClass =
-    "w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none focus:border-blue-500";
+    "w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-4 py-3 text-slate-900 dark:text-slate-100 outline-none focus:border-blue-500 dark:focus:border-blue-400 placeholder:text-slate-400 dark:placeholder:text-slate-500";
 
   const cardClass =
-    "rounded-2xl border border-slate-200 bg-white p-6 shadow-sm";
+    "rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 shadow-sm";
 
   return (
     <form onSubmit={saveSettings} className="space-y-6">
@@ -275,15 +275,15 @@ export default function SettingsForm() {
       {/* INR MEMBERSHIP */}
 
       <section className={cardClass}>
-        <h2 className="text-xl font-bold text-slate-900">
+        <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
           Lifetime Membership - INR
         </h2>
 
-        <p className="mt-2 text-sm text-slate-600">
+        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
           Price applicable to QR Code and UPI membership payments.
         </p>
 
-        <label className="mt-5 block text-sm font-semibold text-slate-700">
+        <label className="mt-5 block text-sm font-semibold text-slate-700 dark:text-slate-200">
           Membership Price (INR)
         </label>
 
@@ -303,14 +303,14 @@ export default function SettingsForm() {
             type="checkbox"
             checked={enabled}
             onChange={(event) => setEnabled(event.target.checked)}
-            className="h-5 w-5"
+            className="h-5 w-5 accent-blue-600"
           />
-          <span className="font-semibold text-slate-800">
+          <span className="font-semibold text-slate-800 dark:text-slate-100">
             Enable INR membership payments
           </span>
         </label>
 
-        <p className="mt-3 text-sm text-slate-500">
+        <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
           {configured
             ? "INR membership pricing is configured."
             : "INR membership pricing has not been configured."}
@@ -320,15 +320,15 @@ export default function SettingsForm() {
       {/* USDT MEMBERSHIP */}
 
       <section className={cardClass}>
-        <h2 className="text-xl font-bold text-slate-900">
+        <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
           Lifetime Membership - USDT
         </h2>
 
-        <p className="mt-2 text-sm text-slate-600">
+        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
           Separate fixed USDT membership price. No INR conversion.
         </p>
 
-        <label className="mt-5 block text-sm font-semibold text-slate-700">
+        <label className="mt-5 block text-sm font-semibold text-slate-700 dark:text-slate-200">
           Membership Price (USDT)
         </label>
 
@@ -348,9 +348,9 @@ export default function SettingsForm() {
             type="checkbox"
             checked={usdtEnabled}
             onChange={(event) => setUsdtEnabled(event.target.checked)}
-            className="h-5 w-5"
+            className="h-5 w-5 accent-blue-600"
           />
-          <span className="font-semibold text-slate-800">
+          <span className="font-semibold text-slate-800 dark:text-slate-100">
             Enable USDT membership payments
           </span>
         </label>
@@ -360,10 +360,10 @@ export default function SettingsForm() {
 
       <section className="space-y-5">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900">
+          <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
             Payment Destinations
           </h2>
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
             Add and manage multiple payment destinations. Members
             will only see enabled destinations.
           </p>
@@ -373,10 +373,10 @@ export default function SettingsForm() {
           <section key={section.key} className={cardClass}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 className="text-lg font-bold text-slate-900">
+                <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">
                   {section.title}
                 </h3>
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                   {section.description}
                 </p>
               </div>
@@ -392,7 +392,7 @@ export default function SettingsForm() {
 
             <div className="mt-5 space-y-4">
               {destinations[section.key].length === 0 && (
-                <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
+                <p className="rounded-xl bg-slate-50 dark:bg-slate-800 p-4 text-sm text-slate-500 dark:text-slate-400">
                   No destinations added yet.
                 </p>
               )}
@@ -400,10 +400,10 @@ export default function SettingsForm() {
               {destinations[section.key].map((item, index) => (
                 <div
                   key={item.id}
-                  className="rounded-xl border border-slate-200 bg-slate-50 p-4"
+                  className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-4"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h4 className="font-bold text-slate-800">
+                    <h4 className="font-bold text-slate-800 dark:text-slate-100">
                       Destination {index + 1}
                     </h4>
 
@@ -412,13 +412,13 @@ export default function SettingsForm() {
                       onClick={() =>
                         deleteDestination(section.key, item.id)
                       }
-                      className="rounded-lg border border-red-200 px-3 py-2 text-sm font-semibold text-red-600 hover:bg-red-50"
+                      className="rounded-lg border border-red-200 px-3 py-2 text-sm font-semibold text-red-600 hover:bg-red-50 dark:hover:bg-red-950"
                     >
                       Delete
                     </button>
                   </div>
 
-                  <label className="mt-4 block text-sm font-semibold text-slate-700">
+                  <label className="mt-4 block text-sm font-semibold text-slate-700 dark:text-slate-200">
                     Destination Label
                   </label>
 
@@ -437,7 +437,7 @@ export default function SettingsForm() {
 
                   {section.key === "qr" && (
                     <div className="mt-4">
-                      <label className="block text-sm font-semibold text-slate-700">
+                      <label className="block text-sm font-semibold text-slate-700 dark:text-slate-200">
                         QR Image
                       </label>
 
@@ -447,11 +447,11 @@ export default function SettingsForm() {
                         onChange={(event) =>
                           uploadQr(event, item.id)
                         }
-                        className="mt-2 block w-full text-sm text-slate-700"
+                        className="mt-2 block w-full text-sm text-slate-700 dark:text-slate-200"
                       />
 
                       {uploadingId === item.id && (
-                        <p className="mt-2 text-sm text-blue-600">
+                        <p className="mt-2 text-sm text-blue-600 dark:text-blue-400">
                           Uploading QR image...
                         </p>
                       )}
@@ -461,9 +461,9 @@ export default function SettingsForm() {
                           <img
                             src={item.imageUrl}
                             alt={item.label || "Payment QR"}
-                            className="h-48 w-48 rounded-xl border border-slate-200 bg-white object-contain p-2"
+                            className="h-48 w-48 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 object-contain p-2"
                           />
-                          <p className="mt-2 text-xs text-green-700">
+                          <p className="mt-2 text-xs text-green-700 dark:text-green-400">
                             QR image uploaded.
                           </p>
                         </div>
@@ -473,7 +473,7 @@ export default function SettingsForm() {
 
                   {section.key === "upi" && (
                     <>
-                      <label className="mt-4 block text-sm font-semibold text-slate-700">
+                      <label className="mt-4 block text-sm font-semibold text-slate-700 dark:text-slate-200">
                         UPI ID
                       </label>
 
@@ -489,7 +489,7 @@ export default function SettingsForm() {
                         className={`${inputClass} mt-2`}
                       />
 
-                      <label className="mt-4 block text-sm font-semibold text-slate-700">
+                      <label className="mt-4 block text-sm font-semibold text-slate-700 dark:text-slate-200">
                         Payee Name
                       </label>
 
@@ -511,7 +511,7 @@ export default function SettingsForm() {
                   {(section.key === "bep20" ||
                     section.key === "polygon") && (
                     <>
-                      <label className="mt-4 block text-sm font-semibold text-slate-700">
+                      <label className="mt-4 block text-sm font-semibold text-slate-700 dark:text-slate-200">
                         {section.key === "bep20"
                           ? "BEP20 Wallet Address"
                           : "Polygon Wallet Address"}
@@ -541,10 +541,10 @@ export default function SettingsForm() {
                           enabled: event.target.checked,
                         })
                       }
-                      className="h-5 w-5"
+                      className="h-5 w-5 accent-blue-600"
                     />
 
-                    <span className="text-sm font-semibold text-slate-800">
+                    <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                       Enable this destination
                     </span>
                   </label>
@@ -569,7 +569,7 @@ export default function SettingsForm() {
         {message && (
           <p
             role="status"
-            className="mt-4 rounded-xl bg-slate-100 p-4 text-sm text-slate-700"
+            className="mt-4 rounded-xl bg-slate-100 dark:bg-slate-800 p-4 text-sm text-slate-700 dark:text-slate-200"
           >
             {message}
           </p>

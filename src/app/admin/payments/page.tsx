@@ -9,7 +9,7 @@ export default async function AdminPaymentsPage() {
   await requireRole([UserRole.ADMIN, UserRole.SUPER_ADMIN]);
 
   const payments = await prisma.payment.findMany({
-    where: { status: PaymentStatus.UNDER_REVIEW },
+    where: { status: { in: [PaymentStatus.PENDING, PaymentStatus.UNDER_REVIEW] } },
     orderBy: { createdAt: "asc" },
     select: {
       id: true,

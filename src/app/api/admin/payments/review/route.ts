@@ -33,7 +33,7 @@ export async function POST(request: Request) {
     );
   }
 
-  // Demo administrators cannot confirm or reject real payments.
+  // Demo administrators cannot confirm, reject or cancel payments.
   if (admin.isDemo) {
     return NextResponse.json(
       { error: "Demo administrators cannot process payments." },
@@ -73,9 +73,9 @@ export async function POST(request: Request) {
       ? input.adminNote.trim()
       : "";
 
-  if (!paymentId || (action !== "confirm" && action !== "reject")) {
+  if (!paymentId || (action !== "confirm" && action !== "reject" && action !== "cancel")) {
     return NextResponse.json(
-      { error: "Provide a payment ID and action of confirm or reject." },
+      { error: "Provide a payment ID and a valid confirm, reject or cancel action." },
       { status: 400 },
     );
   }
@@ -165,7 +165,7 @@ export async function POST(request: Request) {
         } as const;
       }
 
-      if (payment.status !== PaymentStatus.UNDER_REVIEW) {
+      if (payment.status !== PaymentStatus.PENDING && payment.status !== PaymentStatus.UNDER_REVIEW) {
         return {
           error: "Only payments under review can be processed.",
           httpStatus: 409,
@@ -177,7 +177,7 @@ export async function POST(request: Request) {
         const rejectedCount = await tx.payment.updateMany({
           where: {
             id: payment.id,
-            status: PaymentStatus.UNDER_REVIEW,
+            status: { in: [PaymentStatus.PENDING, PaymentStatus.UNDER_REVIEW] },
           },
           data: {
             status: PaymentStatus.REJECTED,
@@ -201,6 +201,34 @@ export async function POST(request: Request) {
             status: PaymentStatus.REJECTED,
           },
           message: "Payment rejected.",
+        } as const;
+      }
+
+      // Cancellation does not grant access, enrollment or rewards.
+      if (action === "cancel") {
+        const cancelledCount = await tx.payment.updateMany({
+          where: {
+            id: payment.id,
+            status: { in: [PaymentStatus.PENDING, PaymentStatus.UNDER_REVIEW] },
+          },
+          data: {
+            status: PaymentStatus.CANCELLED,
+            adminNote: adminNote || null,
+            verifiedBy: admin.id,
+            verifiedAt: new Date(),
+          },
+        });
+
+        if (cancelledCount.count !== 1) {
+          return {
+            error: "This payment was already processed. Refresh and review its current status.",
+            httpStatus: 409,
+          } as const;
+        }
+
+        return {
+          payment: { id: payment.id, status: PaymentStatus.CANCELLED },
+          message: "Payment cancelled.",
         } as const;
       }
 
@@ -333,7 +361,7 @@ export async function POST(request: Request) {
       const confirmedCount = await tx.payment.updateMany({
         where: {
           id: payment.id,
-          status: PaymentStatus.UNDER_REVIEW,
+          status: { in: [PaymentStatus.PENDING, PaymentStatus.UNDER_REVIEW] },
         },
         data: {
           status: PaymentStatus.CONFIRMED,
@@ -548,7 +576,7 @@ export async function POST(request: Request) {
           notification.purpose === PaymentPurpose.LIFETIME_MEMBERSHIP;
 
         void sendTelegramAlert([
-          "💳 DIGITAL WORLD — PAYMENT CONFIRMED",
+          "DIGITAL WORLD - PAYMENT CONFIRMED",
           "",
           `Member: ${learner?.name || "Member"}`,
           `Mobile: ${learner?.phoneE164 || "Not available"}`,
@@ -591,7 +619,7 @@ export async function POST(request: Request) {
             ]);
 
             void sendTelegramAlert([
-              "🎁 DIGITAL WORLD — REFERRAL REWARD AWARDED",
+              "DIGITAL WORLD - REFERRAL REWARD AWARDED",
               "",
               `Sponsor: ${sponsor?.name || "Member"}`,
               `Referred member: ${referredMember?.name || "Member"}`,

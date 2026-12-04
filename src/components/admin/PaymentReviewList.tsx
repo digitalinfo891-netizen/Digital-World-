@@ -56,11 +56,13 @@ export default function PaymentReviewList({
   const [busyId, setBusyId] = useState<string | null>(null);
   const [message, setMessage] = useState("");
 
-  async function review(paymentId: string, action: "confirm" | "reject") {
+  async function review(paymentId: string, action: "confirm" | "reject" | "cancel") {
     const prompt =
       action === "confirm"
         ? "Confirm only after independently verifying receipt of the payment. Continue?"
-        : "Reject this payment submission? Continue?";
+        : action === "reject"
+          ? "Reject this payment submission? Continue?"
+          : "Cancel this payment submission? No access or rewards will be granted. Continue?";
 
     if (!window.confirm(prompt)) return;
 
@@ -92,7 +94,9 @@ export default function PaymentReviewList({
       setMessage(
         action === "confirm"
           ? "Payment confirmed and removed from the review queue."
-          : "Payment rejected and removed from the review queue.",
+          : action === "reject"
+            ? "Payment rejected and removed from the review queue."
+            : "Payment cancelled and removed from the review queue.",
       );
     } catch {
       setMessage("Could not contact the server. Please try again.");
@@ -146,7 +150,7 @@ export default function PaymentReviewList({
                 </p>
 
                 <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-                  Submitted: {new Date(payment.createdAt).toLocaleString()}
+                  Submitted: {new Date(payment.createdAt).toISOString().replace("T", " ").slice(0, 19) + " UTC"}
                 </p>
               </div>
 
@@ -156,7 +160,7 @@ export default function PaymentReviewList({
                 </p>
 
                 <p className="text-sm text-slate-500 dark:text-slate-400">
-                  {payment.method} · {payment.status}
+                  {payment.method} | {payment.status}
                 </p>
 
                 {payment.network && (
@@ -243,7 +247,7 @@ export default function PaymentReviewList({
                 type="button"
                 disabled={busyId !== null}
                 onClick={() => review(payment.id, "confirm")}
-                className="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+                className="rounded-xl bg-blue-900 px-5 py-3 text-sm font-semibold !text-white hover:bg-blue-950 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900 disabled:opacity-50"
               >
                 {busyId === payment.id ? "Processing..." : "Confirm payment"}
               </button>
@@ -255,6 +259,15 @@ export default function PaymentReviewList({
                 className="rounded-xl border border-red-300 px-5 py-3 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50 dark:border-red-800 dark:text-red-300 dark:hover:bg-red-950"
               >
                 Reject payment
+              </button>
+
+              <button
+                type="button"
+                disabled={busyId !== null}
+                onClick={() => review(payment.id, "cancel")}
+                className="rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700"
+              >
+                Cancel payment
               </button>
             </div>
           </article>

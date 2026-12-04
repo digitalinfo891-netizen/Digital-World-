@@ -143,6 +143,7 @@ export default function PaymentForm({
   destinations: Destinations;
 }) {
   const [payment, setPayment] = useState<PaymentInfo | null>(initialPayment);
+  const [showMethodSelector, setShowMethodSelector] = useState(false);
   const [method, setMethod] = useState<PaymentMethod>("QR");
   const [network, setNetwork] = useState<Network>("BEP20");
   const [destinationId, setDestinationId] = useState("");
@@ -211,6 +212,7 @@ export default function PaymentForm({
           method,
           destinationId: selectedDestination.id,
           ...(method === "USDT" && { network }),
+          ...(isPending && showMethodSelector && payment && { replacePaymentId: payment.id }),
         }),
       });
 
@@ -221,6 +223,8 @@ export default function PaymentForm({
       }
 
       setPayment(data.payment);
+      setShowMethodSelector(false);
+      setDestinationId("");
       setTransactionRef("");
       setPayerReference("");
       setMessage(data.message || "Payment request created successfully.");
@@ -371,7 +375,7 @@ export default function PaymentForm({
                   </div>
                 </div>
               </div>
-            ) : payment ? (
+            ) : payment && !(isPending && showMethodSelector) ? (
               <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
@@ -492,6 +496,7 @@ export default function PaymentForm({
                       </p>
                     </div>
 
+                    <button type="button" onClick={() => { setShowMethodSelector(true); setMessage(""); setDestinationId(""); }} className="mt-4 w-full rounded-xl border border-indigo-300 px-4 py-3 text-sm font-bold text-indigo-700 hover:bg-indigo-50 dark:border-indigo-700 dark:text-indigo-300 dark:hover:bg-indigo-950/40">Change Payment Method</button>
                     <form onSubmit={submitReference} className="mt-7 space-y-5">
                       <div>
                         <FieldLabel>
@@ -563,6 +568,13 @@ export default function PaymentForm({
             ) : (
               <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8">
                 <div>
+                  {isPending && showMethodSelector && (
+                    <div className="mb-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+                      <p className="font-bold">Changing your payment method</p>
+                      <p className="mt-1">Your existing payment will be cancelled only after the new payment request is successfully created.</p>
+                      <button type="button" onClick={() => setShowMethodSelector(false)} className="mt-3 font-bold underline">Back to current payment</button>
+                    </div>
+                  )}
                   <p className="text-xs font-bold uppercase tracking-[0.16em] text-indigo-600 dark:text-indigo-400">
                     Choose your payment
                   </p>
@@ -681,7 +693,7 @@ export default function PaymentForm({
                   )}
                 </div>
 
-                <div className="mt-6 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 p-5 text-white dark:from-slate-800 dark:to-slate-900">
+                <div className="mt-6 rounded-2xl bg-gradient-to-br from-white to-slate-50 p-5 text-slate-900 shadow-sm ring-1 ring-slate-200 dark:from-slate-800 dark:to-slate-900 dark:text-white dark:ring-slate-700">
                   <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-300">
                     Amount to pay
                   </p>
@@ -691,7 +703,7 @@ export default function PaymentForm({
                       : "Not configured"}
                   </p>
                   {method === "USDT" && (
-                    <p className="mt-2 max-w-xl text-xs leading-5 text-slate-300">
+                    <p className="mt-2 max-w-xl text-xs leading-5 text-slate-600 dark:text-slate-300">
                       USDT is a separately configured price, not converted
                       from INR. Transfer from an external wallet; your
                       internal USDT wallet will not be debited.

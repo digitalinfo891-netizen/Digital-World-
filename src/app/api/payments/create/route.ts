@@ -1,4 +1,3 @@
-
 import { NextResponse } from "next/server";
 import {
   PaymentMethod,
@@ -137,6 +136,7 @@ export async function POST(request: Request) {
     const method = body.method;
     const destinationId = body.destinationId;
     const requestedNetwork = body.network;
+    const replacePaymentId = body.replacePaymentId;
 
     if (
       method !== "QR" &&
@@ -182,8 +182,8 @@ export async function POST(request: Request) {
       );
     }
 
-    // Preserve any existing pending or under-review membership payment.
-    // Its original amount and destination snapshot must remain unchanged.
+    // Under-review payments are locked. Only the exact pending payment
+    // supplied by the member may be replaced.
     const existing = await prisma.payment.findFirst({
       where: {
         userId: user.id,
@@ -198,20 +198,54 @@ export async function POST(request: Request) {
       orderBy: { createdAt: "desc" },
     });
 
-    if (existing) {
-      return NextResponse.json({
-        payment: {
-          id: existing.id,
-          amount: existing.amount.toString(),
-          currency: existing.currency,
-          status: existing.status,
-          method: existing.method,
-          network: existing.network,
-          destinationSnapshot: existing.destinationSnapshot,
+    if (existing?.status === PaymentStatus.UNDER_REVIEW) {
+      return NextResponse.json(
+        {
+          error: "Your payment is under review and cannot be replaced.",
+          payment: {
+            id: existing.id,
+            amount: existing.amount.toString(),
+            currency: existing.currency,
+            status: existing.status,
+            method: existing.method,
+            network: existing.network,
+            destinationSnapshot: existing.destinationSnapshot,
+          },
         },
-        message:
-          "You already have a membership payment awaiting processing. Complete or wait for review of that payment.",
-      });
+        { status: 409 },
+      );
+    }
+
+    if (existing?.status === PaymentStatus.PENDING) {
+      if (
+        typeof replacePaymentId !== "string" ||
+        replacePaymentId !== existing.id
+      ) {
+        return NextResponse.json(
+          {
+            error:
+              "You already have a pending payment. Choose Change Payment Method to replace it.",
+            payment: {
+              id: existing.id,
+              amount: existing.amount.toString(),
+              currency: existing.currency,
+              status: existing.status,
+              method: existing.method,
+              network: existing.network,
+              destinationSnapshot: existing.destinationSnapshot,
+            },
+          },
+          { status: 409 },
+        );
+      }
+    } else if (replacePaymentId !== undefined) {
+      return NextResponse.json(
+        {
+          error:
+            "The payment to replace is no longer pending. Refresh and try again.",
+        },
+        { status: 409 },
+      );
     }
 
     // Load administrator-configured payment settings.
@@ -304,7 +338,10 @@ export async function POST(request: Request) {
           !selectedDestination.payeeName.trim()
         ) {
           return NextResponse.json(
-            { error: "The selected UPI destination is not configured correctly." },
+            {
+              error:
+                "The selected UPI destination is not configured correctly.",
+            },
             { status: 503 },
           );
         }
@@ -358,7 +395,10 @@ export async function POST(request: Request) {
         !validEvmAddress(selectedDestination.address)
       ) {
         return NextResponse.json(
-          { error: "The selected USDT wallet destination is unavailable or invalid." },
+          {
+            error:
+              "The selected USDT wallet destination is unavailable or invalid.",
+          },
           { status: 400 },
         );
       }
@@ -378,30 +418,103 @@ export async function POST(request: Request) {
           ? PaymentMethod.UPI
           : PaymentMethod.USDT;
 
-    // Amount and destination are determined exclusively by server settings.
-    const payment = await prisma.payment.create({
-      data: {
-        userId: user.id,
-        purpose: PaymentPurpose.LIFETIME_MEMBERSHIP,
-        method: paymentMethod,
-        currency,
-        network,
-        status: PaymentStatus.PENDING,
-        amount: amount.toFixed(2),
-        destinationSnapshot:
-          destinationSnapshot as Prisma.InputJsonValue,
+    // Cancellation and replacement creation are atomic. If the old request
+    // has entered review, the conditional update fails and no new payment
+    // is created. A serializable transaction also prevents duplicate
+    // first-time pending requests from concurrent submissions.
+    const payment = await prisma.$transaction(
+      async (tx) => {
+
+
+
+const underReviewPayment = await tx.payment.findFirst({
+  where: {
+    userId: user.id,
+    purpose: PaymentPurpose.LIFETIME_MEMBERSHIP,
+    status: PaymentStatus.UNDER_REVIEW,
+  },
+  select: { id: true },
+});
+
+if (underReviewPayment) {
+  return null;
+}
+
+
+        if (typeof replacePaymentId === "string") {
+          const cancelled = await tx.payment.updateMany({
+            where: {
+              id: replacePaymentId,
+              userId: user.id,
+              purpose: PaymentPurpose.LIFETIME_MEMBERSHIP,
+              status: PaymentStatus.PENDING,
+            },
+            data: {
+              status: PaymentStatus.CANCELLED,
+            },
+          });
+
+          if (cancelled.count !== 1) {
+            return null;
+          }
+        } else {
+          const activePayment = await tx.payment.findFirst({
+            where: {
+              userId: user.id,
+              purpose: PaymentPurpose.LIFETIME_MEMBERSHIP,
+              status: {
+                in: [
+                  PaymentStatus.PENDING,
+                  PaymentStatus.UNDER_REVIEW,
+                ],
+              },
+            },
+            select: { id: true },
+          });
+
+          if (activePayment) {
+            return null;
+          }
+        }
+
+        return tx.payment.create({
+          data: {
+            userId: user.id,
+            purpose: PaymentPurpose.LIFETIME_MEMBERSHIP,
+            method: paymentMethod,
+            currency,
+            network,
+            status: PaymentStatus.PENDING,
+            amount: amount.toFixed(2),
+            destinationSnapshot:
+              destinationSnapshot as Prisma.InputJsonValue,
+          },
+          select: {
+            id: true,
+            amount: true,
+            currency: true,
+            status: true,
+            method: true,
+            network: true,
+            destinationSnapshot: true,
+            createdAt: true,
+          },
+        });
       },
-      select: {
-        id: true,
-        amount: true,
-        currency: true,
-        status: true,
-        method: true,
-        network: true,
-        destinationSnapshot: true,
-        createdAt: true,
+      {
+        isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
       },
-    });
+    );
+
+    if (!payment) {
+      return NextResponse.json(
+        {
+          error:
+            "Your previous payment changed or another payment request was created. Refresh the page and try again.",
+        },
+        { status: 409 },
+      );
+    }
 
     return NextResponse.json(
       {
@@ -415,6 +528,19 @@ export async function POST(request: Request) {
       { status: 201 },
     );
   } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2034"
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "A payment update happened at the same time. Refresh the page and try again.",
+        },
+        { status: 409 },
+      );
+    }
+
     console.error("Membership payment creation failed:", error);
 
     return NextResponse.json(

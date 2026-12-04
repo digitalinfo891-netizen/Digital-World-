@@ -27,6 +27,7 @@ enum PaymentStatus {
   FAILED
   EXPIRED
   REFUNDED
+  CANCELLED
 }
 
 enum CourseStatus {

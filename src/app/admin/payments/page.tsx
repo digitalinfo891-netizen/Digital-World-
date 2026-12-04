@@ -1,4 +1,4 @@
-﻿import { PaymentStatus, UserRole } from "@prisma/client";
+import { PaymentStatus, UserRole } from "@prisma/client";
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import PaymentReviewList from "@/components/admin/PaymentReviewList";
@@ -16,9 +16,11 @@ export default async function AdminPaymentsPage() {
       amount: true,
       currency: true,
       method: true,
+      network: true,
       status: true,
       transactionRef: true,
       payerReference: true,
+      destinationSnapshot: true,
       createdAt: true,
       user: {
         select: {
@@ -32,6 +34,9 @@ export default async function AdminPaymentsPage() {
   const items = payments.map((payment) => ({
     ...payment,
     amount: payment.amount.toString(),
+    destinationSnapshot: payment.destinationSnapshot
+      ? JSON.stringify(payment.destinationSnapshot)
+      : null,
     createdAt: payment.createdAt.toISOString(),
   }));
 
@@ -42,7 +47,8 @@ export default async function AdminPaymentsPage() {
           Payment Verification
         </h1>
         <p className="mt-2 text-slate-600 dark:text-slate-300">
-          Review submitted payment references before granting lifetime access.
+          Independently verify submitted UTRs and blockchain transaction
+          hashes before confirming payments.
         </p>
       </header>
 

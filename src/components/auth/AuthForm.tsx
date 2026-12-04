@@ -1,4 +1,4 @@
-﻿
+
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
@@ -68,6 +68,7 @@ export default function AuthForm({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [referralCode, setReferralCode] = useState("");
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -101,6 +102,12 @@ export default function AuthForm({
     e.preventDefault();
     setBusy(true);
     setError("");
+
+    if (register && !termsAccepted) {
+      setError("Please accept the Terms & Conditions to create your account.");
+      setBusy(false);
+      return;
+    }
 
     const normalizedReferralCode = referralCode.trim().toUpperCase();
     const phoneE164 = getPhoneE164();
@@ -175,6 +182,7 @@ export default function AuthForm({
             email: isIndia ? null : email.trim().toLowerCase(),
             password,
             referralCode: normalizedReferralCode,
+            termsAccepted,
           }
         : {
             username: username.trim(),
@@ -204,7 +212,7 @@ export default function AuthForm({
   }
 
   const inputClass =
-    "w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100";
+    "w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100 dark:border-slate-600 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-400 dark:focus:border-emerald-400 dark:focus:ring-emerald-900";
 
   return (
     <form onSubmit={submit} className="space-y-5">
@@ -212,7 +220,7 @@ export default function AuthForm({
         <div>
           <label
             htmlFor="name"
-            className="mb-2 block text-sm font-semibold text-slate-700"
+            className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200"
           >
             User Name
           </label>
@@ -236,7 +244,7 @@ export default function AuthForm({
         <div>
           <label
             htmlFor="username"
-            className="mb-2 block text-sm font-semibold text-slate-700"
+            className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200"
           >
             User Name
           </label>
@@ -260,7 +268,7 @@ export default function AuthForm({
           <div>
             <label
               htmlFor="countryCode"
-              className="mb-2 block text-sm font-semibold text-slate-700"
+              className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200"
             >
               Country / Region
             </label>
@@ -274,7 +282,7 @@ export default function AuthForm({
           <div>
             <label
               htmlFor="phone"
-              className="mb-2 block text-sm font-semibold text-slate-700"
+              className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200"
             >
               Mobile number
             </label>
@@ -292,7 +300,7 @@ export default function AuthForm({
                 isIndia ? "10-digit mobile number" : "Mobile number"
               }
             />
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
               Country code: {countryCode}
             </p>
           </div>
@@ -300,7 +308,7 @@ export default function AuthForm({
           <div>
             <label
               htmlFor="postalCode"
-              className="mb-2 block text-sm font-semibold text-slate-700"
+              className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200"
             >
               PIN Code / Post Code
             </label>
@@ -322,7 +330,7 @@ export default function AuthForm({
                   : "Enter postal / ZIP code"
               }
             />
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
               {isIndia
                 ? "Enter exactly 6 digits."
                 : "Enter your local postal or ZIP code."}
@@ -332,7 +340,7 @@ export default function AuthForm({
           <div>
             <label
               htmlFor="email"
-              className="mb-2 block text-sm font-semibold text-slate-700"
+              className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200"
             >
               Email address {isIndia ? "(optional)" : ""}
             </label>
@@ -346,7 +354,7 @@ export default function AuthForm({
               maxLength={254}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className={`${inputClass} disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500`}
+              className={`${inputClass} disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 dark:text-slate-400`}
               placeholder={
                 isIndia
                   ? "Not required for Indian accounts"
@@ -361,7 +369,7 @@ export default function AuthForm({
         <div>
           <label
             htmlFor="referralCode"
-            className="mb-2 block text-sm font-semibold text-slate-700"
+            className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200"
           >
             Referral code{" "}
             <span className="font-normal text-red-600">(required)</span>
@@ -380,7 +388,7 @@ export default function AuthForm({
             placeholder="Enter referral code"
             className={inputClass}
           />
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             A valid referral code is required to create your account.
           </p>
         </div>
@@ -389,7 +397,7 @@ export default function AuthForm({
       <div>
         <label
           htmlFor="password"
-          className="mb-2 block text-sm font-semibold text-slate-700"
+          className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200"
         >
           Password
         </label>
@@ -409,6 +417,19 @@ export default function AuthForm({
           }
         />
       </div>
+
+      {register && (
+        <div className="rounded-xl border border-slate-300 bg-slate-50 p-4 text-slate-800 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100">
+          <label htmlFor="termsAccepted" className="flex cursor-pointer items-start gap-3 text-sm leading-6 text-slate-800">
+            <input id="termsAccepted" name="termsAccepted" type="checkbox" required checked={termsAccepted} onChange={(e) => setTermsAccepted(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-emerald-700" />
+            <span>
+              <span className="mb-1 block font-bold">Terms &amp; Conditions</span>
+              I am joining this platform of my own free will to learn digital skills, and I accept all rules and will follow all rules.
+              <span className="mt-1 block font-semibold text-red-600">* Mandatory acceptance</span>
+            </span>
+          </label>
+        </div>
+      )}
 
       {error && (
         <div
@@ -453,7 +474,7 @@ export default function AuthForm({
         {busy ? "Please wait..." : register ? "Create account" : "Sign in"}
       </button>
 
-      <p className="text-center text-sm text-slate-600">
+      <p className="text-center text-sm text-slate-600 dark:text-slate-300">
         {register ? "Already registered?" : "New to DIGITAL WORD?"}{" "}
         <Link
           className="font-semibold text-emerald-700 hover:underline"

@@ -1,4 +1,4 @@
-﻿
+
 import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
@@ -26,6 +26,7 @@ const schema = z.object({
   ]).optional(),
   password: z.string().min(8).max(128),
   referralCode: z.string().trim().min(1).max(32),
+  termsAccepted: z.literal(true),
 });
 
 type PlacementNode = {
@@ -237,6 +238,14 @@ export async function POST(request: NextRequest) {
           throw new Error("INVALID_REFERRAL");
         }
 
+        const directReferralCount = await tx.user.count({
+          where: { referredById: referrer.id },
+        });
+
+        if (directReferralCount >= 2) {
+          throw new Error("REFERRAL_LIMIT_REACHED");
+        }
+
         if (
           referrer.phoneE164 === phoneE164 ||
           (emailValue !== null &&
@@ -281,6 +290,9 @@ export async function POST(request: NextRequest) {
             role: "LEARNER",
             referralCode,
             referredById: referrer.id,
+            termsAccepted: parsed.data.termsAccepted,
+            termsAcceptedAt: new Date(),
+            termsVersion: "2026-12-04-v1",
           },
           select: {
             id: true,
@@ -375,6 +387,10 @@ export async function POST(request: NextRequest) {
         message: "This email address is already registered.",
         status: 409,
       },
+      REFERRAL_LIMIT_REACHED: {
+        message: "This member already has two direct referrals. Please use another member's referral link.",
+        status: 409,
+      },
       INVALID_REFERRAL: {
         message: "This referral code is invalid or unavailable.",
         status: 400,
@@ -404,4 +420,3 @@ export async function POST(request: NextRequest) {
     );
   }
 }
-

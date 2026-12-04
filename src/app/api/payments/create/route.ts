@@ -4,21 +4,159 @@ import {
   PaymentMethod,
   PaymentPurpose,
   PaymentStatus,
+  Prisma,
 } from "@prisma/client";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
-const PRICE_KEY = "LIFETIME_MEMBERSHIP_PRICE_INR";
-const ENABLED_KEY = "LIFETIME_MEMBERSHIP_ENABLED";
+const PRICE_INR_KEY = "LIFETIME_MEMBERSHIP_PRICE_INR";
+const ENABLED_INR_KEY = "LIFETIME_MEMBERSHIP_ENABLED";
+const PRICE_USDT_KEY = "LIFETIME_MEMBERSHIP_PRICE_USDT";
+const ENABLED_USDT_KEY = "LIFETIME_MEMBERSHIP_USDT_ENABLED";
+const DESTINATIONS_KEY = "PAYMENT_DESTINATIONS";
 
-export async function POST() {
+type Destination = {
+  id: string;
+  label: string;
+  enabled: boolean;
+  imageUrl?: string;
+  upiId?: string;
+  payeeName?: string;
+  address?: string;
+};
+
+type DestinationConfig = {
+  qr: Destination[];
+  upi: Destination[];
+  bep20: Destination[];
+  polygon: Destination[];
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function parseDestinations(value: unknown): DestinationConfig {
+  const empty: DestinationConfig = {
+    qr: [],
+    upi: [],
+    bep20: [],
+    polygon: [],
+  };
+
+  if (!isRecord(value)) return empty;
+
+  const parseList = (input: unknown): Destination[] => {
+    if (!Array.isArray(input)) return [];
+
+    return input.filter((item): item is Destination => {
+      if (!isRecord(item)) return false;
+
+      return (
+        typeof item.id === "string" &&
+        typeof item.label === "string" &&
+        typeof item.enabled === "boolean"
+      );
+    });
+  };
+
+  return {
+    qr: parseList(value.qr),
+    upi: parseList(value.upi),
+    bep20: parseList(value.bep20),
+    polygon: parseList(value.polygon),
+  };
+}
+
+function validPrice(value: unknown): value is number {
+  return (
+    typeof value === "number" &&
+    Number.isFinite(value) &&
+    value > 0
+  );
+}
+
+function validQrUrl(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+
+  try {
+    const url = new URL(value);
+    return (
+      url.protocol === "https:" &&
+      url.hostname === "res.cloudinary.com"
+    );
+  } catch {
+    return false;
+  }
+}
+
+function validEvmAddress(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    /^0x[a-fA-F0-9]{40}$/.test(value)
+  );
+}
+
+export async function POST(request: Request) {
   try {
     const user = await getCurrentUser();
 
     if (!user) {
       return NextResponse.json(
         { error: "Please sign in first." },
-        { status: 401 }
+        { status: 401 },
+      );
+    }
+
+    // Demo accounts must never create real payment requests.
+    if (user.isDemo) {
+      return NextResponse.json(
+        { error: "Demo accounts cannot make membership payments." },
+        { status: 403 },
+      );
+    }
+
+    let body: unknown;
+
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json(
+        { error: "Invalid request body." },
+        { status: 400 },
+      );
+    }
+
+    if (!isRecord(body)) {
+      return NextResponse.json(
+        { error: "Invalid payment request." },
+        { status: 400 },
+      );
+    }
+
+    const method = body.method;
+    const destinationId = body.destinationId;
+    const requestedNetwork = body.network;
+
+    if (
+      method !== "QR" &&
+      method !== "UPI" &&
+      method !== "USDT"
+    ) {
+      return NextResponse.json(
+        { error: "Select a valid payment method." },
+        { status: 400 },
+      );
+    }
+
+    if (
+      typeof destinationId !== "string" ||
+      destinationId.length < 1 ||
+      destinationId.length > 100
+    ) {
+      return NextResponse.json(
+        { error: "Select a valid payment destination." },
+        { status: 400 },
       );
     }
 
@@ -40,16 +178,15 @@ export async function POST() {
     if (entitlement) {
       return NextResponse.json(
         { error: "Your lifetime access is already active." },
-        { status: 409 }
+        { status: 409 },
       );
     }
 
-    // Preserve an existing pending membership payment and its original amount.
+    // Preserve any existing pending or under-review membership payment.
+    // Its original amount and destination snapshot must remain unchanged.
     const existing = await prisma.payment.findFirst({
       where: {
         userId: user.id,
-        method: PaymentMethod.QR,
-        currency: "INR",
         purpose: PaymentPurpose.LIFETIME_MEMBERSHIP,
         status: {
           in: [
@@ -69,53 +206,190 @@ export async function POST() {
           currency: existing.currency,
           status: existing.status,
           method: existing.method,
+          network: existing.network,
+          destinationSnapshot: existing.destinationSnapshot,
         },
-        message: "You already have a membership payment awaiting processing.",
+        message:
+          "You already have a membership payment awaiting processing. Complete or wait for review of that payment.",
       });
     }
 
-    // Read administrator-configured membership settings.
-    const [priceSetting, enabledSetting] = await Promise.all([
-      prisma.platformSetting.findUnique({
-        where: { key: PRICE_KEY },
-        select: { value: true },
-      }),
-      prisma.platformSetting.findUnique({
-        where: { key: ENABLED_KEY },
-        select: { value: true },
-      }),
-    ]);
+    // Load administrator-configured payment settings.
+    const settings = await prisma.platformSetting.findMany({
+      where: {
+        key: {
+          in: [
+            PRICE_INR_KEY,
+            ENABLED_INR_KEY,
+            PRICE_USDT_KEY,
+            ENABLED_USDT_KEY,
+            DESTINATIONS_KEY,
+          ],
+        },
+      },
+      select: {
+        key: true,
+        value: true,
+      },
+    });
 
-    const price = priceSetting?.value;
-    const enabled = enabledSetting?.value;
+    const settingMap = new Map(
+      settings.map((setting) => [setting.key, setting.value]),
+    );
 
-    if (enabled !== true) {
-      return NextResponse.json(
-        { error: "New lifetime membership purchases are currently disabled." },
-        { status: 403 }
+    const destinations = parseDestinations(
+      settingMap.get(DESTINATIONS_KEY),
+    );
+
+    let currency: string;
+    let amount: number;
+    let network: string | null = null;
+    let selectedDestination: Destination | undefined;
+    let destinationSnapshot: Record<string, string>;
+
+    if (method === "QR" || method === "UPI") {
+      if (settingMap.get(ENABLED_INR_KEY) !== true) {
+        return NextResponse.json(
+          { error: "INR membership payments are currently disabled." },
+          { status: 403 },
+        );
+      }
+
+      const configuredPrice = settingMap.get(PRICE_INR_KEY);
+
+      if (!validPrice(configuredPrice)) {
+        return NextResponse.json(
+          { error: "INR membership pricing is not configured." },
+          { status: 503 },
+        );
+      }
+
+      amount = configuredPrice;
+      currency = "INR";
+
+      const list =
+        method === "QR" ? destinations.qr : destinations.upi;
+
+      selectedDestination = list.find(
+        (item) => item.id === destinationId && item.enabled,
       );
+
+      if (!selectedDestination) {
+        return NextResponse.json(
+          { error: "The selected payment destination is unavailable." },
+          { status: 400 },
+        );
+      }
+
+      if (method === "QR") {
+        if (!validQrUrl(selectedDestination.imageUrl)) {
+          return NextResponse.json(
+            { error: "The selected QR code is not configured correctly." },
+            { status: 503 },
+          );
+        }
+
+        destinationSnapshot = {
+          id: selectedDestination.id,
+          label: selectedDestination.label,
+          imageUrl: selectedDestination.imageUrl,
+        };
+      } else {
+        if (
+          typeof selectedDestination.upiId !== "string" ||
+          !/^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+$/.test(
+            selectedDestination.upiId,
+          ) ||
+          typeof selectedDestination.payeeName !== "string" ||
+          !selectedDestination.payeeName.trim()
+        ) {
+          return NextResponse.json(
+            { error: "The selected UPI destination is not configured correctly." },
+            { status: 503 },
+          );
+        }
+
+        destinationSnapshot = {
+          id: selectedDestination.id,
+          label: selectedDestination.label,
+          upiId: selectedDestination.upiId,
+          payeeName: selectedDestination.payeeName,
+        };
+      }
+    } else {
+      if (requestedNetwork !== "BEP20" && requestedNetwork !== "POLYGON") {
+        return NextResponse.json(
+          { error: "Only BEP20 and Polygon networks are supported." },
+          { status: 400 },
+        );
+      }
+
+      if (settingMap.get(ENABLED_USDT_KEY) !== true) {
+        return NextResponse.json(
+          { error: "USDT membership payments are currently disabled." },
+          { status: 403 },
+        );
+      }
+
+      const configuredPrice = settingMap.get(PRICE_USDT_KEY);
+
+      if (!validPrice(configuredPrice)) {
+        return NextResponse.json(
+          { error: "USDT membership pricing is not configured." },
+          { status: 503 },
+        );
+      }
+
+      amount = configuredPrice;
+      currency = "USDT";
+      network = requestedNetwork;
+
+      const list =
+        network === "BEP20"
+          ? destinations.bep20
+          : destinations.polygon;
+
+      selectedDestination = list.find(
+        (item) => item.id === destinationId && item.enabled,
+      );
+
+      if (
+        !selectedDestination ||
+        !validEvmAddress(selectedDestination.address)
+      ) {
+        return NextResponse.json(
+          { error: "The selected USDT wallet destination is unavailable or invalid." },
+          { status: 400 },
+        );
+      }
+
+      destinationSnapshot = {
+        id: selectedDestination.id,
+        label: selectedDestination.label,
+        address: selectedDestination.address,
+        network,
+      };
     }
 
-    if (
-      typeof price !== "number" ||
-      !Number.isFinite(price) ||
-      price <= 0
-    ) {
-      return NextResponse.json(
-        { error: "Membership pricing is not configured. Please contact the administrator." },
-        { status: 503 }
-      );
-    }
+    const paymentMethod =
+      method === "QR"
+        ? PaymentMethod.QR
+        : method === "UPI"
+          ? PaymentMethod.UPI
+          : PaymentMethod.USDT;
 
-    // Create a new membership payment using the configured price.
+    // Amount and destination are determined exclusively by server settings.
     const payment = await prisma.payment.create({
       data: {
         userId: user.id,
         purpose: PaymentPurpose.LIFETIME_MEMBERSHIP,
-        method: PaymentMethod.QR,
-        currency: "INR",
+        method: paymentMethod,
+        currency,
+        network,
         status: PaymentStatus.PENDING,
-        amount: price.toFixed(2),
+        amount: amount.toFixed(2),
+        destinationSnapshot:
+          destinationSnapshot as Prisma.InputJsonValue,
       },
       select: {
         id: true,
@@ -123,6 +397,8 @@ export async function POST() {
         currency: true,
         status: true,
         method: true,
+        network: true,
+        destinationSnapshot: true,
         createdAt: true,
       },
     });
@@ -134,16 +410,16 @@ export async function POST() {
           amount: payment.amount.toString(),
         },
         message:
-          "Membership payment request created. Complete payment only using the platform's verified official payment details.",
+          "Payment request created. Transfer only to the selected destination and submit the required transaction reference.",
       },
-      { status: 201 }
+      { status: 201 },
     );
   } catch (error) {
     console.error("Membership payment creation failed:", error);
 
     return NextResponse.json(
       { error: "Unable to create payment request." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

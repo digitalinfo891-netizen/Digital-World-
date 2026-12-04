@@ -24,10 +24,11 @@ export async function POST(request: Request) {
     const user = await getCurrentUser();
 
     if (!user) {
-      return NextResponse.json(
-        { error: "Please sign in first." },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: "Please sign in first." }, { status: 401 });
+    }
+
+    if (user.isDemo) {
+      return NextResponse.json({ error: "This operation is disabled for demo accounts." }, { status: 403 });
     }
 
     let body: unknown;

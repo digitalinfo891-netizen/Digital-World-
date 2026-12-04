@@ -2,6 +2,7 @@
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import BinaryDownlineSection from "@/components/dashboard/BinaryDownlineSection";
+import ReferralSharePanel from "@/components/dashboard/ReferralSharePanel";
 
 export const instant = false;
 
@@ -74,6 +75,7 @@ export default async function RewardsPage() {
           </div>
         </div>
 
+        <ReferralSharePanel referralCode={referralCode} />
         <p className="mt-5 text-xs leading-5 text-slate-500">
           Registration and reward eligibility are separate. Only eligible
           190 INR payments confirmed by an administrator qualify for

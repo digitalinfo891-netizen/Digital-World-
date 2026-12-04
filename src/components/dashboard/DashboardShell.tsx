@@ -53,8 +53,8 @@ const learnerItems: NavItem[] = [
   { label: "Learning Progress", href: "/progress", icon: ChartNoAxesCombined },
   { label: "My Account", href: "/account", icon: UserRound },
   { label: "Payments", href: "/payment", icon: Wallet },
+  { label: "Payment History", href: "/payment#payment-history", icon: Activity },
   { label: "Invite & Earn", href: "/dashboard/inviteandearn", icon: Users },
-  { label: "Placement Network", href: "/dashboard/binary-network", icon: Users },
   { label: "Activity", href: "/dashboard/activity", icon: Activity },
 ];
 
@@ -123,11 +123,12 @@ export default function DashboardShell({
 }
 
   function isActive(href: string) {
-    if (href === "/dashboard") return pathname === href;
+    const baseHref = href.split("#")[0];
+    if (baseHref === "/dashboard") return pathname === baseHref;
 
     return (
-      pathname === href ||
-      pathname.startsWith(`${href}/`)
+      pathname === baseHref ||
+      pathname.startsWith(`${baseHref}/`)
     );
   }
 
@@ -365,5 +366,3 @@ export default function DashboardShell({
     </div>
   );
 }
-
-

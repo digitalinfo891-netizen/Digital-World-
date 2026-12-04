@@ -15,6 +15,7 @@ enum UserRole {
 
 enum PaymentMethod {
   QR
+  UPI
   USDT
 }
 
@@ -76,21 +77,44 @@ enum BinaryPosition {
   RIGHT
 }
 
+enum BinaryTokenType {
+  SMO
+  SST
+  SMM
+}
+
+enum TourApplicationStatus {
+  PENDING
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  CANCELLED
+  COMPLETED
+}
+
 model User {
-  id            String    @id @default(cuid())
-  name          String
-  email         String?   @unique
-  countryCode   String?
-  phoneE164     String?   @unique
-  postalCode    String?
-  passwordHash  String
-  role          UserRole  @default(LEARNER)
-  emailVerified DateTime?
-  isActive      Boolean   @default(true)
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  referralCode  String?   @unique
-  referredById  String?
+  id                String    @id @default(cuid())
+  name              String
+  email             String?   @unique
+  countryCode       String?
+  phoneE164         String?   @unique
+  postalCode        String?
+  passwordHash      String
+  role              UserRole  @default(LEARNER)
+  emailVerified     DateTime?
+  isActive          Boolean   @default(true)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  referralCode      String?   @unique
+  referredById      String?
+  termsAccepted     Boolean   @default(false)
+  termsAcceptedAt   DateTime?
+  termsVersion      String?
+  isDemo            Boolean   @default(false)
+  demoBatchId       String?
+  demoCreatedAt     DateTime?
+  demoConvertedAt   DateTime?
+  demoConvertedById String?
 
   payments           Payment[]
   entitlement        Entitlement?
@@ -108,7 +132,15 @@ model User {
   enrollments        CourseEnrollment[]
   certificates       Certificate[]       @relation("CertificateRecipient")
   certificatesIssued Certificate[]       @relation("CertificateIssuer")
-  binaryPlacement   BinaryPlacement? @relation("BinaryPlacementUser")
+  binaryPlacement    BinaryPlacement?    @relation("BinaryPlacementUser")
+
+  binaryTokenSimulations     BinaryTokenSimulation[]
+  binaryTokenSimulationLines BinaryTokenSimulationLine[]
+  binaryTokenRatesUpdated    BinaryTokenRate[]
+  binaryTokenRateAudits      BinaryTokenRateAudit[]
+  tourApplications           TourApplication[]
+
+  @@index([isDemo, demoBatchId])
 }
 
 model BinaryPlacement {
@@ -128,6 +160,100 @@ model BinaryPlacement {
   @@index([depth])
 }
 
+model BinaryTokenSimulation {
+  id               String   @id @default(cuid())
+  paymentId        String   @unique
+  memberId         String
+  qualifyingAmount Decimal  @db.Decimal(18, 2)
+  currency         String   @default("INR")
+  simulatedAt      DateTime @default(now())
+
+  payment Payment                     @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  member  User                        @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  lines   BinaryTokenSimulationLine[]
+
+  @@index([memberId, simulatedAt])
+}
+
+model BinaryTokenSimulationLine {
+  id              String          @id @default(cuid())
+  simulationId    String
+  recipientUserId String
+  level           Int
+  tokenType       BinaryTokenType
+  createdAt       DateTime        @default(now())
+
+  simulation BinaryTokenSimulation @relation(fields: [simulationId], references: [id], onDelete: Cascade)
+  recipient  User                  @relation(fields: [recipientUserId], references: [id], onDelete: Restrict)
+
+  @@unique([simulationId, level])
+  @@index([recipientUserId, createdAt])
+  @@index([tokenType, level])
+}
+
+model BinaryTokenRate {
+  id                String          @id @default(cuid())
+  tokenType         BinaryTokenType @unique
+  rateInr           Decimal?        @db.Decimal(18, 4)
+  conversionEnabled Boolean         @default(false)
+  updatedAt         DateTime
+  updatedById       String?
+
+  updatedBy User? @relation(fields: [updatedById], references: [id], onDelete: Restrict)
+}
+
+model BinaryTokenRateAudit {
+  id          String          @id @default(cuid())
+  tokenType   BinaryTokenType
+  oldRateInr  Decimal?        @db.Decimal(18, 4)
+  newRateInr  Decimal?        @db.Decimal(18, 4)
+  reason      String
+  actorId     String
+  effectiveAt DateTime
+  createdAt   DateTime        @default(now())
+
+  actor User @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([tokenType, effectiveAt])
+  @@index([actorId, createdAt])
+}
+
+model TourPackage {
+  id          String    @id @default(cuid())
+  title       String
+  description String
+  destination String
+  startDate   DateTime?
+  endDate     DateTime?
+  capacity    Int?
+  isPublished Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime
+
+  applications TourApplication[]
+
+  @@index([isPublished, startDate])
+}
+
+model TourApplication {
+  id            String                @id @default(cuid())
+  userId        String
+  tourPackageId String
+  status        TourApplicationStatus @default(PENDING)
+  memberNote    String?
+  adminNote     String?
+  reviewedAt    DateTime?
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tourPackage TourPackage @relation(fields: [tourPackageId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, tourPackageId])
+  @@index([userId, status])
+  @@index([tourPackageId, status])
+}
+
 model Payment {
   id     String        @id @default(cuid())
   userId String
@@ -137,10 +263,11 @@ model Payment {
   amount   Decimal @db.Decimal(18, 8)
   currency String  @default("USD")
 
-  network           String?
-  tokenContract     String?
-  transactionRef    String? @unique
-  providerReference String? @unique
+  network             String?
+  tokenContract       String?
+  transactionRef      String? @unique
+  providerReference   String? @unique
+  destinationSnapshot Json?
 
   proofUrl       String?
   payerReference String?
@@ -155,8 +282,9 @@ model Payment {
   course           Course?           @relation(fields: [courseId], references: [id], onDelete: SetNull)
   courseEnrollment CourseEnrollment?
 
-  user        User         @relation(fields: [userId], references: [id])
-  entitlement Entitlement?
+  user                  User                   @relation(fields: [userId], references: [id])
+  entitlement           Entitlement?
+  binaryTokenSimulation BinaryTokenSimulation?
 
   @@index([userId, status])
   @@index([status, createdAt])

@@ -76,6 +76,24 @@ export async function POST(request: Request) {
         } as const;
       }
 
+      const redemptionOwner = await tx.user.findUnique({
+        where: { id: redemption.userId },
+        select: { isDemo: true },
+      });
+
+      if (!redemptionOwner) {
+        return {
+          error: "Redemption owner not found.",
+          httpStatus: 404,
+        } as const;
+      }
+
+      if (redemptionOwner.isDemo) {
+        return {
+          error: "Demo accounts cannot have reward redemptions processed.",
+          httpStatus: 409,
+        } as const;
+      }
       // Lock the learner row to serialize reviews for this learner.
       await tx.$queryRaw`
         SELECT "id" FROM "User" WHERE "id" = ${redemption.userId} FOR UPDATE

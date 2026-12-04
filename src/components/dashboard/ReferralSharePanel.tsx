@@ -1,0 +1,15 @@
+"use client";
+import { useEffect, useState } from "react";
+
+export default function ReferralSharePanel({ referralCode }: { referralCode: string | null }) {
+  const [link, setLink] = useState("");
+  const [message, setMessage] = useState("");
+  useEffect(() => { if (referralCode) setLink(`${window.location.origin}/register?ref=${encodeURIComponent(referralCode)}`); }, [referralCode]);
+  if (!referralCode) return null;
+  const text = "Join Digital World using my referral link:";
+  const encodedLink = encodeURIComponent(link);
+  const encodedText = encodeURIComponent(text);
+  async function copyLink() { try { await navigator.clipboard.writeText(link); setMessage("Referral link copied successfully."); } catch { setMessage("Copy failed. Please copy the link manually."); } }
+  async function shareLink() { if (!navigator.share) { await copyLink(); return; } try { await navigator.share({ title: "Join Digital World", text, url: link }); } catch (error) { if (error instanceof Error && error.name !== "AbortError") setMessage("Unable to share the invitation."); } }
+  return (<section className="mt-6 rounded-2xl border border-blue-200 bg-white p-5 shadow-sm sm:p-7 dark:border-slate-700 dark:bg-slate-900"><h2 className="text-xl font-extrabold text-slate-900 dark:text-white">Your Personal Referral Link</h2><p className="mt-2 text-sm text-slate-600 dark:text-slate-300">Share this link across platforms to invite new members.</p><div className="mt-4 break-all rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">{link || "Generating your referral link..."}</div><div className="mt-4 flex flex-wrap gap-2"><button type="button" onClick={() => void copyLink()} disabled={!link} className="rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-800 disabled:opacity-50">Copy Referral Link</button><button type="button" onClick={() => void shareLink()} disabled={!link} className="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-50">Share</button><a href={`https://wa.me/?text=${encodedText}%20${encodedLink}`} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-green-600 px-4 py-2.5 text-sm font-bold text-white">WhatsApp</a><a href={`https://t.me/share/url?url=${encodedLink}&text=${encodedText}`} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-bold text-white">Telegram</a><a href={`https://www.facebook.com/sharer/sharer.php?u=${encodedLink}`} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white">Facebook</a><a href={`mailto:?subject=Join%20Digital%20World&body=${encodedText}%20${encodedLink}`} className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-bold text-slate-700 dark:border-slate-600 dark:text-slate-200">Email</a></div>{message && <p role="status" className="mt-3 text-sm font-semibold text-emerald-700 dark:text-emerald-300">{message}</p>}</section>);
+}

@@ -1,4 +1,4 @@
-﻿
+
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -52,6 +52,7 @@ export async function getCurrentUser() {
         role: true,
         emailVerified: true,
         createdAt: true,
+        isDemo: true,
       },
     });
   } catch {
@@ -70,7 +71,7 @@ export async function requireUser() {
 export async function requireRole(roles: UserRole[]) {
   const user = await requireUser();
 
-  if (!roles.includes(user.role)) {
+  if (user.isDemo || !roles.includes(user.role)) {
     redirect("/dashboard");
   }
 

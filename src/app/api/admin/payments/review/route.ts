@@ -1,9 +1,10 @@
-﻿
+
 import { NextResponse } from "next/server";
 import {
   CourseAccessType,
   CourseEnrollmentSource,
   CourseEnrollmentStatus,
+  PaymentMethod,
   PaymentPurpose,
   PaymentStatus,
   UserRole,
@@ -18,7 +19,7 @@ export async function POST(request: Request) {
   if (!admin) {
     return NextResponse.json(
       { error: "Please sign in first." },
-      { status: 401 }
+      { status: 401 },
     );
   }
 
@@ -28,7 +29,15 @@ export async function POST(request: Request) {
   ) {
     return NextResponse.json(
       { error: "Admin access required." },
-      { status: 403 }
+      { status: 403 },
+    );
+  }
+
+  // Demo administrators cannot confirm or reject real payments.
+  if (admin.isDemo) {
+    return NextResponse.json(
+      { error: "Demo administrators cannot process payments." },
+      { status: 403 },
     );
   }
 
@@ -39,35 +48,42 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json(
       { error: "Invalid JSON body." },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return NextResponse.json(
       { error: "Invalid request body." },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
   const input = body as Record<string, unknown>;
+
   const paymentId =
-    typeof input.paymentId === "string" ? input.paymentId.trim() : "";
+    typeof input.paymentId === "string"
+      ? input.paymentId.trim()
+      : "";
+
   const action = input.action;
+
   const adminNote =
-    typeof input.adminNote === "string" ? input.adminNote.trim() : "";
+    typeof input.adminNote === "string"
+      ? input.adminNote.trim()
+      : "";
 
   if (!paymentId || (action !== "confirm" && action !== "reject")) {
     return NextResponse.json(
       { error: "Provide a payment ID and action of confirm or reject." },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
   if (adminNote.length > 1000) {
     return NextResponse.json(
       { error: "Admin note is too long." },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -84,6 +100,26 @@ export async function POST(request: Request) {
         } as const;
       }
 
+      const paymentOwner = await tx.user.findUnique({
+        where: { id: payment.userId },
+        select: { isDemo: true },
+      });
+
+      if (!paymentOwner) {
+        return {
+          error: "Payment owner not found.",
+          httpStatus: 404,
+        } as const;
+      }
+
+      if (action === "confirm" && paymentOwner.isDemo) {
+        return {
+          error:
+            "Demo accounts cannot receive payment confirmation or access.",
+          httpStatus: 409,
+        } as const;
+      }
+
       // Idempotency: already confirmed payments must not grant access twice.
       if (payment.status === PaymentStatus.CONFIRMED) {
         if (payment.purpose === PaymentPurpose.LIFETIME_MEMBERSHIP) {
@@ -93,7 +129,8 @@ export async function POST(request: Request) {
 
           if (entitlement && !entitlement.revokedAt) {
             return {
-              message: "This membership payment is already confirmed and access is active.",
+              message:
+                "This membership payment is already confirmed and access is active.",
               paymentId: payment.id,
               paymentStatus: payment.status,
             } as const;
@@ -113,7 +150,8 @@ export async function POST(request: Request) {
             enrollment.status !== CourseEnrollmentStatus.REVOKED
           ) {
             return {
-              message: "This course payment is already confirmed and enrollment exists.",
+              message:
+                "This course payment is already confirmed and enrollment exists.",
               paymentId: payment.id,
               paymentStatus: payment.status,
             } as const;
@@ -121,7 +159,8 @@ export async function POST(request: Request) {
         }
 
         return {
-          error: "This confirmed payment needs administrator attention.",
+          error:
+            "This confirmed payment needs administrator attention.",
           httpStatus: 409,
         } as const;
       }
@@ -150,7 +189,8 @@ export async function POST(request: Request) {
 
         if (rejectedCount.count !== 1) {
           return {
-            error: "This payment was already processed. Refresh and review its current status.",
+            error:
+              "This payment was already processed. Refresh and review its current status.",
             httpStatus: 409,
           } as const;
         }
@@ -166,12 +206,47 @@ export async function POST(request: Request) {
 
       // The amount is a snapshot stored when the payment was created.
       // Do not compare against today's configured membership/course price.
+      if (!payment.amount.gt(0)) {
+        return {
+          error:
+            "Payment amount is invalid. Verify the payment details.",
+          httpStatus: 409,
+        } as const;
+      }
+
+      // Lifetime membership supports:
+      // QR / INR
+      // UPI / INR
+      // USDT / BEP20
+      // USDT / POLYGON
+      if (payment.purpose === PaymentPurpose.LIFETIME_MEMBERSHIP) {
+        const validInrPayment =
+          payment.currency === "INR" &&
+          (payment.method === PaymentMethod.QR ||
+            payment.method === PaymentMethod.UPI);
+
+        const validUsdtPayment =
+          payment.currency === "USDT" &&
+          payment.method === PaymentMethod.USDT &&
+          (payment.network === "BEP20" ||
+            payment.network === "POLYGON");
+
+        if (!validInrPayment && !validUsdtPayment) {
+          return {
+            error:
+              "Invalid membership payment method, currency or network.",
+            httpStatus: 409,
+          } as const;
+        }
+      }
+
+      // Individual course purchases remain INR-only.
       if (
-        payment.currency !== "INR" ||
-        !payment.amount.gt(0)
+        payment.purpose === PaymentPurpose.COURSE_PURCHASE &&
+        payment.currency !== "INR"
       ) {
         return {
-          error: "Payment amount or currency is invalid. Verify the payment details.",
+          error: "Course purchases must be paid in INR.",
           httpStatus: 409,
         } as const;
       }
@@ -206,7 +281,8 @@ export async function POST(request: Request) {
 
         if (course.accessType !== CourseAccessType.PAID) {
           return {
-            error: "This course is not configured for individual purchases.",
+            error:
+              "This course is not configured for individual purchases.",
             httpStatus: 409,
           } as const;
         }
@@ -227,18 +303,22 @@ export async function POST(request: Request) {
           existingEnrollment.status !== CourseEnrollmentStatus.REVOKED
         ) {
           return {
-            error: "This learner already has an enrollment for this course.",
+            error:
+              "This learner already has an enrollment for this course.",
             httpStatus: 409,
           } as const;
         }
-      } else if (payment.purpose === PaymentPurpose.LIFETIME_MEMBERSHIP) {
+      } else if (
+        payment.purpose === PaymentPurpose.LIFETIME_MEMBERSHIP
+      ) {
         const existingEntitlement = await tx.entitlement.findUnique({
           where: { userId: payment.userId },
         });
 
         if (existingEntitlement && !existingEntitlement.revokedAt) {
           return {
-            error: "This learner already has active lifetime access.",
+            error:
+              "This learner already has active lifetime access.",
             httpStatus: 409,
           } as const;
         }
@@ -265,7 +345,8 @@ export async function POST(request: Request) {
 
       if (confirmedCount.count !== 1) {
         return {
-          error: "This payment was already processed. Refresh and review its current status.",
+          error:
+            "This payment was already processed. Refresh and review its current status.",
           httpStatus: 409,
         } as const;
       }
@@ -292,7 +373,7 @@ export async function POST(request: Request) {
               paymentId: payment.id,
               grantedAt: new Date(),
               revokedAt: null,
-              reason: `Lifetime access granted after verified ${payment.amount.toString()} INR payment.`,
+              reason: `Lifetime access granted after verified ${payment.amount.toString()} ${payment.currency} payment.`,
             },
           });
         } else {
@@ -300,7 +381,7 @@ export async function POST(request: Request) {
             data: {
               userId: payment.userId,
               paymentId: payment.id,
-              reason: `Lifetime access granted after verified ${payment.amount.toString()} INR payment.`,
+              reason: `Lifetime access granted after verified ${payment.amount.toString()} ${payment.currency} payment.`,
             },
           });
         }
@@ -308,15 +389,26 @@ export async function POST(request: Request) {
         // Referral bonuses apply only to lifetime membership purchases.
         const learner = await tx.user.findUnique({
           where: { id: payment.userId },
-          select: { referredById: true },
+          select: { referredById: true, isDemo: true },
         });
 
         let referralPointsAwarded = false;
         let referralLimitReached = false;
 
+        const sponsor = learner?.referredById
+          ? await tx.user.findUnique({
+              where: { id: learner.referredById },
+              select: { isDemo: true },
+            })
+          : null;
+
         if (
-          learner?.referredById &&
-          learner.referredById !== payment.userId
+          learner &&
+          !learner.isDemo &&
+          learner.referredById &&
+          learner.referredById !== payment.userId &&
+          sponsor &&
+          !sponsor.isDemo
         ) {
           const existingReferralReward = await tx.rewardLedger.findUnique({
             where: { referredUserId: payment.userId },
@@ -344,7 +436,8 @@ export async function POST(request: Request) {
                   userId: learner.referredById,
                   points: 100,
                   type: "REFERRAL_BONUS",
-                  description: `Reward for a referral's confirmed lifetime membership payment.`,
+                  description:
+                    "Reward for a referral's confirmed lifetime membership payment.",
                   referredUserId: payment.userId,
                   paymentId: payment.id,
                 },
@@ -359,7 +452,8 @@ export async function POST(request: Request) {
 
         return {
           payment: confirmedPayment,
-          message: "Payment confirmed and lifetime entitlement granted.",
+          message:
+            "Payment confirmed and lifetime entitlement granted.",
           referralPointsAwarded,
           referralLimitReached,
           notification: {
@@ -410,7 +504,8 @@ export async function POST(request: Request) {
 
         return {
           payment: confirmedPayment,
-          message: "Course payment confirmed and course enrollment activated.",
+          message:
+            "Course payment confirmed and course enrollment activated.",
           notification: {
             userId: payment.userId,
             paymentId: payment.id,
@@ -431,7 +526,7 @@ export async function POST(request: Request) {
     if ("error" in result) {
       return NextResponse.json(
         { error: result.error },
-        { status: result.httpStatus }
+        { status: result.httpStatus },
       );
     }
 
@@ -453,18 +548,24 @@ export async function POST(request: Request) {
           notification.purpose === PaymentPurpose.LIFETIME_MEMBERSHIP;
 
         void sendTelegramAlert([
-          "ðŸ’³ DIGITAL WORLD â€” PAYMENT CONFIRMED",
+          "💳 DIGITAL WORLD — PAYMENT CONFIRMED",
           "",
           `Member: ${learner?.name || "Member"}`,
           `Mobile: ${learner?.phoneE164 || "Not available"}`,
           `Email: ${learner?.email || "Not provided"}`,
           `Amount: ${notification.amount} ${notification.currency}`,
           `Payment ID: ${notification.paymentId}`,
-          `Purpose: ${isMembership ? "Lifetime Membership" : "Course Purchase"}`,
+          `Purpose: ${
+            isMembership ? "Lifetime Membership" : "Course Purchase"
+          }`,
           ...(notification.courseTitle
             ? [`Course: ${notification.courseTitle}`]
             : []),
-          `Access: ${isMembership ? "Lifetime access granted" : "Course enrollment activated"}`,
+          `Access: ${
+            isMembership
+              ? "Lifetime access granted"
+              : "Course enrollment activated"
+          }`,
           `Time: ${telegramTimestamp()}`,
         ].join("\n"));
 
@@ -490,7 +591,7 @@ export async function POST(request: Request) {
             ]);
 
             void sendTelegramAlert([
-              "ðŸŽ DIGITAL WORLD â€” REFERRAL REWARD AWARDED",
+              "🎁 DIGITAL WORLD — REFERRAL REWARD AWARDED",
               "",
               `Sponsor: ${sponsor?.name || "Member"}`,
               `Referred member: ${referredMember?.name || "Member"}`,
@@ -502,10 +603,13 @@ export async function POST(request: Request) {
           }
         }
       } catch {
-        console.error("[Telegram] Could not prepare payment/reward alerts.");
+        console.error(
+          "[Telegram] Could not prepare payment/reward alerts.",
+        );
       }
 
       const { notification: _notification, ...response } = result;
+
       return NextResponse.json(response);
     }
 
@@ -518,8 +622,7 @@ export async function POST(request: Request) {
         error:
           "Unable to process payment. Check its current status and try again if appropriate.",
       },
-      { status: 409 }
+      { status: 409 },
     );
   }
 }
-

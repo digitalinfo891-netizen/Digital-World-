@@ -1,8 +1,10 @@
+
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-
+import { ProfileChangeSection } from "@prisma/client";
+import { createProfileChangeRequest } from "@/lib/profile-change-requests";
 
 const walletSchema = z.object({
   address: z
@@ -62,6 +64,13 @@ export async function PUT(request: Request) {
       );
     }
 
+    if (user.isDemo) {
+      return NextResponse.json(
+        { error: "Demo accounts cannot submit wallet change requests." },
+        { status: 403 }
+      );
+    }
+
     let body: unknown;
 
     try {
@@ -77,45 +86,49 @@ export async function PUT(request: Request) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: parsed.error.issues[0]?.message ?? "Invalid wallet address." },
+        {
+          error:
+            parsed.error.issues[0]?.message ??
+            "Invalid wallet address.",
+        },
         { status: 400 }
       );
     }
 
-    const address = parsed.data.address;
-
-    const wallet = await prisma.usdtWallet.upsert({
-      where: { userId: user.id },
-      create: {
-        userId: user.id,
+    const changeRequest = await createProfileChangeRequest({
+      userId: user.id,
+      section: ProfileChangeSection.WALLET,
+      payload: {
         network: "BEP20",
-        address,
-        isActive: true,
-      },
-      update: {
-        network: "BEP20",
-        address,
-        isActive: true,
-      },
-      select: {
-        id: true,
-        network: true,
-        address: true,
-        isActive: true,
-        createdAt: true,
-        updatedAt: true,
+        address: parsed.data.address,
       },
     });
-
-    return NextResponse.json({
-      message: "BEP20 wallet saved successfully.",
-      wallet,
-    });
-  } catch (error) {
-    console.error("USDT wallet update failed:", error);
 
     return NextResponse.json(
-      { error: "Unable to save your USDT wallet." },
+      {
+        message: "USDT wallet change submitted for admin approval.",
+        request: changeRequest,
+      },
+      { status: 202 }
+    );
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      error.message === "PENDING_REQUEST_EXISTS"
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "You already have a pending USDT wallet change request.",
+        },
+        { status: 409 }
+      );
+    }
+
+    console.error("USDT wallet change submission failed:", error);
+
+    return NextResponse.json(
+      { error: "Unable to submit your USDT wallet change request." },
       { status: 500 }
     );
   }

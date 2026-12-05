@@ -12,6 +12,17 @@ enum UserRole {
   ADMIN
   SUPER_ADMIN
 }
+enum ProfileChangeSection {
+  PROFILE
+  WALLET
+  BANK
+}
+
+enum ProfileChangeStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
 
 enum PaymentMethod {
   QR
@@ -128,6 +139,7 @@ model User {
   redemptions        RewardRedemption[]
   usdtWallet         UsdtWallet?
   bankAccount BankAccount?
+  profileChangeRequests ProfileChangeRequest[]
   conversions        RewardConversion[]
   usdtLedger         UsdtLedger[]
   withdrawals        UsdtWithdrawal[]
@@ -630,4 +642,26 @@ model BankAccount {
   updatedAt         DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+
+model ProfileChangeRequest {
+  id                String               @id @default(cuid())
+  userId            String
+  section           ProfileChangeSection
+  status            ProfileChangeStatus  @default(PENDING)
+  encryptedPayload  String               @db.Text
+  iv                String
+  authTag            String
+  bankAccountLast4  String?
+  reviewedById      String?
+  reviewedAt        DateTime?
+  adminNote         String?              @db.Text
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@index([userId, section, createdAt])
 }

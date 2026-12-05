@@ -1,69 +1,734 @@
+
 "use client";
-import { useEffect, useState } from "react";
+
+import { useCallback, useEffect, useState } from "react";
 import BankDetailsSection from "./BankDetailsSection";
-type Profile = { id: string; name: string; email: string | null; countryCode: string | null; phoneE164: string | null; postalCode: string | null; referralCode: string | null; role: string; createdAt: string; emailVerified: string | null };
-type ReferralMember = { id: string; name: string; createdAt: string };
-type Props = { profile: Profile; referralCode: string | null; referralUrl: string; totalReferrals: number; referrals: ReferralMember[]; totalMembers: number; leftTotal: number; rightTotal: number };
-export default function AccountDashboard({ profile: initialProfile, referralCode, referralUrl, totalReferrals, referrals, totalMembers, leftTotal, rightTotal }: Props) {
-const [name, setName] = useState(initialProfile.name);
-const [postalCode, setPostalCode] = useState(initialProfile.postalCode ?? "");
-const [message, setMessage] = useState("");
-const [error, setError] = useState("");
-const [saving, setSaving] = useState(false);
-const [wallet, setWallet] = useState("");
-const [walletLoading, setWalletLoading] = useState(true);
-const [walletSaving, setWalletSaving] = useState(false);
-const [copyMessage, setCopyMessage] = useState("");
-async function copyReferralLink() { try { await navigator.clipboard.writeText(`${window.location.origin}${referralUrl}`); setCopyMessage("Referral link copied."); } catch { setCopyMessage("Copy failed. Copy the link manually."); } }
-useEffect(() => { let active = true; fetch("/api/dashboard/rewards/usdt/wallet").then(async r => { const d = await r.json(); if (!r.ok) throw new Error(d.error || "Unable to load wallet."); if (active) setWallet(d.wallet?.address ?? ""); }).catch(e => { if (active) setError(e instanceof Error ? e.message : "Unable to load wallet."); }).finally(() => { if (active) setWalletLoading(false); }); return () => { active = false; }; }, []);
-async function saveWallet(e: React.FormEvent<HTMLFormElement>) {
-e.preventDefault(); setWalletSaving(true); setMessage(""); setError("");
-try { const r = await fetch("/api/dashboard/rewards/usdt/wallet", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ address: wallet.trim() }) }); const d = await r.json(); if (!r.ok) throw new Error(d.error || "Wallet save failed."); setWallet(d.wallet.address); setMessage("BEP20 wallet saved successfully."); } catch (e) { setError(e instanceof Error ? e.message : "Unable to save wallet."); } finally { setWalletSaving(false); }
+
+type Profile = {
+  id: string;
+  name: string;
+  email: string | null;
+  countryCode: string | null;
+  phoneE164: string | null;
+  postalCode: string | null;
+  referralCode: string | null;
+  role: string;
+  createdAt: string;
+  emailVerified: string | null;
+};
+
+type ReferralMember = {
+  id: string;
+  name: string;
+  createdAt: string;
+};
+
+type ChangeRequest = {
+  id: string;
+  section: "PROFILE" | "WALLET" | "BANK";
+  status: "PENDING" | "APPROVED" | "REJECTED";
+  createdAt: string;
+  reviewedAt: string | null;
+  adminNote: string | null;
+};
+
+type Props = {
+  profile: Profile;
+  referralCode: string | null;
+  referralUrl: string;
+  totalReferrals: number;
+  referrals: ReferralMember[];
+  totalMembers: number;
+  leftTotal: number;
+  rightTotal: number;
+};
+
+const sectionClass =
+  "overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800";
+
+const inputClass =
+  "mt-2 w-full rounded-xl border border-slate-300 bg-white p-3 text-slate-900 outline-none focus:border-blue-500 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 dark:border-slate-600 dark:bg-slate-900 dark:text-white dark:disabled:bg-slate-800 dark:disabled:text-slate-400";
+
+function SectionHeader({
+  title,
+  description,
+  status,
+}: {
+  title: string;
+  description: string;
+  status?: ChangeRequest;
+}) {
+  return (
+    <div className="min-w-0">
+      <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+        {title}
+      </h2>
+      <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        {description}
+      </p>
+
+      {status && (
+        <div className="mt-2">
+          <RequestStatus request={status} />
+        </div>
+      )}
+    </div>
+  );
 }
-async function saveProfile(e: React.FormEvent<HTMLFormElement>) {
-e.preventDefault(); setSaving(true); setMessage(""); setError("");
-try { const r = await fetch("/api/account/profile", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, postalCode }) }); const d = await r.json(); if (!r.ok) throw new Error(d.error || "Update failed"); setMessage("Profile updated successfully."); } catch (e) { setError(e instanceof Error ? e.message : "Update failed"); } finally { setSaving(false); }
-}
-return <main className="mx-auto max-w-7xl space-y-6 p-6">
-<section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800">
-<h2 className="text-xl font-bold text-slate-900 dark:text-white">Referral and Network Overview</h2>
-<div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-<div className="rounded-xl bg-blue-50 p-5 dark:bg-slate-900"><p>Direct Referrals</p><p className="mt-2 text-3xl font-extrabold">{totalReferrals}</p></div>
-<div className="rounded-xl bg-violet-50 p-5 dark:bg-slate-900"><p>Total Network Members</p><p className="mt-2 text-3xl font-extrabold">{totalMembers}</p></div>
-<div className="rounded-xl bg-emerald-50 p-5 dark:bg-slate-900"><p>Left Members</p><p className="mt-2 text-3xl font-extrabold">{leftTotal}</p></div>
-<div className="rounded-xl bg-amber-50 p-5 dark:bg-slate-900"><p>Right Members</p><p className="mt-2 text-3xl font-extrabold">{rightTotal}</p></div>
-</div>
-<div className="mt-6 rounded-xl border border-slate-200 p-5 dark:border-slate-700"><h3 className="font-bold">Your Referral Code</h3>
-<p className="mt-2 break-all text-lg font-extrabold">{referralCode ?? "Not available"}</p>
-<label className="mt-4 block text-sm font-semibold">Referral link<input readOnly value={referralUrl} className="mt-2 w-full rounded-lg border bg-slate-50 p-3 text-sm dark:bg-slate-900"/></label>
-<button type="button" onClick={copyReferralLink} disabled={!referralCode} className="mt-3 rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white disabled:opacity-50">Copy Referral Link</button>
-{copyMessage && <p className="mt-2 text-sm text-green-600">{copyMessage}</p>}</div>
-<div className="mt-6"><h3 className="font-bold">Recent Direct Referrals</h3>
-{referrals.length === 0 ? <p className="mt-3 text-sm text-slate-500">No direct referrals yet.</p> : <div className="mt-3 overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr><th className="p-3">Member</th><th className="p-3">Joined</th></tr></thead><tbody>{referrals.map(member => <tr key={member.id} className="border-t dark:border-slate-700"><td className="p-3">{member.name}</td><td className="p-3">{new Date(member.createdAt).toLocaleDateString()}</td></tr>)}</tbody></table></div>}</div>
-</section>
-<section className="rounded-3xl bg-gradient-to-br from-blue-600 to-violet-700 p-8 text-white"><h1 className="text-3xl font-extrabold">My Account</h1><p className="mt-2 text-blue-100">Manage your Digital World profile and settings.</p></section>
-<section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800"><h2 className="text-xl font-bold text-slate-900 dark:text-white">Personal Profile</h2>
-{message && <p className="mt-3 text-green-600">{message}</p>}{error && <p className="mt-3 text-red-600">{error}</p>}
-<form onSubmit={saveProfile} className="mt-5 grid gap-4 sm:grid-cols-2">
-<label className="text-sm font-semibold text-slate-700 dark:text-slate-200">Full name<input className="mt-2 w-full rounded-xl border p-3 text-slate-900 dark:border-slate-600 dark:bg-slate-900 dark:text-white" value={name} onChange={e => setName(e.target.value)} required minLength={2} maxLength={80}/></label>
-<label className="text-sm font-semibold text-slate-700 dark:text-slate-200">Email<input className="mt-2 w-full rounded-xl border p-3 text-slate-900 dark:border-slate-600 dark:bg-slate-900 dark:text-white" value={initialProfile.email ?? ""} readOnly/></label>
-<label className="text-sm font-semibold text-slate-700 dark:text-slate-200">Phone<input className="mt-2 w-full rounded-xl border p-3 text-slate-900 dark:border-slate-600 dark:bg-slate-900 dark:text-white" value={`${initialProfile.countryCode ?? ""} ${initialProfile.phoneE164 ?? ""}`} readOnly/></label>
-<label className="text-sm font-semibold text-slate-700 dark:text-slate-200">Postal code<input className="mt-2 w-full rounded-xl border p-3 text-slate-900 dark:border-slate-600 dark:bg-slate-900 dark:text-white" value={postalCode} onChange={e => setPostalCode(e.target.value)} required minLength={2} maxLength={16}/></label>
-<div className="sm:col-span-2"><button disabled={saving} className="rounded-xl bg-blue-700 px-6 py-3 font-bold text-white disabled:opacity-50">{saving ? "Saving..." : "Save Profile"}</button></div></form></section><section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800">
-<h2 className="text-xl font-bold text-slate-900 dark:text-white">USDT Wallet Address</h2>
-<p className="mt-2 text-sm text-slate-500 dark:text-slate-400">Add or update your BEP20 wallet address.</p>
-<form onSubmit={saveWallet} className="mt-5">
-<label className="text-sm font-semibold text-slate-700 dark:text-slate-200">BEP20 wallet address
-<input className="mt-2 w-full rounded-xl border border-slate-300 bg-white p-3 text-slate-900 dark:border-slate-600 dark:bg-slate-900 dark:text-white" value={wallet} onChange={e => setWallet(e.target.value)} placeholder="0x..." pattern="^0x[a-fA-F0-9]{40}$" title="Enter a valid 42-character BEP20 address" required disabled={walletLoading}/>
-</label>
-<p className="mt-2 text-xs text-amber-700 dark:text-amber-300">Verify the address and network carefully before saving. Transactions sent to an incorrect address may not be recoverable.</p>
-<button disabled={walletLoading || walletSaving} className="mt-5 rounded-xl bg-indigo-700 px-6 py-3 font-bold text-white disabled:opacity-50">{walletLoading ? "Loading wallet..." : walletSaving ? "Saving..." : "Save Wallet Address"}</button>
-</form>
-</section>
 
-<BankDetailsSection />
+function RequestStatus({ request }: { request: ChangeRequest }) {
+  const styles = {
+    PENDING:
+      "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200",
+    APPROVED:
+      "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-200",
+    REJECTED:
+      "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200",
+  };
 
-</main>;
+  return (
+    <div className="space-y-1">
+      <span
+        className={`inline-flex rounded-full px-3 py-1 text-xs font-bold ${styles[request.status]}`}
+      >
+        {request.status === "PENDING"
+          ? "Awaiting Admin Approval"
+          : request.status === "APPROVED"
+            ? "Approved"
+            : "Rejected"}
+      </span>
+
+      {request.adminNote && (
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          Admin note: {request.adminNote}
+        </p>
+      )}
+    </div>
+  );
 }
 
+export default function AccountDashboard({
+  profile: initialProfile,
+  referralCode,
+  referralUrl,
+  totalReferrals,
+  referrals,
+  totalMembers,
+  leftTotal,
+  rightTotal,
+}: Props) {
+  const [name, setName] = useState(initialProfile.name);
+  const [postalCode, setPostalCode] = useState(
+    initialProfile.postalCode ?? ""
+  );
 
+  const [wallet, setWallet] = useState("");
+  const [savedWallet, setSavedWallet] = useState("");
+
+  const [editingProfile, setEditingProfile] = useState(false);
+  const [editingWallet, setEditingWallet] = useState(false);
+
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [walletSaving, setWalletSaving] = useState(false);
+  const [walletLoading, setWalletLoading] = useState(true);
+
+  const [requests, setRequests] = useState<ChangeRequest[]>([]);
+  const [requestLoading, setRequestLoading] = useState(true);
+
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [copyMessage, setCopyMessage] = useState("");
+
+  const profileRequest = requests.find(
+    (item) => item.section === "PROFILE"
+  );
+
+  const walletRequest = requests.find(
+    (item) => item.section === "WALLET"
+  );
+
+  const bankRequest = requests.find(
+    (item) => item.section === "BANK"
+  );
+
+  const refreshRequests = useCallback(async () => {
+    try {
+      const response = await fetch("/api/account/change-requests", {
+        cache: "no-store",
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.error || "Unable to load change request status."
+        );
+      }
+
+      setRequests(data.requests ?? []);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to load request status."
+      );
+    } finally {
+      setRequestLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadWallet() {
+      try {
+        const response = await fetch(
+          "/api/dashboard/rewards/usdt/wallet",
+          { cache: "no-store" }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "Unable to load wallet.");
+        }
+
+        if (active) {
+          const address = data.wallet?.address ?? "";
+          setWallet(address);
+          setSavedWallet(address);
+        }
+      } catch (err) {
+        if (active) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Unable to load wallet."
+          );
+        }
+      } finally {
+        if (active) setWalletLoading(false);
+      }
+    }
+
+    void loadWallet();
+    void refreshRequests();
+
+    return () => {
+      active = false;
+    };
+  }, [refreshRequests]);
+
+  async function copyReferralLink() {
+    try {
+      await navigator.clipboard.writeText(
+        `${window.location.origin}${referralUrl}`
+      );
+      setCopyMessage("Referral link copied.");
+    } catch {
+      setCopyMessage("Copy failed. Copy the link manually.");
+    }
+  }
+
+  async function saveProfile(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+
+    if (profileRequest?.status === "PENDING") {
+      setError("A profile change is already awaiting admin approval.");
+      return;
+    }
+
+    setProfileSaving(true);
+    setMessage("");
+    setError("");
+
+    try {
+      const response = await fetch("/api/account/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name.trim(),
+          postalCode: postalCode.trim(),
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Unable to submit profile changes.");
+      }
+
+      setName(initialProfile.name);
+      setPostalCode(initialProfile.postalCode ?? "");
+      setEditingProfile(false);
+      setMessage(
+        "Profile change submitted. Your existing details will remain unchanged until admin approval."
+      );
+
+      await refreshRequests();
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to submit profile changes."
+      );
+    } finally {
+      setProfileSaving(false);
+    }
+  }
+
+  async function saveWallet(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+
+    if (walletRequest?.status === "PENDING") {
+      setError("A wallet change is already awaiting admin approval.");
+      return;
+    }
+
+    setWalletSaving(true);
+    setMessage("");
+    setError("");
+
+    try {
+      const response = await fetch(
+        "/api/dashboard/rewards/usdt/wallet",
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ address: wallet.trim() }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Unable to submit wallet changes.");
+      }
+
+      setWallet(savedWallet);
+      setEditingWallet(false);
+      setMessage(
+        "USDT wallet change submitted. Your existing wallet will remain active until admin approval."
+      );
+
+      await refreshRequests();
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to submit wallet changes."
+      );
+    } finally {
+      setWalletSaving(false);
+    }
+  }
+
+  function cancelProfileEdit() {
+    setName(initialProfile.name);
+    setPostalCode(initialProfile.postalCode ?? "");
+    setEditingProfile(false);
+  }
+
+  function cancelWalletEdit() {
+    setWallet(savedWallet);
+    setEditingWallet(false);
+  }
+
+  const hasPendingProfile = profileRequest?.status === "PENDING";
+  const hasPendingWallet = walletRequest?.status === "PENDING";
+  const hasPendingBank = bankRequest?.status === "PENDING";
+
+  return (
+    <main className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6">
+      <section className="rounded-3xl bg-gradient-to-br from-blue-600 to-violet-700 p-6 text-white sm:p-8">
+        <h1 className="text-3xl font-extrabold">My Profile</h1>
+        <p className="mt-2 text-blue-100">
+          Manage your Digital World account information.
+          All changes require administrator approval.
+        </p>
+      </section>
+
+      {(message || error) && (
+        <div
+          role={error ? "alert" : "status"}
+          className={`rounded-xl border p-4 text-sm ${
+            error
+              ? "border-red-200 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-200"
+              : "border-green-200 bg-green-50 text-green-800 dark:border-green-800 dark:bg-green-950 dark:text-green-200"
+          }`}
+        >
+          {error || message}
+        </div>
+      )}
+
+      <div className="space-y-4">
+        {/* PERSONAL PROFILE */}
+
+        <details className={sectionClass}>
+          <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-4 p-5 sm:p-6 [&::-webkit-details-marker]:hidden">
+            <SectionHeader
+              title="1. Personal Profile"
+              description="View and request changes to your personal information."
+              status={profileRequest}
+            />
+            <span className="text-sm font-semibold text-blue-700 dark:text-blue-300">
+              Expand +
+            </span>
+          </summary>
+
+          <div className="border-t border-slate-200 p-5 dark:border-slate-700 sm:p-6">
+            <div className="mb-5 flex flex-wrap justify-between gap-3">
+              <p className="text-sm text-slate-500 dark:text-slate-400">
+                Your saved information is read-only until you select Edit.
+              </p>
+
+              {!editingProfile && (
+                <button
+                  type="button"
+                  disabled={Boolean(hasPendingProfile) || requestLoading}
+                  onClick={() => {
+                    setMessage("");
+                    setError("");
+                    setEditingProfile(true);
+                  }}
+                  className="rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50"
+                >
+                  Edit Profile
+                </button>
+              )}
+            </div>
+
+            <form
+              onSubmit={saveProfile}
+              className="grid gap-4 sm:grid-cols-2"
+            >
+              <label className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                Full Name
+                <input
+                  className={inputClass}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  disabled={!editingProfile}
+                  required
+                  minLength={2}
+                  maxLength={80}
+                />
+              </label>
+
+              <label className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                Email
+                <input
+                  className={inputClass}
+                  value={initialProfile.email ?? ""}
+                  readOnly
+                  disabled
+                />
+              </label>
+
+              <label className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                Phone
+                <input
+                  className={inputClass}
+                  value={`${initialProfile.countryCode ?? ""} ${initialProfile.phoneE164 ?? ""}`.trim()}
+                  readOnly
+                  disabled
+                />
+              </label>
+
+              <label className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                Postal Code
+                <input
+                  className={inputClass}
+                  value={postalCode}
+                  onChange={(e) => setPostalCode(e.target.value)}
+                  disabled={!editingProfile}
+                  required
+                  minLength={2}
+                  maxLength={16}
+                />
+              </label>
+
+              {editingProfile && (
+                <div className="flex flex-wrap gap-3 sm:col-span-2">
+                  <button
+                    type="submit"
+                    disabled={profileSaving}
+                    className="rounded-xl bg-blue-700 px-6 py-3 font-bold text-white disabled:opacity-50"
+                  >
+                    {profileSaving ? "Submitting..." : "Submit for Approval"}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={cancelProfileEdit}
+                    disabled={profileSaving}
+                    className="rounded-xl border border-slate-300 px-6 py-3 font-semibold text-slate-700 dark:border-slate-600 dark:text-slate-200"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              )}
+
+              {hasPendingProfile && (
+                <p className="text-sm font-semibold text-amber-700 dark:text-amber-300 sm:col-span-2">
+                  Your profile change is awaiting administrator approval.
+                </p>
+              )}
+            </form>
+          </div>
+        </details>
+
+        {/* USDT WALLET */}
+
+        <details className={sectionClass}>
+          <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-4 p-5 sm:p-6 [&::-webkit-details-marker]:hidden">
+            <SectionHeader
+              title="2. USDT Wallet"
+              description="View and request changes to your BEP20 wallet address."
+              status={walletRequest}
+            />
+            <span className="text-sm font-semibold text-blue-700 dark:text-blue-300">
+              Expand +
+            </span>
+          </summary>
+
+          <div className="border-t border-slate-200 p-5 dark:border-slate-700 sm:p-6">
+            <div className="mb-5 flex flex-wrap justify-between gap-3">
+              <p className="text-sm text-slate-500 dark:text-slate-400">
+                Wallet changes require administrator approval.
+              </p>
+
+              {!editingWallet && (
+                <button
+                  type="button"
+                  disabled={
+                    walletLoading ||
+                    Boolean(hasPendingWallet) ||
+                    requestLoading
+                  }
+                  onClick={() => {
+                    setMessage("");
+                    setError("");
+                    setEditingWallet(true);
+                  }}
+                  className="rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50"
+                >
+                  Edit Wallet
+                </button>
+              )}
+            </div>
+
+            {walletLoading ? (
+              <p className="text-sm text-slate-500">Loading wallet...</p>
+            ) : (
+              <form onSubmit={saveWallet}>
+                <label className="block text-sm font-semibold text-slate-700 dark:text-slate-200">
+                  BEP20 Wallet Address
+                  <input
+                    className={inputClass}
+                    value={wallet}
+                    onChange={(e) => setWallet(e.target.value)}
+                    disabled={!editingWallet}
+                    placeholder="0x..."
+                    pattern="^0x[a-fA-F0-9]{40}$"
+                    title="Enter a valid 42-character BEP20 address"
+                    required
+                  />
+                </label>
+
+                {editingWallet && (
+                  <>
+                    <p className="mt-3 text-xs text-amber-700 dark:text-amber-300">
+                      Verify the address and network carefully.
+                      Changes will take effect only after administrator approval.
+                    </p>
+
+                    <div className="mt-5 flex flex-wrap gap-3">
+                      <button
+                        type="submit"
+                        disabled={walletSaving}
+                        className="rounded-xl bg-blue-700 px-6 py-3 font-bold text-white disabled:opacity-50"
+                      >
+                        {walletSaving ? "Submitting..." : "Submit for Approval"}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={cancelWalletEdit}
+                        disabled={walletSaving}
+                        className="rounded-xl border border-slate-300 px-6 py-3 font-semibold text-slate-700 dark:border-slate-600 dark:text-slate-200"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </>
+                )}
+
+                {hasPendingWallet && (
+                  <p className="mt-4 text-sm font-semibold text-amber-700 dark:text-amber-300">
+                    Your wallet change is awaiting administrator approval.
+                  </p>
+                )}
+              </form>
+            )}
+          </div>
+        </details>
+
+        {/* BANK DETAILS */}
+
+        <details className={sectionClass}>
+          <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-4 p-5 sm:p-6 [&::-webkit-details-marker]:hidden">
+            <SectionHeader
+              title="3. Bank Details"
+              description="View and request changes to your encrypted bank information."
+              status={bankRequest}
+            />
+            <span className="text-sm font-semibold text-blue-700 dark:text-blue-300">
+              Expand +
+            </span>
+          </summary>
+
+          <div className="border-t border-slate-200 p-5 dark:border-slate-700 sm:p-6">
+            <BankDetailsSection />
+            {hasPendingBank && (
+              <p className="mt-4 text-sm font-semibold text-amber-700 dark:text-amber-300">
+                Your bank detail change is awaiting administrator approval.
+              </p>
+            )}
+          </div>
+        </details>
+
+        {/* REFERRAL AND NETWORK */}
+
+        <details className={sectionClass}>
+          <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-4 p-5 sm:p-6 [&::-webkit-details-marker]:hidden">
+            <SectionHeader
+              title="4. Referral & Network"
+              description="View your referral code, referrals and network statistics."
+            />
+            <span className="text-sm font-semibold text-blue-700 dark:text-blue-300">
+              Expand +
+            </span>
+          </summary>
+
+          <div className="border-t border-slate-200 p-5 dark:border-slate-700 sm:p-6">
+            <p className="mb-4 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">
+              View only
+            </p>
+
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="rounded-xl bg-blue-50 p-5 dark:bg-slate-900">
+                <p className="text-sm text-slate-600 dark:text-slate-300">
+                  Direct Referrals
+                </p>
+                <p className="mt-2 text-3xl font-extrabold text-slate-900 dark:text-white">
+                  {totalReferrals}
+                </p>
+              </div>
+
+              <div className="rounded-xl bg-violet-50 p-5 dark:bg-slate-900">
+                <p className="text-sm text-slate-600 dark:text-slate-300">
+                  Total Network Members
+                </p>
+                <p className="mt-2 text-3xl font-extrabold text-slate-900 dark:text-white">
+                  {totalMembers}
+                </p>
+              </div>
+
+              <div className="rounded-xl bg-emerald-50 p-5 dark:bg-slate-900">
+                <p className="text-sm text-slate-600 dark:text-slate-300">
+                  Left Members
+                </p>
+                <p className="mt-2 text-3xl font-extrabold text-slate-900 dark:text-white">
+                  {leftTotal}
+                </p>
+              </div>
+
+              <div className="rounded-xl bg-amber-50 p-5 dark:bg-slate-900">
+                <p className="text-sm text-slate-600 dark:text-slate-300">
+                  Right Members
+                </p>
+                <p className="mt-2 text-3xl font-extrabold text-slate-900 dark:text-white">
+                  {rightTotal}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-6 rounded-xl border border-slate-200 p-5 dark:border-slate-700">
+              <h3 className="font-bold text-slate-900 dark:text-white">
+                Your Referral Code
+              </h3>
+
+              <p className="mt-2 break-all text-lg font-extrabold text-slate-900 dark:text-white">
+                {referralCode ?? "Not available"}
+              </p>
+
+              <label className="mt-4 block text-sm font-semibold text-slate-700 dark:text-slate-200">
+                Referral Link
+                <input
+                  readOnly
+                  value={referralUrl}
+                  className={inputClass}
+                />
+              </label>
+
+              <button
+                type="button"
+                onClick={() => void copyReferralLink()}
+                disabled={!referralCode}
+                className="mt-3 rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white disabled:opacity-50"
+              >
+                Copy Referral Link
+              </button>
+
+              {copyMessage && (
+                <p className="mt-2 text-sm text-green-600 dark:text-green-400">
+                  {copyMessage}
+                </p>
+              )}
+            </div>
+
+            <div className="mt-6">
+              <h3 className="font-bold text-slate-900 dark:text-white">
+                Recent Direct Referrals
+              </h3>
+
+              {referrals.length === 0 ? (
+                <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
+                  No direct referrals yet.
+                </p>
+              ) : (
+                <div className="mt-3 overflow-x-auto">
+                  <table className="w-full text-left text-sm">
+                    <thead>
+                      <tr className="text-slate-600 dark:text-slate-300">
+                        <th className="p-3">Member</th>
+                        <th className="p-3">Joined</th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      {referrals.map((member) => (
+                        <tr
+                          key={member.id}
+                          className="border-t border-slate-200 dark:border-slate-700"
+                        >
+                          <td className="p-3 text-slate-900 dark:text-white">
+                            {member.name}
+                          </td>
+                          <td className="p-3 text-slate-600 dark:text-slate-300">
+                            {new Date(member.createdAt).toLocaleDateString()}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </div>
+        </details>
+      </div>
+    </main>
+  );
+}

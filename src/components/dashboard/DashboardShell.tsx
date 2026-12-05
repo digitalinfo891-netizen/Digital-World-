@@ -49,9 +49,9 @@ type NavItem = {
 
 const learnerItems: NavItem[] = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+  { label: "Profile", href: "/account", icon: UserRound },
   { label: "My Courses", href: "/courses", icon: BookOpen },
   { label: "Learning Progress", href: "/progress", icon: ChartNoAxesCombined },
-  { label: "My Account", href: "/account", icon: UserRound },
   { label: "Payments", href: "/payment", icon: Wallet },
   { label: "Payment History", href: "/payment#payment-history", icon: Activity },
   { label: "Invite & Earn", href: "/dashboard/inviteandearn", icon: Users },

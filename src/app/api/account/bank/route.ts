@@ -3,11 +3,9 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import {
-  encryptBankDetails,
-  decryptBankDetails,
-} from "@/lib/bank-encryption";
-
+import { decryptBankDetails } from "@/lib/bank-encryption";
+import { ProfileChangeSection } from "@prisma/client";
+import { createProfileChangeRequest } from "@/lib/profile-change-requests";
 
 const bankSchema = z.object({
   accountHolderName: z.string().trim().min(2).max(100),
@@ -40,7 +38,10 @@ export async function GET() {
     }
 
     if (user.isDemo) {
-      return NextResponse.json({ message: "Demo accounts cannot access bank details." }, { status: 403 });
+      return NextResponse.json(
+        { message: "Demo accounts cannot access bank details." },
+        { status: 403 }
+      );
     }
 
     const bankAccount = await prisma.bankAccount.findUnique({
@@ -55,9 +56,7 @@ export async function GET() {
     });
 
     if (!bankAccount) {
-      return NextResponse.json({
-        bankAccount: null,
-      });
+      return NextResponse.json({ bankAccount: null });
     }
 
     const details = decryptBankDetails({
@@ -81,7 +80,9 @@ export async function GET() {
       },
       { headers: { "Cache-Control": "no-store" } }
     );
-  } catch {
+  } catch (error) {
+    console.error("Bank details retrieval failed:", error);
+
     return NextResponse.json(
       { message: "Unable to load bank details." },
       { status: 500 }
@@ -102,12 +103,22 @@ export async function PUT(request: Request) {
 
     if (user.isDemo) {
       return NextResponse.json(
-        { message: "Demo accounts cannot change bank details." },
+        { message: "Demo accounts cannot submit bank change requests." },
         { status: 403 }
       );
     }
 
-    const body = await request.json();
+    let body: unknown;
+
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json(
+        { message: "Invalid JSON body." },
+        { status: 400 }
+      );
+    }
+
     const parsed = bankSchema.safeParse(body);
 
     if (!parsed.success) {
@@ -152,43 +163,40 @@ export async function PUT(request: Request) {
       accountType: parsed.data.accountType,
     };
 
-    const encrypted = encryptBankDetails(details);
-
-    const saved = await prisma.bankAccount.upsert({
-      where: { userId: user.id },
-      create: {
-        userId: user.id,
-        ...encrypted,
-        accountLast4: accountNumber.slice(-4),
-        encryptionVersion: 1,
-      },
-      update: {
-        ...encrypted,
-        accountLast4: accountNumber.slice(-4),
-        encryptionVersion: 1,
-      },
-      select: {
-        accountLast4: true,
-        updatedAt: true,
-      },
+    const changeRequest = await createProfileChangeRequest({
+      userId: user.id,
+      section: ProfileChangeSection.BANK,
+      payload: details,
     });
 
-    return NextResponse.json({
-      message: "Bank details saved successfully.",
-      bankAccount: {
-        accountHolderName: details.accountHolderName,
-        bankName: details.bankName,
-        ifscCode: details.ifscCode,
-        branchName: details.branchName,
-        accountType: details.accountType,
-        accountLast4: saved.accountLast4,
-        hasAccountNumber: true,
-        updatedAt: saved.updatedAt,
-      },
-    });
-  } catch {
     return NextResponse.json(
-      { message: "Unable to save bank details. Please try again." },
+      {
+        message: "Bank details change submitted for admin approval.",
+        request: changeRequest,
+        accountLast4: accountNumber.slice(-4),
+      },
+      { status: 202 }
+    );
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      error.message === "PENDING_REQUEST_EXISTS"
+    ) {
+      return NextResponse.json(
+        {
+          message:
+            "You already have a pending bank details change request.",
+        },
+        { status: 409 }
+      );
+    }
+
+    console.error("Bank details change submission failed:", error);
+
+    return NextResponse.json(
+      {
+        message: "Unable to submit bank details change request.",
+      },
       { status: 500 }
     );
   }

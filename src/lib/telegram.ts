@@ -1,4 +1,7 @@
-﻿import "server-only";
+import "server-only";
+import { parsePhoneNumberFromString } from "libphonenumber-js";
+
+function maskPhoneNumbers(message: string): string { return message.replace(/(?<!\w)\+?\d[\d\s().-]{7,}\d(?!\w)/g, (candidate) => { const phone = parsePhoneNumberFromString(candidate, "IN"); if (!phone || !phone.isValid()) return candidate; return "+" + phone.countryCallingCode + "*".repeat(Math.max(6, phone.nationalNumber.length - 4)) + phone.nationalNumber.slice(-4); }); }
 
 export async function sendTelegramAlert(message: string): Promise<void> {
   const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
@@ -17,7 +20,7 @@ export async function sendTelegramAlert(message: string): Promise<void> {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           chat_id: chatId,
-          text: message,
+          text: maskPhoneNumbers(message),
           disable_web_page_preview: true,
         }),
         cache: "no-store",

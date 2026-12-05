@@ -575,7 +575,7 @@ export async function POST(request: Request) {
         const isMembership =
           notification.purpose === PaymentPurpose.LIFETIME_MEMBERSHIP;
 
-        void sendTelegramAlert([
+        await sendTelegramAlert([
           "DIGITAL WORLD - PAYMENT CONFIRMED",
           "",
           `Member: ${learner?.name || "Member"}`,
@@ -618,7 +618,7 @@ export async function POST(request: Request) {
               }),
             ]);
 
-            void sendTelegramAlert([
+            await sendTelegramAlert([
               "DIGITAL WORLD - REFERRAL REWARD AWARDED",
               "",
               `Sponsor: ${sponsor?.name || "Member"}`,

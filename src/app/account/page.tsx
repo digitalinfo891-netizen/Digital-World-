@@ -1,53 +1,47 @@
-import Link from "next/link";
+﻿export const instant = false;
+import { randomBytes } from "node:crypto";
+import { requireUser } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import AccountDashboard from "@/components/account/AccountDashboard";
 
-export default function AccountPage() {
-  return (
-    <main className="dw-account-page mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
-      <section className="dw-account-panel overflow-hidden rounded-3xl border border-blue-300/60 bg-gradient-to-br from-blue-600 via-blue-700 to-violet-600 dark:from-[#101b3b] dark:via-[#263f8e] dark:to-[#45216f] p-6 shadow-2xl shadow-blue-900/20 sm:p-10">
-
-        <div className="max-w-4xl">
-          <span className="inline-flex rounded-full border border-white/50 bg-white/15 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] !text-white">
-            Profile and settings
-          </span>
-
-          <h1 className="mt-5 text-3xl font-extrabold tracking-tight !text-white sm:text-4xl">
-            My Account
-          </h1>
-
-          <p className="mt-3 max-w-2xl text-sm leading-7 !text-blue-50 sm:text-base">
-            Manage your Digital World account and check your learning access.
-          </p>
-        </div>
-
-        <div className="mt-8 rounded-2xl border border-blue-200 bg-white p-6 shadow-lg shadow-blue-950/10 dark:border-blue-300/40">
-
-          <h2 className="text-xl font-bold !text-slate-900">
-            Account overview
-          </h2>
-
-          <p className="mt-2 text-sm leading-6 !text-slate-700">
-            Your current account information is available on the dashboard.
-            Profile editing and account settings are not connected on this page yet.
-          </p>
-
-          <Link
-            href="/dashboard"
-            className="mt-5 inline-flex items-center justify-center rounded-xl border border-blue-400 bg-blue-100 px-5 py-3 text-sm font-bold !text-blue-950 transition hover:bg-blue-200"
-          >
-            View dashboard
-          </Link>
-        </div>
-
-        <div className="mt-6">
-          <Link
-            href="/payment"
-            className="inline-flex items-center justify-center rounded-xl border border-white bg-white px-6 py-3 text-sm font-bold !text-blue-900 shadow-lg transition hover:bg-blue-100"
-          >
-            Payment and access
-          </Link>
-        </div>
-
-      </section>
-    </main>
-  );
+export default async function AccountPage() {
+  const user = await requireUser();
+  let referralCode: string | null = null;
+  for (let attempt = 0; attempt < 5 && !referralCode; attempt++) {
+    const current = await prisma.user.findUnique({ where: { id: user.id }, select: { referralCode: true } });
+    if (current?.referralCode) { referralCode = current.referralCode; break; }
+    const candidate = `DR${randomBytes(5).toString("hex").toUpperCase()}`;
+    try {
+      const updated = await prisma.user.update({ where: { id: user.id }, data: { referralCode: candidate }, select: { referralCode: true } });
+      referralCode = updated.referralCode;
+    } catch { /* Retry a unique-code collision. */ }
+  }
+  const [profile, totalReferrals, referrals] = await Promise.all([
+    prisma.user.findUnique({ where: { id: user.id }, select: { id: true, name: true, email: true, countryCode: true, phoneE164: true, postalCode: true, referralCode: true, role: true, createdAt: true, emailVerified: true } }),
+    prisma.user.count({ where: { referredById: user.id } }),
+    prisma.user.findMany({ where: { referredById: user.id }, orderBy: { createdAt: "desc" }, take: 10, select: { id: true, name: true, createdAt: true } }),
+  ]);
+  if (!profile) throw new Error("Account profile not found.");
+  const root = await prisma.binaryPlacement.findUnique({ where: { userId: user.id }, select: { id: true } });
+  const visited = new Set<string>();
+  let frontier = root ? [root.id] : [];
+  if (root) visited.add(root.id);
+  let totalMembers = 0;
+  let leftTotal = 0;
+  let rightTotal = 0;
+  while (frontier.length > 0) {
+    const children = await prisma.binaryPlacement.findMany({ where: { parentId: { in: frontier } }, select: { id: true, position: true } });
+    const next: string[] = [];
+    for (const placement of children) {
+      if (visited.has(placement.id)) continue;
+      visited.add(placement.id);
+      next.push(placement.id);
+      totalMembers++;
+      if (placement.position === "LEFT") leftTotal++;
+      if (placement.position === "RIGHT") rightTotal++;
+    }
+    frontier = next;
+  }
+  const referralUrl = referralCode ? `/register?ref=${encodeURIComponent(referralCode)}` : "/register";
+  return <AccountDashboard profile={{ ...profile, createdAt: profile.createdAt.toISOString(), emailVerified: profile.emailVerified?.toISOString() ?? null }} referralCode={referralCode} referralUrl={referralUrl} totalReferrals={totalReferrals} referrals={referrals.map(member => ({ ...member, createdAt: member.createdAt.toISOString() }))} totalMembers={totalMembers} leftTotal={leftTotal} rightTotal={rightTotal} />;
 }

@@ -127,6 +127,7 @@ model User {
   rewardLedger       RewardLedger[]
   redemptions        RewardRedemption[]
   usdtWallet         UsdtWallet?
+  bankAccount BankAccount?
   conversions        RewardConversion[]
   usdtLedger         UsdtLedger[]
   withdrawals        UsdtWithdrawal[]
@@ -615,4 +616,18 @@ enum CourseEnrollmentStatus {
   ACTIVE
   COMPLETED
   REVOKED
+}
+
+model BankAccount {
+  id                String   @id @default(cuid())
+  userId            String   @unique
+  encryptedPayload  String   @db.Text
+  iv                String
+  authTag           String
+  accountLast4      String
+  encryptionVersion Int      @default(1)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

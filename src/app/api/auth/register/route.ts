@@ -336,15 +336,14 @@ export async function POST(request: NextRequest) {
         "🟢 DIGITAL WORLD — NEW REGISTRATION",
         "",
         `Name: ${result.user.name}`,
-        `Mobile: ${result.user.phoneE164}`,
+        `Mobile: ${countryCode}${"*".repeat(6)}${(result.user.phoneE164 ?? "").slice(-4)}`,
         `PIN / Post Code: ${result.user.postalCode}`,
         `Email: ${result.user.email || "Not provided"}`,
         `Referral code: ${result.user.referralCode}`,
         `Sponsor: ${result.referrer.name}`,
         `Binary parent: ${result.placement.parentId}`,
         `Binary position: ${result.placement.position}`,
-        `Binary depth: ${result.placement.depth}`,
-        "Status: Registered",
+                "Status: Registered",
         `Time: ${telegramTimestamp()}`,
       ].join("\n"));
     } catch (alertError) {

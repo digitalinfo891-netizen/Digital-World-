@@ -462,7 +462,7 @@ export async function POST(request: Request) {
               await tx.rewardLedger.create({
                 data: {
                   userId: learner.referredById,
-                  points: 100,
+                  points: 50,
                   type: "REFERRAL_BONUS",
                   description:
                     "Reward for a referral's confirmed lifetime membership payment.",

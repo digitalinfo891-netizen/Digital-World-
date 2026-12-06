@@ -114,9 +114,9 @@ model User {
   id                String    @id @default(cuid())
   name              String
   username          String?   @unique
-  email             String?   @unique
+  email             String?
   countryCode       String?
-  phoneE164         String?   @unique
+  phoneE164         String?
   postalCode        String?
   passwordHash      String
   authVersion       Int       @default(0)
@@ -688,6 +688,7 @@ model ProfileChangeRequest {
 model AuthOtpChallenge {
   id                String        @id @default(cuid())
   phoneE164         String
+  username          String?
   purpose           AuthOtpPurpose
   providerRequestId String?       @unique
   expiresAt         DateTime

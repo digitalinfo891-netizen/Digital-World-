@@ -74,10 +74,6 @@ export default function AuthForm({
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [otp, setOtp] = useState("");
-  const [otpSent, setOtpSent] = useState(false);
-  const [phoneVerified, setPhoneVerified] = useState(false);
-
   const register = mode === "register";
   const isIndia = selectedCountry === "IN";
 
@@ -120,36 +116,11 @@ export default function AuthForm({
     return `${countryCode}${digits}`;
   }
 
-  async function sendRegistrationOtp() {
-    setBusy(true); setError("");
-    try {
-      const phoneE164 = getPhoneE164();
-      if (!/^\+[1-9]\d{7,14}$/.test(phoneE164)) { setError("Enter a valid mobile number first."); return; }
-      const response = await fetch("/api/auth/otp/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phoneE164, purpose: "REGISTER" }) });
-      const data = await response.json();
-      if (!response.ok) { setError(data.error || "Unable to send OTP."); return; }
-      setOtpSent(true); setPhoneVerified(false); setOtp("");
-    } catch { setError("Unable to send OTP. Please try again."); }
-    finally { setBusy(false); }
-  }
-
-  async function verifyRegistrationOtp() {
-    setBusy(true); setError("");
-    try {
-      const response = await fetch("/api/auth/otp/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phoneE164: getPhoneE164(), purpose: "REGISTER", otp }) });
-      const data = await response.json();
-      if (!response.ok) { setError(data.error || "OTP verification failed."); return; }
-      setPhoneVerified(true); setOtpSent(false); setOtp("");
-    } catch { setError("Unable to verify OTP. Please try again."); }
-    finally { setBusy(false); }
-  }
-
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setBusy(true);
     setError("");
 
-    if (register && !phoneVerified) { setError("Please verify your mobile number with OTP before registering."); setBusy(false); return; }
     if (register && !termsAccepted) {
       setError("Please accept the Terms & Conditions to create your account.");
       setBusy(false);
@@ -211,7 +182,7 @@ export default function AuthForm({
     }
 
     if (!register && !username.trim()) {
-      setError("Enter your mobile number or email address.");
+      setError("Enter your username.");
       setBusy(false);
       return;
     }
@@ -224,7 +195,7 @@ export default function AuthForm({
             countryCode,
             phoneE164,
             postalCode: normalizedPostalCode,
-            email: isIndia ? null : email.trim().toLowerCase(),
+            email: email.trim() ? email.trim().toLowerCase() : null,
             password,
             referralCode: normalizedReferralCode,
             termsAccepted,
@@ -277,11 +248,11 @@ export default function AuthForm({
             type="text"
             autoComplete="username"
             required
-            maxLength={254}
+            maxLength={9}
             value={username}
-            onChange={(e) => setUsername(e.target.value)}
+            onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 9))}
             className={inputClass}
-            placeholder="Mobile number or email address"
+            placeholder="Enter your username"
           />
         </div>
       )}
@@ -297,7 +268,7 @@ export default function AuthForm({
             </label>
             <CountryPicker
               selectedCountry={selectedCountry}
-              onSelect={(value) => { setSelectedCountry(value); setPhoneVerified(false); setOtpSent(false); setOtp(""); }}
+              onSelect={(value) => setSelectedCountry(value)}
               inputClass={inputClass}
             />
           </div>
@@ -317,7 +288,7 @@ export default function AuthForm({
               autoComplete="tel-national"
               required
               value={phone}
-              onChange={(e) => { setPhone(e.target.value); setPhoneVerified(false); setOtpSent(false); setOtp(""); }}
+              onChange={(e) => setPhone(e.target.value)}
               className={inputClass}
               placeholder={
                 isIndia ? "10-digit mobile number" : "Mobile number"
@@ -326,8 +297,6 @@ export default function AuthForm({
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
               Country code: {countryCode}
             </p>
-$0
-            <div className="mt-3 flex flex-wrap items-center gap-3"><button type="button" onClick={sendRegistrationOtp} disabled={busy || phoneVerified} className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{phoneVerified ? "Mobile Verified" : otpSent ? "Resend OTP" : "Send OTP"}</button>{phoneVerified && <span className="text-sm font-semibold text-emerald-600">Mobile number verified</span>}</div>{otpSent && <div className="mt-3 flex flex-wrap gap-2"><input type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={9} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 9))} placeholder="Enter OTP" className={`${inputClass} min-w-0 flex-1`} /><button type="button" onClick={verifyRegistrationOtp} disabled={busy || otp.length < 4} className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Verify OTP</button></div>}
           </div>
 
           <div>
@@ -375,7 +344,7 @@ $0
               type="email"
               autoComplete="email"
               required={!isIndia}
-              disabled={isIndia}
+
               maxLength={254}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -456,24 +425,11 @@ $0
             </span>
             <div className="min-w-0 flex-1">
               <p className="font-bold">
-                {error.toLowerCase().includes("already registered")
-                  ? "Mobile number already registered"
-                  : "Unable to continue"}
+                Unable to continue
               </p>
               <p className="mt-1 leading-6">{error}</p>
 
-              {register &&
-                error.toLowerCase().includes("already registered") && (
-                  <p className="mt-3">
-                    Already have an account?{" "}
-                    <Link
-                      href="/login"
-                      className="font-bold text-emerald-800 underline underline-offset-2"
-                    >
-                      Sign in here
-                    </Link>
-                  </p>
-                )}
+
             </div>
           </div>
         </div>
@@ -481,7 +437,7 @@ $0
 
       <button
         type="submit"
-        disabled={busy || (register && (!termsAccepted || !phoneVerified))}
+        disabled={busy || (register && !termsAccepted)}
         className="w-full rounded-xl bg-emerald-700 px-4 py-3.5 font-semibold text-white shadow-sm transition hover:bg-emerald-800 focus:outline-none focus:ring-4 focus:ring-emerald-200 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {busy ? "Please wait..." : register ? "Create account" : "Sign in"}

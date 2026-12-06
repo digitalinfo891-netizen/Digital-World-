@@ -9,7 +9,7 @@ import {
 } from "@/lib/auth";
 
 const schema = z.object({
-  username: z.string().trim().min(1).max(254),
+  username: z.string().trim().toLowerCase().regex(/^[a-z0-9]{1,9}$/),
   password: z.string().min(1).max(128),
 });
 
@@ -20,48 +20,14 @@ export async function POST(request: NextRequest) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Enter your mobile number or email address and password." },
+        { error: "Enter your username and password." },
         { status: 400 },
       );
     }
 
-    const username = parsed.data.username.trim();
+    const username = parsed.data.username.trim().toLowerCase();
     const password = parsed.data.password;
-    let user = null;
-
-    if (username.includes("@")) {
-      user = await prisma.user.findUnique({
-        where: { email: username.toLowerCase() },
-      });
-    } else {
-      const normalizedUsername = username.toLowerCase();
-      if (/^[a-z0-9]{1,9}$/.test(normalizedUsername)) {
-        user = await prisma.user.findUnique({ where: { username: normalizedUsername } });
-      }
-      if (!user) {
-      const digits = username.replace(/\D/g, "");
-      let phoneE164: string | null = null;
-
-      if (/^\+91[6-9]\d{9}$/.test(username.replace(/[^\d+]/g, ""))) {
-        phoneE164 = username.replace(/[^\d+]/g, "");
-      } else if (/^[6-9]\d{9}$/.test(digits)) {
-        phoneE164 = `+91${digits}`;
-      } else if (/^91[6-9]\d{9}$/.test(digits)) {
-        phoneE164 = `+${digits}`;
-      }
-
-      if (!phoneE164) {
-        return NextResponse.json(
-          { error: "Enter a valid registered email or 10-digit Indian mobile number." },
-          { status: 400 },
-        );
-      }
-
-      user = await prisma.user.findUnique({
-        where: { phoneE164 },
-      });
-      }
-    }
+    const user = await prisma.user.findUnique({ where: { username } });
 
     if (
       !user ||

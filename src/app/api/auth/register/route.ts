@@ -203,40 +203,8 @@ export async function POST(request: NextRequest) {
           ) AS lock_result
         `;
 
-        const verifiedChallenge = await tx.authOtpChallenge.findFirst({
-          where: { phoneE164, purpose: "REGISTER", verifiedAt: { not: null }, consumedAt: null, expiresAt: { gt: new Date() } },
-          orderBy: { verifiedAt: "desc" },
-          select: { id: true },
-        });
-        if (!verifiedChallenge) throw new Error("PHONE_OTP_REQUIRED");
-        const consumedChallenge = await tx.authOtpChallenge.updateMany({
-          where: { id: verifiedChallenge.id, verifiedAt: { not: null }, consumedAt: null, expiresAt: { gt: new Date() } },
-          data: { consumedAt: new Date() },
-        });
-        if (consumedChallenge.count !== 1) throw new Error("PHONE_OTP_REQUIRED");
-
-        const existingPhone = await tx.user.findUnique({
-          where: { phoneE164 },
-          select: { id: true },
-        });
-
-        if (existingPhone) {
-          throw new Error("DUPLICATE_PHONE");
-        }
-
         const existingUsername = await tx.user.findUnique({ where: { username: parsed.data.username }, select: { id: true } });
         if (existingUsername) throw new Error("DUPLICATE_USERNAME");
-
-        if (emailValue) {
-          const existingEmail = await tx.user.findUnique({
-            where: { email: emailValue },
-            select: { id: true },
-          });
-
-          if (existingEmail) {
-            throw new Error("DUPLICATE_EMAIL");
-          }
-        }
 
         const referrer = await tx.user.findUnique({
           where: { referralCode: suppliedReferralCode },
@@ -262,11 +230,7 @@ export async function POST(request: NextRequest) {
           throw new Error("REFERRAL_LIMIT_REACHED");
         }
 
-        if (
-          referrer.phoneE164 === phoneE164 ||
-          (emailValue !== null &&
-            referrer.email?.toLowerCase() === emailValue)
-        ) {
+        if (referrer.phoneE164 === phoneE164 || (emailValue !== null && referrer.email?.toLowerCase() === emailValue)) {
           throw new Error("SELF_REFERRAL");
         }
 
@@ -350,7 +314,7 @@ export async function POST(request: NextRequest) {
     // cannot undo or misreport a successful registration.
     try {
       await sendTelegramAlert([
-        "ÃƒÂ°Ã…Â¸Ã…Â¸Ã‚Â¢ DIGITAL WORLD ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â NEW REGISTRATION",
+        "DIGITAL WORLD - NEW REGISTRATION",
         "",
         `Name: ${result.user.name}`,
         `Mobile: ${countryCode}${"*".repeat(6)}${(result.user.phoneE164 ?? "").slice(-4)}`,
@@ -395,26 +359,14 @@ export async function POST(request: NextRequest) {
       string,
       { message: string; status: number }
     > = {
-      PHONE_OTP_REQUIRED: { message: "Please verify your mobile number with OTP before registering.", status: 400 },
       DUPLICATE_USERNAME: { message: "This username is already taken. Please choose another.", status: 409 },
-      DUPLICATE_PHONE: {
-        message: "This mobile number is already registered. Please log in or use Forgot Password.",
-        status: 409,
-      },
-      DUPLICATE_EMAIL: {
-        message: "This email address is already registered.",
-        status: 409,
-      },
+      SELF_REFERRAL: { message: "You cannot use your own referral code.", status: 400 },
       REFERRAL_LIMIT_REACHED: {
         message: "This member already has two direct referrals. Please use another member's referral link.",
         status: 409,
       },
       INVALID_REFERRAL: {
         message: "This referral code is invalid or unavailable.",
-        status: 400,
-      },
-      SELF_REFERRAL: {
-        message: "You cannot use your own referral code.",
         status: 400,
       },
       SPONSOR_PLACEMENT_MISSING: {

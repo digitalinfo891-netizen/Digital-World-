@@ -1,4 +1,4 @@
-
+﻿
 "use client";
 
 import Image from "next/image";
@@ -279,7 +279,7 @@ export default function CoursesPage() {
                       className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-slate-700 dark:bg-slate-800"
                     >
                       <div className="relative flex h-44 items-center justify-center overflow-hidden bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600">
-                        {course.thumbnail ? (
+                        {course.thumbnail && !["https://ujahs.com", "https://ujahs.com/"].includes(course.thumbnail.trim()) ? (
                           <Image
                             src={course.thumbnail}
                             alt={course.title}

@@ -34,6 +34,11 @@ export async function POST(request: NextRequest) {
         where: { email: username.toLowerCase() },
       });
     } else {
+      const normalizedUsername = username.toLowerCase();
+      if (/^[a-z0-9]{1,9}$/.test(normalizedUsername)) {
+        user = await prisma.user.findUnique({ where: { username: normalizedUsername } });
+      }
+      if (!user) {
       const digits = username.replace(/\D/g, "");
       let phoneE164: string | null = null;
 
@@ -55,6 +60,7 @@ export async function POST(request: NextRequest) {
       user = await prisma.user.findUnique({
         where: { phoneE164 },
       });
+      }
     }
 
     if (

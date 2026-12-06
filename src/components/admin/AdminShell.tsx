@@ -1,4 +1,4 @@
-﻿
+
 "use client";
 
 import { useState } from "react";
@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard, ClipboardCheck, Wallet, Users, BookOpen,
-  Gift, Settings, Menu, X, GraduationCap, Globe, ChevronRight, UserRoundCog,
+  Gift, Settings, Menu, X, GraduationCap, Globe, ChevronRight, UserRoundCog, HandCoins,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import ThemeToggle from "@/components/theme/ThemeToggle";
@@ -29,6 +29,7 @@ type Item = {
 const items: Item[] = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
   { label: "Payment Verification", href: "/admin/payments", icon: ClipboardCheck },
+  { label: "Loan Management", href: "/admin/loans", icon: HandCoins },
   { label: "Profile Changes", href: "/admin/profile-change-requests", icon: UserRoundCog },
   { label: "Rewards & USDT", href: "/admin/rewards/usdt", icon: Wallet },
   { label: "Users", href: "/admin/users", icon: Users },

@@ -19,7 +19,9 @@ function getSecret(): Uint8Array {
 }
 
 export async function createSession(userId: string, role: UserRole) {
-  return new SignJWT({ role })
+  const user = await prisma.user.findUnique({ where: { id: userId, isActive: true }, select: { authVersion: true } });
+  if (!user) throw new Error("Cannot create session for missing or inactive user.");
+  return new SignJWT({ role, av: user.authVersion })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(userId)
     .setIssuedAt()
@@ -38,9 +40,9 @@ export async function getCurrentUser() {
       algorithms: ["HS256"],
     });
 
-    if (!payload.sub) return null;
+    if (!payload.sub || typeof payload.av !== "number") return null;
 
-    return await prisma.user.findUnique({
+    const user = await prisma.user.findUnique({
       where: {
         id: payload.sub,
         isActive: true,
@@ -53,8 +55,12 @@ export async function getCurrentUser() {
         emailVerified: true,
         createdAt: true,
         isDemo: true,
+        authVersion: true,
       },
     });
+    if (!user || user.authVersion !== payload.av) return null;
+    const { authVersion: _authVersion, ...currentUser } = user;
+    return currentUser;
   } catch {
     return null;
   }

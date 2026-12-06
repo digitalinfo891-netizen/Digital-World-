@@ -10954,3 +10954,29 @@ html:not(.dark) body .dw-dashboard-shell aside button:hover:not([class*='!bg-blu
   color: #1e40af !important;
 }
 
+
+/* LOAN WORKSPACE - ISOLATED LIGHT/DARK THEME FIX */
+html:not(.dark) body .dw-dashboard-shell .dw-dashboard-content .loan-workspace { color: #172033; }
+html.dark body .dw-dashboard-shell .dw-dashboard-content .loan-workspace { color: #e2e8f0; }
+html:not(.dark) body .dw-dashboard-shell .dw-dashboard-content .loan-workspace .loan-hero,
+html.dark body .dw-dashboard-shell .dw-dashboard-content .loan-workspace .loan-hero { background: linear-gradient(135deg,#0f172a 0%,#1e1b4b 55%,#1e40af 100%) !important; color: #ffffff !important; border: 1px solid rgba(255,255,255,.14) !important; }
+html:not(.dark) body .dw-dashboard-shell .dw-dashboard-content .loan-workspace .loan-hero h1,
+html:not(.dark) body .dw-dashboard-shell .dw-dashboard-content .loan-workspace .loan-hero h2,
+html:not(.dark) body .dw-dashboard-shell .dw-dashboard-content .loan-workspace .loan-hero h3,
+html:not(.dark) body .dw-dashboard-shell .dw-dashboard-content .loan-workspace .loan-hero p,
+html:not(.dark) body .dw-dashboard-shell .dw-dashboard-content .loan-workspace .loan-hero span,
+html.dark body .dw-dashboard-shell .dw-dashboard-content .loan-workspace .loan-hero h1,
+html.dark body .dw-dashboard-shell .dw-dashboard-content .loan-workspace .loan-hero h2,
+html.dark body .dw-dashboard-shell .dw-dashboard-content .loan-workspace .loan-hero h3,
+html.dark body .dw-dashboard-shell .dw-dashboard-content .loan-workspace .loan-hero p,
+html.dark body .dw-dashboard-shell .dw-dashboard-content .loan-workspace .loan-hero span { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+
+/* LOAN HERO - LIGHT MODE ONLY */
+html:not(.dark) body .dw-dashboard-shell .dw-dashboard-content .loan-workspace .loan-hero { background: linear-gradient(135deg,#ffffff 0%,#eff6ff 55%,#dbeafe 100%) !important; color: #172554 !important; border: 1px solid #bfdbfe !important; box-shadow: 0 12px 30px rgba(30,64,175,.10) !important; }
+html:not(.dark) body .dw-dashboard-shell .dw-dashboard-content .loan-workspace .loan-hero h1,
+html:not(.dark) body .dw-dashboard-shell .dw-dashboard-content .loan-workspace .loan-hero h2,
+html:not(.dark) body .dw-dashboard-shell .dw-dashboard-content .loan-workspace .loan-hero h3,
+html:not(.dark) body .dw-dashboard-shell .dw-dashboard-content .loan-workspace .loan-hero p,
+html:not(.dark) body .dw-dashboard-shell .dw-dashboard-content .loan-workspace .loan-hero span,
+html:not(.dark) body .dw-dashboard-shell .dw-dashboard-content .loan-workspace .loan-hero strong { color: #1e3a8a !important; -webkit-text-fill-color: #1e3a8a !important; }
+html:not(.dark) body .dw-dashboard-shell .dw-dashboard-content .loan-workspace .loan-hero button { color: #1e40af !important; border-color: #93c5fd !important; background: rgba(255,255,255,.75) !important; }

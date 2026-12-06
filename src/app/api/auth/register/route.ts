@@ -16,6 +16,7 @@ const REGISTRATION_LOCK_ID = BigInt("7319042712345");
 
 const schema = z.object({
   name: z.string().trim().min(2).max(80),
+  username: z.string().trim().toLowerCase().regex(/^[a-z0-9]{1,9}$/),
   countryCode: z.string().regex(/^\+\d{1,4}$/),
   phoneE164: z.string().regex(/^\+[1-9]\d{6,14}$/),
   postalCode: z.string().trim().min(2).max(16),
@@ -202,6 +203,18 @@ export async function POST(request: NextRequest) {
           ) AS lock_result
         `;
 
+        const verifiedChallenge = await tx.authOtpChallenge.findFirst({
+          where: { phoneE164, purpose: "REGISTER", verifiedAt: { not: null }, consumedAt: null, expiresAt: { gt: new Date() } },
+          orderBy: { verifiedAt: "desc" },
+          select: { id: true },
+        });
+        if (!verifiedChallenge) throw new Error("PHONE_OTP_REQUIRED");
+        const consumedChallenge = await tx.authOtpChallenge.updateMany({
+          where: { id: verifiedChallenge.id, verifiedAt: { not: null }, consumedAt: null, expiresAt: { gt: new Date() } },
+          data: { consumedAt: new Date() },
+        });
+        if (consumedChallenge.count !== 1) throw new Error("PHONE_OTP_REQUIRED");
+
         const existingPhone = await tx.user.findUnique({
           where: { phoneE164 },
           select: { id: true },
@@ -210,6 +223,9 @@ export async function POST(request: NextRequest) {
         if (existingPhone) {
           throw new Error("DUPLICATE_PHONE");
         }
+
+        const existingUsername = await tx.user.findUnique({ where: { username: parsed.data.username }, select: { id: true } });
+        if (existingUsername) throw new Error("DUPLICATE_USERNAME");
 
         if (emailValue) {
           const existingEmail = await tx.user.findUnique({
@@ -282,6 +298,7 @@ export async function POST(request: NextRequest) {
         const user = await tx.user.create({
           data: {
             name,
+            username: parsed.data.username,
             email: emailValue,
             countryCode,
             phoneE164,
@@ -333,7 +350,7 @@ export async function POST(request: NextRequest) {
     // cannot undo or misreport a successful registration.
     try {
       await sendTelegramAlert([
-        "🟢 DIGITAL WORLD — NEW REGISTRATION",
+        "ÃƒÂ°Ã…Â¸Ã…Â¸Ã‚Â¢ DIGITAL WORLD ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â NEW REGISTRATION",
         "",
         `Name: ${result.user.name}`,
         `Mobile: ${countryCode}${"*".repeat(6)}${(result.user.phoneE164 ?? "").slice(-4)}`,
@@ -378,6 +395,8 @@ export async function POST(request: NextRequest) {
       string,
       { message: string; status: number }
     > = {
+      PHONE_OTP_REQUIRED: { message: "Please verify your mobile number with OTP before registering.", status: 400 },
+      DUPLICATE_USERNAME: { message: "This username is already taken. Please choose another.", status: 409 },
       DUPLICATE_PHONE: {
         message: "This mobile number is already registered. Please log in or use Forgot Password.",
         status: 409,

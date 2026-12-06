@@ -58,7 +58,8 @@ export default function AuthForm({
 }) {
   const router = useRouter();
 
-  const [name, setName] = useState("");
+  const [registerUsername, setRegisterUsername] = useState("");
+  const [usernameStatus, setUsernameStatus] = useState("");
   const [username, setUsername] = useState("");
   const [selectedCountry, setSelectedCountry] =
     useState<CountryCode>("IN");
@@ -71,9 +72,28 @@ export default function AuthForm({
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [otp, setOtp] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
+  const [phoneVerified, setPhoneVerified] = useState(false);
 
   const register = mode === "register";
   const isIndia = selectedCountry === "IN";
+
+  useEffect(() => {
+    if (!register || !registerUsername) { setUsernameStatus(""); return; }
+    if (!/^[a-z0-9]{1,9}$/.test(registerUsername)) { setUsernameStatus("Use 1-9 lowercase letters or numbers."); return; }
+    let active = true;
+    const timer = setTimeout(async () => {
+      try {
+        const response = await fetch("/api/auth/username-availability?username=" + encodeURIComponent(registerUsername));
+        const data = await response.json();
+        if (active) setUsernameStatus(data.message || "Unable to check username.");
+      } catch {
+        if (active) setUsernameStatus("Unable to check username.");
+      }
+    }, 400);
+    return () => { active = false; clearTimeout(timer); };
+  }, [register, registerUsername]);
 
   useEffect(() => {
     if (!register) return;
@@ -98,11 +118,36 @@ export default function AuthForm({
     return `${countryCode}${digits}`;
   }
 
+  async function sendRegistrationOtp() {
+    setBusy(true); setError("");
+    try {
+      const phoneE164 = getPhoneE164();
+      if (!/^\+[1-9]\d{7,14}$/.test(phoneE164)) { setError("Enter a valid mobile number first."); return; }
+      const response = await fetch("/api/auth/otp/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phoneE164, purpose: "REGISTER" }) });
+      const data = await response.json();
+      if (!response.ok) { setError(data.error || "Unable to send OTP."); return; }
+      setOtpSent(true); setPhoneVerified(false); setOtp("");
+    } catch { setError("Unable to send OTP. Please try again."); }
+    finally { setBusy(false); }
+  }
+
+  async function verifyRegistrationOtp() {
+    setBusy(true); setError("");
+    try {
+      const response = await fetch("/api/auth/otp/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phoneE164: getPhoneE164(), purpose: "REGISTER", otp }) });
+      const data = await response.json();
+      if (!response.ok) { setError(data.error || "OTP verification failed."); return; }
+      setPhoneVerified(true); setOtpSent(false); setOtp("");
+    } catch { setError("Unable to verify OTP. Please try again."); }
+    finally { setBusy(false); }
+  }
+
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setBusy(true);
     setError("");
 
+    if (register && !phoneVerified) { setError("Please verify your mobile number with OTP before registering."); setBusy(false); return; }
     if (register && !termsAccepted) {
       setError("Please accept the Terms & Conditions to create your account.");
       setBusy(false);
@@ -112,11 +157,8 @@ export default function AuthForm({
     const normalizedReferralCode = referralCode.trim().toUpperCase();
     const phoneE164 = getPhoneE164();
 
-    if (register && !name.trim()) {
-      setError("Enter your user name.");
-      setBusy(false);
-      return;
-    }
+    if (register && !/^[a-z0-9]{1,9}$/.test(registerUsername)) { setError("Choose a username using 1-9 lowercase letters or numbers."); setBusy(false); return; }
+    if (register && usernameStatus !== "Username is available.") { setError("Please wait until your username is confirmed as available."); setBusy(false); return; }
 
     if (register && !normalizedReferralCode) {
       setError(
@@ -175,7 +217,8 @@ export default function AuthForm({
     try {
       const payload = register
         ? {
-            name: name.trim(),
+            name: registerUsername,
+            username: registerUsername,
             countryCode,
             phoneE164,
             postalCode: normalizedPostalCode,
@@ -216,30 +259,8 @@ export default function AuthForm({
 
   return (
     <form onSubmit={submit} className="space-y-5">
-      {register && (
-        <div>
-          <label
-            htmlFor="name"
-            className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200"
-          >
-            User Name
-          </label>
-          <input
-            id="name"
-            name="name"
-            type="text"
-            autoComplete="name"
-            required
-            minLength={2}
-            maxLength={80}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className={inputClass}
-            placeholder="Enter your full name"
-          />
-        </div>
-      )}
 
+      {register && (<div><label htmlFor="registerUsername" className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">Choose Username</label><input id="registerUsername" name="registerUsername" type="text" autoComplete="username" required minLength={1} maxLength={9} value={registerUsername} onChange={(e) => setRegisterUsername(e.target.value.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 9))} className={inputClass} placeholder="Enter your user name" /><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{usernameStatus || "1-9 lowercase letters or numbers"}</p></div>)}
       {!register && (
         <div>
           <label
@@ -274,7 +295,7 @@ export default function AuthForm({
             </label>
             <CountryPicker
               selectedCountry={selectedCountry}
-              onSelect={setSelectedCountry}
+              onSelect={(value) => { setSelectedCountry(value); setPhoneVerified(false); setOtpSent(false); setOtp(""); }}
               inputClass={inputClass}
             />
           </div>
@@ -294,7 +315,7 @@ export default function AuthForm({
               autoComplete="tel-national"
               required
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              onChange={(e) => { setPhone(e.target.value); setPhoneVerified(false); setOtpSent(false); setOtp(""); }}
               className={inputClass}
               placeholder={
                 isIndia ? "10-digit mobile number" : "Mobile number"
@@ -303,6 +324,8 @@ export default function AuthForm({
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
               Country code: {countryCode}
             </p>
+$0
+            <div className="mt-3 flex flex-wrap items-center gap-3"><button type="button" onClick={sendRegistrationOtp} disabled={busy || phoneVerified} className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{phoneVerified ? "Mobile Verified" : otpSent ? "Resend OTP" : "Send OTP"}</button>{phoneVerified && <span className="text-sm font-semibold text-emerald-600">Mobile number verified</span>}</div>{otpSent && <div className="mt-3 flex flex-wrap gap-2"><input type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={9} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 9))} placeholder="Enter OTP" className={`${inputClass} min-w-0 flex-1`} /><button type="button" onClick={verifyRegistrationOtp} disabled={busy || otp.length < 4} className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Verify OTP</button></div>}
           </div>
 
           <div>
@@ -418,16 +441,18 @@ export default function AuthForm({
         />
       </div>
 
+      {!register && <div className="flex justify-between gap-3 text-sm"><Link href="/forgot-username" className="font-semibold text-emerald-700 hover:underline dark:text-emerald-400">Forgot Username?</Link><Link href="/forgot-password" className="font-semibold text-emerald-700 hover:underline dark:text-emerald-400">Forgot Password?</Link></div>}
+
       {register && (
         <div className="rounded-xl border border-slate-300 bg-slate-50 p-4 text-slate-800 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100">
-          <label htmlFor="termsAccepted" className="flex cursor-pointer items-start gap-3 text-sm leading-6 text-slate-800">
+          <div className="flex items-start gap-3 text-sm leading-6">
             <input id="termsAccepted" name="termsAccepted" type="checkbox" required checked={termsAccepted} onChange={(e) => setTermsAccepted(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-emerald-700" />
-            <span>
-              <span className="mb-1 block font-bold">Terms &amp; Conditions</span>
-              I am joining this platform of my own free will to learn digital skills, and I accept all rules and will follow all rules.
-              <span className="mt-1 block font-semibold text-red-600">* Mandatory acceptance</span>
-            </span>
-          </label>
+            <div>
+              <Link href="/terms" target="_blank" rel="noopener noreferrer" className="mb-1 block font-bold text-emerald-700 underline hover:text-emerald-800 dark:text-emerald-400">Terms &amp; Conditions</Link>
+              <p>I am joining this platform of my own free will to learn digital skills, and I accept all rules and will follow all rules.</p>
+              <p className="mt-1 font-semibold text-red-600">* Mandatory acceptance</p>
+            </div>
+          </div>
         </div>
       )}
 
@@ -468,7 +493,7 @@ export default function AuthForm({
 
       <button
         type="submit"
-        disabled={busy}
+        disabled={busy || (register && (!termsAccepted || !phoneVerified))}
         className="w-full rounded-xl bg-emerald-700 px-4 py-3.5 font-semibold text-white shadow-sm transition hover:bg-emerald-800 focus:outline-none focus:ring-4 focus:ring-emerald-200 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {busy ? "Please wait..." : register ? "Create account" : "Sign in"}

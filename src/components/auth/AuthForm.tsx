@@ -4,6 +4,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { Eye, EyeOff } from "lucide-react";
 import {
   getCountries,
   getCountryCallingCode,
@@ -68,6 +69,7 @@ export default function AuthForm({
   const [postalCode, setPostalCode] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [referralCode, setReferralCode] = useState("");
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [error, setError] = useState("");
@@ -424,24 +426,10 @@ $0
         >
           Password
         </label>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          autoComplete={register ? "new-password" : "current-password"}
-          required
-          minLength={register ? 8 : 1}
-          maxLength={128}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className={inputClass}
-          placeholder={
-            register ? "At least 8 characters" : "Enter your password"
-          }
-        />
+        <div className="relative"><input id="password" name="password" type={showPassword ? "text" : "password"} autoComplete={register ? "new-password" : "current-password"} required minLength={register ? 8 : 1} maxLength={128} value={password} onChange={(e) => setPassword(e.target.value)} className={`${inputClass} pr-12`} placeholder={register ? "At least 8 characters" : "Enter your password"} /><button type="button" onClick={() => setShowPassword((current) => !current)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute inset-y-0 right-3 flex items-center text-slate-600 dark:text-slate-300">{showPassword ? <EyeOff size={19} /> : <Eye size={19} />}</button></div>
       </div>
 
-      {!register && <div className="flex justify-between gap-3 text-sm"><Link href="/forgot-username" className="font-semibold text-emerald-700 hover:underline dark:text-emerald-400">Forgot Username?</Link><Link href="/forgot-password" className="font-semibold text-emerald-700 hover:underline dark:text-emerald-400">Forgot Password?</Link></div>}
+      {!register && <div className="flex justify-end text-sm"><Link href="/forgot-password" className="font-semibold text-emerald-700 hover:underline dark:text-emerald-400">Forgot Password?</Link></div>}
 
       {register && (
         <div className="rounded-xl border border-slate-300 bg-slate-50 p-4 text-slate-800 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100">

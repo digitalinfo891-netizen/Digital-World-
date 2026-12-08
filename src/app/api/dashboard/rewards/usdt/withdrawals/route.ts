@@ -87,26 +87,24 @@ export async function POST(request: Request) {
           } as const;
         }
 
+        const account = await tx.user.findUnique({ where: { id: user.id }, select: { isDemo: true, demoConvertedAt: true } });
+        if (!account || account.isDemo) { throw new Error("Account eligibility changed. Please sign in again."); }
+        const eligibilityFilter = account.demoConvertedAt ? { createdAt: { gte: account.demoConvertedAt } } : {};
+
         const [ledger, reservedWithdrawals] = await Promise.all([
           tx.usdtLedger.aggregate({
-            where: { userId: user.id },
+            where: { userId: user.id, ...eligibilityFilter },
             _sum: { amount: true },
           }),
-
           tx.usdtWithdrawal.aggregate({
             where: {
               userId: user.id,
-              status: {
-                in: [
-                  UsdtWithdrawalStatus.PENDING,
-                  UsdtWithdrawalStatus.APPROVED,
-                ],
-              },
+              status: { in: [UsdtWithdrawalStatus.PENDING, UsdtWithdrawalStatus.APPROVED] },
+              ...eligibilityFilter,
             },
             _sum: { amount: true },
           }),
         ]);
-
         const zero = new Prisma.Decimal(0);
 
         const ledgerBalance = ledger._sum.amount ?? zero;

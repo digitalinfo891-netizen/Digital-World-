@@ -1,4 +1,4 @@
-﻿import DashboardClickableCard from "@/components/DashboardClickableCard";
+import DashboardClickableCard from "@/components/DashboardClickableCard";
 import Link from "next/link";
 import { randomBytes } from "node:crypto";
 import { requireUser } from "@/lib/auth";
@@ -51,6 +51,9 @@ export default async function DashboardPage() {
     }
   }
 
+  const currentUser = await prisma.user.findUnique({ where: { id: user.id }, select: { demoConvertedAt: true } });
+  const eligibilityFilter = currentUser?.demoConvertedAt ? { createdAt: { gte: currentUser.demoConvertedAt } } : {};
+
   const [
     totalReferrals,
     successfulReferrals,
@@ -62,10 +65,10 @@ export default async function DashboardPage() {
       where: { referredById: user.id },
     }),
     prisma.rewardLedger.count({
-      where: { userId: user.id, type: "REFERRAL_BONUS" },
+      where: { userId: user.id, type: "REFERRAL_BONUS", ...eligibilityFilter },
     }),
     prisma.rewardLedger.aggregate({
-      where: { userId: user.id },
+      where: { userId: user.id, ...eligibilityFilter },
       _sum: { points: true },
     }),
     prisma.rewardLedger.findMany({

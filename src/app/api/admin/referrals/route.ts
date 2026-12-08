@@ -14,10 +14,14 @@ type ReferralRow = {
   learnerEmail: string | null;
   learnerPhone: string | null;
   learnerCreatedAt: Date;
+  learnerIsDemo: boolean;
+  learnerDemoBatchId: string | null;
   referrerId: string;
   referrerName: string;
   referrerEmail: string | null;
   referrerCode: string | null;
+  referrerIsDemo: boolean;
+  referrerDemoBatchId: string | null;
   confirmedPaymentAt: Date | null;
   rewardId: string | null;
   rewardPoints: number | null;
@@ -53,15 +57,19 @@ export async function GET(request: NextRequest) {
           learner."email" AS "learnerEmail",
           learner."phoneE164" AS "learnerPhone",
           learner."createdAt" AS "learnerCreatedAt",
+          learner."isDemo" AS "learnerIsDemo",
+          learner."demoBatchId" AS "learnerDemoBatchId",
           referrer."id" AS "referrerId",
           referrer."name" AS "referrerName",
           referrer."email" AS "referrerEmail",
           referrer."referralCode" AS "referrerCode",
-          (SELECT MIN(payment."createdAt") FROM "Payment" payment WHERE payment."userId" = learner."id" AND payment."status" = 'CONFIRMED' AND EXISTS (SELECT 1 FROM "Entitlement" ent WHERE ent."paymentId" = payment."id")) AS "confirmedPaymentAt",
+          referrer."isDemo" AS "referrerIsDemo",
+          referrer."demoBatchId" AS "referrerDemoBatchId",
+          (SELECT MIN(payment."createdAt") FROM "Payment" payment WHERE payment."userId" = learner."id" AND payment."status" = 'CONFIRMED' AND (learner."demoConvertedAt" IS NULL OR payment."createdAt" >= learner."demoConvertedAt") AND EXISTS (SELECT 1 FROM "Entitlement" ent WHERE ent."paymentId" = payment."id")) AS "confirmedPaymentAt",
           reward."id" AS "rewardId",
           reward."points" AS "rewardPoints",
           reward."createdAt" AS "rewardCreatedAt",
-          (SELECT COUNT(*)::int FROM "RewardLedger" ledger_count WHERE ledger_count."userId" = referrer."id" AND ledger_count."type" = 'REFERRAL_BONUS') AS "referrerRewardCount"
+          (SELECT COUNT(*)::int FROM "RewardLedger" ledger_count WHERE ledger_count."userId" = referrer."id" AND ledger_count."type" = 'REFERRAL_BONUS' AND (referrer."demoConvertedAt" IS NULL OR ledger_count."createdAt" >= referrer."demoConvertedAt")) AS "referrerRewardCount"
         FROM "User" learner
         INNER JOIN "User" referrer ON referrer."id" = learner."referredById"
         LEFT JOIN "RewardLedger" reward ON reward."referredUserId" = learner."id" AND reward."type" = 'REFERRAL_BONUS'
@@ -92,9 +100,11 @@ export async function GET(request: NextRequest) {
           referrer."name" AS "referrerName",
           referrer."email" AS "referrerEmail",
           referrer."referralCode" AS "referrerCode",
-          (SELECT MIN(payment."createdAt") FROM "Payment" payment WHERE payment."userId" = learner."id" AND payment."status" = 'CONFIRMED' AND EXISTS (SELECT 1 FROM "Entitlement" ent WHERE ent."paymentId" = payment."id")) AS "confirmedPaymentAt",
+          referrer."isDemo" AS "referrerIsDemo",
+          referrer."demoBatchId" AS "referrerDemoBatchId",
+          (SELECT MIN(payment."createdAt") FROM "Payment" payment WHERE payment."userId" = learner."id" AND payment."status" = 'CONFIRMED' AND (learner."demoConvertedAt" IS NULL OR payment."createdAt" >= learner."demoConvertedAt") AND EXISTS (SELECT 1 FROM "Entitlement" ent WHERE ent."paymentId" = payment."id")) AS "confirmedPaymentAt",
           reward."id" AS "rewardId",
-          (SELECT COUNT(*)::int FROM "RewardLedger" ledger_count WHERE ledger_count."userId" = referrer."id" AND ledger_count."type" = 'REFERRAL_BONUS') AS "referrerRewardCount"
+          (SELECT COUNT(*)::int FROM "RewardLedger" ledger_count WHERE ledger_count."userId" = referrer."id" AND ledger_count."type" = 'REFERRAL_BONUS' AND (referrer."demoConvertedAt" IS NULL OR ledger_count."createdAt" >= referrer."demoConvertedAt")) AS "referrerRewardCount"
         FROM "User" learner
         INNER JOIN "User" referrer ON referrer."id" = learner."referredById"
         LEFT JOIN "RewardLedger" reward ON reward."referredUserId" = learner."id" AND reward."type" = 'REFERRAL_BONUS'

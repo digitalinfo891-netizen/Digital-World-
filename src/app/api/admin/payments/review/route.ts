@@ -100,9 +100,17 @@ export async function POST(request: Request) {
         } as const;
       }
 
+      // Serialize payment confirmation with demo-to-genuine conversion.
+      await tx.$queryRaw<Array<{ id: string }>>`
+        SELECT "id"
+        FROM "User"
+        WHERE "id" = ${payment.userId}
+        FOR UPDATE
+      `;
+
       const paymentOwner = await tx.user.findUnique({
         where: { id: payment.userId },
-        select: { isDemo: true },
+        select: { isDemo: true, demoConvertedAt: true },
       });
 
       if (!paymentOwner) {
@@ -114,8 +122,14 @@ export async function POST(request: Request) {
 
       if (action === "confirm" && paymentOwner.isDemo) {
         return {
-          error:
-            "Demo accounts cannot receive payment confirmation or access.",
+          error: "Demo accounts cannot receive payment confirmation or access.",
+          httpStatus: 409,
+        } as const;
+      }
+
+      if (action === "confirm" && paymentOwner.demoConvertedAt && payment.createdAt < paymentOwner.demoConvertedAt) {
+        return {
+          error: "This payment was created before the account conversion and cannot be confirmed.",
           httpStatus: 409,
         } as const;
       }
@@ -451,12 +465,27 @@ export async function POST(request: Request) {
               FOR UPDATE
             `;
 
-            const successfulReferralRewards = await tx.rewardLedger.count({
-              where: {
-                userId: learner.referredById,
-                type: "REFERRAL_BONUS",
-              },
+            const currentSponsor = await tx.user.findUnique({
+              where: { id: learner.referredById },
+              select: { isDemo: true, demoConvertedAt: true },
             });
+
+            const sponsorEligible =
+              !!currentSponsor &&
+              !currentSponsor.isDemo &&
+              (!currentSponsor.demoConvertedAt || payment.createdAt >= currentSponsor.demoConvertedAt);
+
+            const successfulReferralRewards = sponsorEligible
+              ? await tx.rewardLedger.count({
+                  where: {
+                    userId: learner.referredById,
+                    type: "REFERRAL_BONUS",
+                    ...(currentSponsor.demoConvertedAt
+                      ? { createdAt: { gte: currentSponsor.demoConvertedAt } }
+                      : {}),
+                  },
+                })
+              : 3;
 
             if (successfulReferralRewards < 3) {
               await tx.rewardLedger.create({

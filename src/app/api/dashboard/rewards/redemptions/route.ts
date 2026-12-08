@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+﻿import { NextResponse } from "next/server";
 import { RewardRedemptionStatus } from "@prisma/client";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
@@ -50,16 +50,19 @@ export async function POST(request: Request) {
         SELECT "id" FROM "User" WHERE "id" = ${user.id} FOR UPDATE
       `;
 
+      const account = await tx.user.findUnique({ where: { id: user.id }, select: { isDemo: true, demoConvertedAt: true } });
+      if (!account || account.isDemo) {
+        return { error: "Reward redemptions are disabled for demo accounts.", availablePoints: 0, httpStatus: 403 } as const;
+      }
+      const eligibilityFilter = account.demoConvertedAt ? { createdAt: { gte: account.demoConvertedAt } } : {};
+
       const [ledger, pending] = await Promise.all([
         tx.rewardLedger.aggregate({
-          where: { userId: user.id },
+          where: { userId: user.id, ...eligibilityFilter },
           _sum: { points: true },
         }),
         tx.rewardRedemption.aggregate({
-          where: {
-            userId: user.id,
-            status: RewardRedemptionStatus.PENDING,
-          },
+          where: { userId: user.id, status: RewardRedemptionStatus.PENDING, ...eligibilityFilter },
           _sum: { points: true },
         }),
       ]);

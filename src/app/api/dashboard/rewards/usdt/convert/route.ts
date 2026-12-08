@@ -65,20 +65,20 @@ export async function POST(request: Request) {
           SELECT "id" FROM "User" WHERE "id" = ${user.id} FOR UPDATE
         `;
 
+        const account = await tx.user.findUnique({ where: { id: user.id }, select: { isDemo: true, demoConvertedAt: true } });
+        if (!account || account.isDemo) { throw new Error("Account eligibility changed. Please sign in again."); }
+        const eligibilityFilter = account.demoConvertedAt ? { createdAt: { gte: account.demoConvertedAt } } : {};
+
         const [ledger, pendingRedemptions] = await Promise.all([
           tx.rewardLedger.aggregate({
-            where: { userId: user.id },
+            where: { userId: user.id, ...eligibilityFilter },
             _sum: { points: true },
           }),
           tx.rewardRedemption.aggregate({
-            where: {
-              userId: user.id,
-              status: RewardRedemptionStatus.PENDING,
-            },
+            where: { userId: user.id, status: RewardRedemptionStatus.PENDING, ...eligibilityFilter },
             _sum: { points: true },
           }),
         ]);
-
         const ledgerBalance = ledger._sum.points ?? 0;
         const reservedPoints = pendingRedemptions._sum.points ?? 0;
         const availablePoints = ledgerBalance - reservedPoints;

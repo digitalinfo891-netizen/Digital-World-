@@ -110,6 +110,13 @@ export async function POST(request: Request) {
           FOR UPDATE
         `;
 
+        const account = await tx.user.findUnique({ where: { id: withdrawal.userId }, select: { isDemo: true, demoConvertedAt: true } });
+        if (!account) { return { error: "Withdrawal account not found.", httpStatus: 404 } as const; }
+
+        if (action !== "reject" && (account.isDemo || (account.demoConvertedAt && withdrawal.createdAt < account.demoConvertedAt))) {
+          return { error: "This withdrawal was created during the demo period or belongs to a demo account and cannot be approved or completed.", httpStatus: 409 } as const;
+        }
+
         const now = new Date();
 
         if (action === "approve") {

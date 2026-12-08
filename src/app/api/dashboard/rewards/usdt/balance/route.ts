@@ -20,6 +20,8 @@ export async function GET() {
 
     const result = await prisma.$transaction(
       async (tx) => {
+        const account = await tx.user.findUnique({ where: { id: user.id }, select: { demoConvertedAt: true } });
+        const eligibilityFilter = account?.demoConvertedAt ? { createdAt: { gte: account.demoConvertedAt } } : {};
         const [
           ledger,
           positiveLedger,
@@ -29,82 +31,14 @@ export async function GET() {
           conversions,
           withdrawals,
         ] = await Promise.all([
-          tx.usdtLedger.aggregate({
-            where: { userId: user.id },
-            _sum: { amount: true },
-          }),
-
-          tx.usdtLedger.aggregate({
-            where: {
-              userId: user.id,
-              amount: { gt: new Prisma.Decimal(0) },
-            },
-            _sum: { amount: true },
-          }),
-
-          tx.usdtWithdrawal.aggregate({
-            where: {
-              userId: user.id,
-              status: UsdtWithdrawalStatus.COMPLETED,
-            },
-            _sum: { amount: true },
-          }),
-
-          tx.usdtWithdrawal.aggregate({
-            where: {
-              userId: user.id,
-              status: {
-                in: [
-                  UsdtWithdrawalStatus.PENDING,
-                  UsdtWithdrawalStatus.APPROVED,
-                ],
-              },
-            },
-            _sum: { amount: true },
-          }),
-
-          tx.usdtWallet.findUnique({
-            where: { userId: user.id },
-            select: {
-              network: true,
-              address: true,
-              isActive: true,
-            },
-          }),
-
-          tx.rewardConversion.findMany({
-            where: { userId: user.id },
-            orderBy: { createdAt: "desc" },
-            take: 10,
-            select: {
-              id: true,
-              points: true,
-              pointsPerUsdt: true,
-              usdtAmount: true,
-              status: true,
-              createdAt: true,
-            },
-          }),
-
-          tx.usdtWithdrawal.findMany({
-            where: { userId: user.id },
-            orderBy: { createdAt: "desc" },
-            take: 10,
-            select: {
-              id: true,
-              walletAddress: true,
-              network: true,
-              amount: true,
-              status: true,
-              adminNote: true,
-              transactionHash: true,
-              completedAt: true,
-              createdAt: true,
-              updatedAt: true,
-            },
-          }),
+          tx.usdtLedger.aggregate({ where: { userId: user.id, ...eligibilityFilter }, _sum: { amount: true } }),
+          tx.usdtLedger.aggregate({ where: { userId: user.id, amount: { gt: new Prisma.Decimal(0) }, ...eligibilityFilter }, _sum: { amount: true } }),
+          tx.usdtWithdrawal.aggregate({ where: { userId: user.id, status: UsdtWithdrawalStatus.COMPLETED, ...eligibilityFilter }, _sum: { amount: true } }),
+          tx.usdtWithdrawal.aggregate({ where: { userId: user.id, status: { in: [UsdtWithdrawalStatus.PENDING, UsdtWithdrawalStatus.APPROVED] }, ...eligibilityFilter }, _sum: { amount: true } }),
+          tx.usdtWallet.findUnique({ where: { userId: user.id }, select: { network: true, address: true, isActive: true } }),
+          tx.rewardConversion.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 10, select: { id: true, points: true, pointsPerUsdt: true, usdtAmount: true, status: true, createdAt: true } }),
+          tx.usdtWithdrawal.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 10, select: { id: true, walletAddress: true, network: true, amount: true, status: true, adminNote: true, transactionHash: true, completedAt: true, createdAt: true, updatedAt: true } }),
         ]);
-
         const zero = new Prisma.Decimal(0);
 
         const ledgerBalance = ledger._sum.amount ?? zero;

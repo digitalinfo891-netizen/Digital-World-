@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import {
   RewardLedgerType,
   RewardRedemptionStatus,
@@ -28,6 +28,9 @@ function formatPoints(value: number) {
 export default async function RewardsPage() {
   const user = await requireUser();
 
+  const currentUser = await prisma.user.findUnique({ where: { id: user.id }, select: { demoConvertedAt: true } });
+  const eligibilityFilter = currentUser?.demoConvertedAt ? { createdAt: { gte: currentUser.demoConvertedAt } } : {};
+
   const [
     ledgerBalance,
     creditedPoints,
@@ -39,7 +42,7 @@ export default async function RewardsPage() {
     redemptions,
   ] = await Promise.all([
     prisma.rewardLedger.aggregate({
-      where: { userId: user.id },
+      where: { userId: user.id, ...eligibilityFilter },
       _sum: { points: true },
     }),
 
@@ -52,6 +55,7 @@ export default async function RewardsPage() {
       where: {
         userId: user.id,
         type: RewardLedgerType.REFERRAL_BONUS,
+        ...eligibilityFilter,
       },
       _sum: { points: true },
     }),
@@ -68,6 +72,7 @@ export default async function RewardsPage() {
       where: {
         userId: user.id,
         status: RewardRedemptionStatus.PENDING,
+        ...eligibilityFilter,
       },
       _sum: { points: true },
     }),
@@ -76,6 +81,7 @@ export default async function RewardsPage() {
       where: {
         userId: user.id,
         status: RewardRedemptionStatus.PENDING,
+        ...eligibilityFilter,
       },
     }),
 

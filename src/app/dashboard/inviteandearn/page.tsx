@@ -9,19 +9,18 @@ export const instant = false;
 export default async function RewardsPage() {
   const user = await requireUser();
 
-  const [currentUser, totalReferrals, successfulReferrals] =
+  const currentUser = await prisma.user.findUnique({ where: { id: user.id }, select: { referralCode: true, demoConvertedAt: true } });
+
+  const [totalReferrals, successfulReferrals] =
     await Promise.all([
-      prisma.user.findUnique({
-        where: { id: user.id },
-        select: { referralCode: true },
-      }),
-      prisma.user.count({
+prisma.user.count({
         where: { referredById: user.id },
       }),
       prisma.rewardLedger.count({
         where: {
           userId: user.id,
           type: "REFERRAL_BONUS",
+          ...(currentUser?.demoConvertedAt ? { createdAt: { gte: currentUser.demoConvertedAt } } : {}),
         },
       }),
     ]);

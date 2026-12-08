@@ -31,6 +31,7 @@ export async function GET(request: Request) {
     const search = (url.searchParams.get("search") || "").trim().slice(0, 100);
     const roleParam = url.searchParams.get("role") || "ALL";
     const statusParam = url.searchParams.get("status") || "ALL";
+    const demoParam = url.searchParams.get("demo") || "ALL";
 
     const requestedPage = Number(url.searchParams.get("page") || "1");
     const page = Number.isInteger(requestedPage)
@@ -47,6 +48,12 @@ export async function GET(request: Request) {
       );
     }
 
+    if (!["ALL", "DEMO", "GENUINE"].includes(demoParam)) {
+      return NextResponse.json(
+        { error: "Invalid demo filter." },
+        { status: 400 },
+      );
+    }
     if (!["ALL", "ACTIVE", "INACTIVE"].includes(statusParam)) {
       return NextResponse.json(
         { error: "Invalid account status filter." },
@@ -71,7 +78,12 @@ export async function GET(request: Request) {
       conditions.push({ role: roleParam as UserRole });
     }
 
-    if (statusParam === "ACTIVE") {
+    if (demoParam === "DEMO") {
+      conditions.push({ isDemo: true });
+    } else if (demoParam === "GENUINE") {
+      conditions.push({ isDemo: false });
+    }
+        if (statusParam === "ACTIVE") {
       conditions.push({ isActive: true });
     } else if (statusParam === "INACTIVE") {
       conditions.push({ isActive: false });
@@ -89,6 +101,7 @@ export async function GET(request: Request) {
         select: {
           id: true,
           name: true,
+          username: true,
           email: true,
           countryCode: true,
           phoneE164: true,
@@ -96,6 +109,8 @@ export async function GET(request: Request) {
           role: true,
           emailVerified: true,
           isActive: true,
+          isDemo: true,
+          demoBatchId: true,
           referralCode: true,
           referredById: true,
           createdAt: true,

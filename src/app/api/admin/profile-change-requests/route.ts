@@ -1,4 +1,4 @@
-﻿
+
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
@@ -247,6 +247,24 @@ export async function POST(request: Request) {
         throw new Error("REQUEST_NOT_FOUND");
       }
 
+      // Serialize review with demo-to-genuine conversion.
+      await tx.$queryRaw`
+        SELECT "id" FROM "User" WHERE "id" = ${changeRequest.userId} FOR UPDATE
+      `;
+
+      const requestOwner = await tx.user.findUnique({
+        where: { id: changeRequest.userId },
+        select: { isDemo: true, demoConvertedAt: true },
+      });
+
+      if (!requestOwner) {
+        throw new Error("REQUEST_OWNER_NOT_FOUND");
+      }
+
+      if (action === "APPROVE" && changeRequest.section === ProfileChangeSection.WALLET && (requestOwner.isDemo || (requestOwner.demoConvertedAt && changeRequest.createdAt < requestOwner.demoConvertedAt))) {
+        throw new Error("WALLET_REQUEST_NOT_ELIGIBLE");
+      }
+
       const nextStatus =
         action === "APPROVE"
           ? ProfileChangeStatus.APPROVED
@@ -402,6 +420,14 @@ export async function POST(request: Request) {
           { error: "Change request not found." },
           { status: 404 }
         );
+      }
+
+      if (error.message === "REQUEST_OWNER_NOT_FOUND") {
+        return NextResponse.json({ error: "Request owner not found." }, { status: 404 });
+      }
+
+      if (error.message === "WALLET_REQUEST_NOT_ELIGIBLE") {
+        return NextResponse.json({ error: "This wallet request was submitted during the demo period or belongs to a demo account and cannot be approved." }, { status: 409 });
       }
 
       if (error.message === "REQUEST_ALREADY_REVIEWED") {

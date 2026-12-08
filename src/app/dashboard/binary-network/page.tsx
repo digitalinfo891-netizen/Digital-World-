@@ -20,6 +20,7 @@ export default async function RewardsPage() {
     where: { id: user.id },
     select: {
       referralCode: true,
+      demoConvertedAt: true,
     },
   });
 
@@ -117,6 +118,7 @@ export default async function RewardsPage() {
       where: {
         userId: user.id,
         type: "REFERRAL_BONUS",
+        ...(currentUser?.demoConvertedAt ? { createdAt: { gte: currentUser.demoConvertedAt } } : {}),
       },
     }),
   ]);
@@ -356,4 +358,3 @@ export default async function RewardsPage() {
     </main>
   );
 }
-

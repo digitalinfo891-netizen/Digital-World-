@@ -11,10 +11,14 @@ type ReferralItem = {
   learnerEmail: string | null;
   learnerPhone: string | null;
   learnerCreatedAt: string;
+  learnerIsDemo: boolean;
+  learnerDemoBatchId: string | null;
   referrerId: string;
   referrerName: string;
   referrerEmail: string | null;
   referrerCode: string | null;
+  referrerIsDemo: boolean;
+  referrerDemoBatchId: string | null;
   confirmedPaymentAt: string | null;
   rewardId: string | null;
   rewardPoints: number | null;
@@ -137,8 +141,8 @@ export default function ReferralsManager() {
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {data?.referrals.map((item) => (
                     <tr key={item.learnerId} className="hover:bg-blue-50/50 dark:hover:bg-slate-800/60">
-                      <td className="px-5 py-4"><p className="font-bold text-slate-900 dark:text-white">{item.learnerName}</p><p className="mt-1 flex items-center gap-2 text-xs text-slate-500"><Mail size={13} />{item.learnerEmail || "No email"}</p><p className="mt-1 flex items-center gap-2 text-xs text-slate-500"><Phone size={13} />{item.learnerPhone || "No mobile"}</p></td>
-                      <td className="px-5 py-4"><p className="font-semibold text-slate-800 dark:text-slate-200">{item.referrerName}</p><p className="mt-1 text-xs text-slate-500">{item.referrerEmail || "No email"}</p><p className="mt-1 text-xs font-semibold text-blue-600">Code: {item.referrerCode || "Not available"}</p><p className="mt-1 text-xs text-slate-500">{item.referrerRewardCount}/3 rewards used</p></td>
+                      <td className="px-5 py-4"><div className="flex flex-wrap items-center gap-2"><p className="font-bold text-slate-900 dark:text-white">{item.learnerName}</p>{item.learnerIsDemo && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-800 dark:bg-amber-950 dark:text-amber-200">DEMO</span>}</div>{item.learnerIsDemo && item.learnerDemoBatchId && <p className="mt-1 text-[11px] text-amber-700 dark:text-amber-300">Batch: {item.learnerDemoBatchId}</p>}<p className="mt-1 flex items-center gap-2 text-xs text-slate-500"><Mail size={13} />{item.learnerEmail || "No email"}</p><p className="mt-1 flex items-center gap-2 text-xs text-slate-500"><Phone size={13} />{item.learnerPhone || "No mobile"}</p></td>
+                      <td className="px-5 py-4"><div className="flex flex-wrap items-center gap-2"><p className="font-semibold text-slate-800 dark:text-slate-200">{item.referrerName}</p>{item.referrerIsDemo && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-800 dark:bg-amber-950 dark:text-amber-200">DEMO</span>}</div>{item.referrerIsDemo && item.referrerDemoBatchId && <p className="mt-1 text-[11px] text-amber-700 dark:text-amber-300">Batch: {item.referrerDemoBatchId}</p>}<p className="mt-1 text-xs text-slate-500">{item.referrerEmail || "No email"}</p><p className="mt-1 text-xs font-semibold text-blue-600">Code: {item.referrerCode || "Not available"}</p><p className="mt-1 text-xs text-slate-500">{item.referrerRewardCount}/3 rewards used</p></td>
                       <td className="px-5 py-4"><span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${statusStyle[item.status]}`}>{statusLabel[item.status]}</span></td>
                       <td className="px-5 py-4"><p className="text-slate-700 dark:text-slate-300">{item.confirmedPaymentAt ? new Date(item.confirmedPaymentAt).toLocaleDateString() : "Not confirmed"}</p></td>
                       <td className="px-5 py-4"><p className="font-bold text-slate-800 dark:text-slate-200">{item.rewardPoints !== null ? `${item.rewardPoints} points` : "—"}</p><p className="mt-1 text-xs text-slate-500">{item.rewardCreatedAt ? new Date(item.rewardCreatedAt).toLocaleDateString() : "No reward yet"}</p></td>

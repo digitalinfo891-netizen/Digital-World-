@@ -25,15 +25,20 @@ function statusStyle(status: RewardRedemptionStatus) {
 export default async function RedeemRewardsPage() {
   const user = await requireUser();
 
+  const currentUser = await prisma.user.findUnique({ where: { id: user.id }, select: { demoConvertedAt: true } });
+
+  const eligibilityFilter = currentUser?.demoConvertedAt ? { createdAt: { gte: currentUser.demoConvertedAt } } : {};
+
   const [ledger, pending, redemptions] = await Promise.all([
     prisma.rewardLedger.aggregate({
-      where: { userId: user.id },
+      where: { userId: user.id, ...eligibilityFilter },
       _sum: { points: true },
     }),
     prisma.rewardRedemption.aggregate({
       where: {
         userId: user.id,
         status: RewardRedemptionStatus.PENDING,
+        ...eligibilityFilter,
       },
       _sum: { points: true },
     }),

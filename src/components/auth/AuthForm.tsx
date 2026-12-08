@@ -248,9 +248,9 @@ export default function AuthForm({
             type="text"
             autoComplete="username"
             required
-            maxLength={9}
+            maxLength={10}
             value={username}
-            onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 9))}
+            onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 10))}
             className={inputClass}
             placeholder="Enter your username"
           />

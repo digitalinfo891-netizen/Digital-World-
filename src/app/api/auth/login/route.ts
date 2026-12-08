@@ -9,7 +9,7 @@ import {
 } from "@/lib/auth";
 
 const schema = z.object({
-  username: z.string().trim().toLowerCase().regex(/^[a-z0-9]{1,9}$/),
+  username: z.string().trim().regex(/^[a-zA-Z0-9]{1,10}$/),
   password: z.string().min(1).max(128),
 });
 
@@ -25,9 +25,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const username = parsed.data.username.trim().toLowerCase();
+    const username = parsed.data.username.trim();
     const password = parsed.data.password;
-    const user = await prisma.user.findUnique({ where: { username } });
+    const user = await prisma.user.findFirst({ where: { username: { equals: username, mode: "insensitive" } } });
 
     if (
       !user ||

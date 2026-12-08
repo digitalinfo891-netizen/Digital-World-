@@ -56,7 +56,7 @@ export default async function DashboardPage() {
 
   const [
     totalReferrals,
-    successfulReferrals,
+    rewardedReferralMembers,
     rewardBalance,
     recentRewards,
     recentRedemptions,
@@ -64,8 +64,15 @@ export default async function DashboardPage() {
     prisma.user.count({
       where: { referredById: user.id },
     }),
-    prisma.rewardLedger.count({
-      where: { userId: user.id, type: "REFERRAL_BONUS", ...eligibilityFilter },
+    prisma.rewardLedger.findMany({
+      where: {
+        userId: user.id,
+        type: "REFERRAL_BONUS",
+        referredUserId: { not: null },
+        ...eligibilityFilter,
+      },
+      distinct: ["referredUserId"],
+      select: { referredUserId: true },
     }),
     prisma.rewardLedger.aggregate({
       where: { userId: user.id, ...eligibilityFilter },
@@ -97,6 +104,7 @@ export default async function DashboardPage() {
     }),
   ]);
 
+  const successfulReferrals = rewardedReferralMembers.length;
   const availablePoints = rewardBalance._sum.points ?? 0;
   const referralUrl = referralCode
     ? `/register?ref=${encodeURIComponent(referralCode)}`
@@ -233,7 +241,7 @@ className="dashboard-cards grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 l
             <p className="mt-4 text-sm text-slate-600">
               Learners invited: <strong>{totalReferrals}</strong>
               {" | "}
-              Successful referrals: <strong>{Math.min(successfulReferrals, 3)} / 3</strong>
+              Rewarded downline members: <strong>{successfulReferrals}</strong>
             </p>
 
             <div className="mt-4 break-all rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">

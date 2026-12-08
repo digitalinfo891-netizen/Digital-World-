@@ -1,6 +1,7 @@
-﻿import Image from "next/image";
+import Image from "next/image";
 import Link from "next/link";
 import ThemeToggle from "@/components/theme/ThemeToggle";
+import AuthNavLink from "@/components/auth/AuthNavLink";
 import MobileNav from "@/components/MobileNav";
 import {
   ArrowRight,
@@ -114,7 +115,7 @@ export default function HomePage() {
 
           <div className="nav-actions">
             <ThemeToggle />
-            <Link className="login-link" href="/login">Login</Link>
+            <AuthNavLink className="login-link" />
             <Link className="button button-primary nav-register" href="/register">
               Get Started <ArrowRight size={16} />
             </Link>
@@ -350,7 +351,3 @@ export default function HomePage() {
     </main>
   );
 }
-
-
-
-

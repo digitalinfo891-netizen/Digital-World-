@@ -11,19 +11,24 @@ export default async function RewardsPage() {
 
   const currentUser = await prisma.user.findUnique({ where: { id: user.id }, select: { referralCode: true, demoConvertedAt: true } });
 
-  const [totalReferrals, successfulReferrals] =
+  const [totalReferrals, rewardedReferralMembers] =
     await Promise.all([
-prisma.user.count({
+      prisma.user.count({
         where: { referredById: user.id },
       }),
-      prisma.rewardLedger.count({
+      prisma.rewardLedger.findMany({
         where: {
           userId: user.id,
           type: "REFERRAL_BONUS",
+          referredUserId: { not: null },
           ...(currentUser?.demoConvertedAt ? { createdAt: { gte: currentUser.demoConvertedAt } } : {}),
         },
+        distinct: ["referredUserId"],
+        select: { referredUserId: true },
       }),
     ]);
+
+  const successfulReferrals = rewardedReferralMembers.length;
 
   const referralCode = currentUser?.referralCode ?? null;
 
@@ -66,10 +71,10 @@ prisma.user.count({
 
           <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
             <p className="text-sm text-amber-800">
-              Successful rewarded referrals
+              Rewarded downline members
             </p>
             <p className="mt-2 text-2xl font-extrabold text-amber-900">
-              {Math.min(successfulReferrals, 3)} / 3
+              {successfulReferrals}
             </p>
           </div>
         </div>
@@ -78,8 +83,7 @@ prisma.user.count({
         <p className="mt-5 text-xs leading-5 text-slate-500">
           Registration and reward eligibility are separate. Only eligible
           190 INR payments confirmed by an administrator qualify for
-          referral rewards. The reward limit applies to your own successful
-          referrals, not the total number of members in your placement network.
+          referral rewards across eligible levels of your referral network.
         </p>
       </section>
 

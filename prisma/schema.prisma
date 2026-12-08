@@ -70,6 +70,11 @@ enum RewardLedgerType {
   POINTS_TO_USDT
 }
 
+enum ReferralRewardComponent {
+  BASE
+  PAID_BONUS
+}
+
 enum UsdtWithdrawalStatus {
   PENDING
   APPROVED
@@ -336,21 +341,27 @@ model Entitlement {
 }
 
 model RewardLedger {
-  id             String           @id @default(cuid())
-  userId         String
-  points         Int
-  type           RewardLedgerType
-  description    String
-  referredUserId String?          @unique
-  paymentId      String?          @unique
-  redemptionId   String?          @unique
-  conversionId   String?          @unique
-  createdAt      DateTime         @default(now())
+  id                String                   @id @default(cuid())
+  userId            String
+  points            Int
+  type              RewardLedgerType
+  description       String
+  referredUserId    String?
+  paymentId         String?
+  referralLevel     Int?
+  referralComponent ReferralRewardComponent?
+  referralRewardKey String?                  @unique
+  redemptionId      String?                  @unique
+  conversionId      String?                  @unique
+  createdAt         DateTime                 @default(now())
 
   user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   conversion RewardConversion? @relation("RewardLedgerConversion", fields: [conversionId], references: [id], onDelete: Restrict)
 
   @@index([userId, createdAt])
+  @@index([referredUserId])
+  @@index([paymentId])
+  @@index([type, referralLevel])
 }
 
 model RewardRedemption {

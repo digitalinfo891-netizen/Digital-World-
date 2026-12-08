@@ -222,14 +222,6 @@ export async function POST(request: NextRequest) {
           throw new Error("INVALID_REFERRAL");
         }
 
-        const directReferralCount = await tx.user.count({
-          where: { referredById: referrer.id },
-        });
-
-        if (directReferralCount >= 2) {
-          throw new Error("REFERRAL_LIMIT_REACHED");
-        }
-
         if (referrer.phoneE164 === phoneE164 || (emailValue !== null && referrer.email?.toLowerCase() === emailValue)) {
           throw new Error("SELF_REFERRAL");
         }
@@ -361,11 +353,7 @@ export async function POST(request: NextRequest) {
     > = {
       DUPLICATE_USERNAME: { message: "This username is already taken. Please choose another.", status: 409 },
       SELF_REFERRAL: { message: "You cannot use your own referral code.", status: 400 },
-      REFERRAL_LIMIT_REACHED: {
-        message: "This member already has two direct referrals. Please use another member's referral link.",
-        status: 409,
-      },
-      INVALID_REFERRAL: {
+INVALID_REFERRAL: {
         message: "This referral code is invalid or unavailable.",
         status: 400,
       },

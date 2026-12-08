@@ -12,6 +12,7 @@ import {
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { sendTelegramAlert, telegramTimestamp } from "@/lib/telegram";
+import { processMembershipReferralRewards } from "@/lib/referral-rewards";
 
 export async function POST(request: Request) {
   const admin = await getCurrentUser();
@@ -413,7 +414,7 @@ export async function POST(request: Request) {
             where: { userId: payment.userId },
             data: {
               paymentId: payment.id,
-              grantedAt: new Date(),
+              grantedAt: payment.createdAt,
               revokedAt: null,
               reason: `Lifetime access granted after verified ${payment.amount.toString()} ${payment.currency} payment.`,
             },
@@ -423,96 +424,19 @@ export async function POST(request: Request) {
             data: {
               userId: payment.userId,
               paymentId: payment.id,
+              grantedAt: payment.createdAt,
               reason: `Lifetime access granted after verified ${payment.amount.toString()} ${payment.currency} payment.`,
             },
           });
         }
 
-        // Referral bonuses apply only to lifetime membership purchases.
-        const learner = await tx.user.findUnique({
-          where: { id: payment.userId },
-          select: { referredById: true, isDemo: true },
-        });
-
-        let referralPointsAwarded = false;
-        let referralLimitReached = false;
-
-        const sponsor = learner?.referredById
-          ? await tx.user.findUnique({
-              where: { id: learner.referredById },
-              select: { isDemo: true },
-            })
-          : null;
-
-        if (
-          learner &&
-          !learner.isDemo &&
-          learner.referredById &&
-          learner.referredById !== payment.userId &&
-          sponsor &&
-          !sponsor.isDemo
-        ) {
-          const existingReferralReward = await tx.rewardLedger.findUnique({
-            where: { referredUserId: payment.userId },
-            select: { id: true },
-          });
-
-          if (!existingReferralReward) {
-            await tx.$queryRaw`
-              SELECT "id"
-              FROM "User"
-              WHERE "id" = ${learner.referredById}
-              FOR UPDATE
-            `;
-
-            const currentSponsor = await tx.user.findUnique({
-              where: { id: learner.referredById },
-              select: { isDemo: true, demoConvertedAt: true },
-            });
-
-            const sponsorEligible =
-              !!currentSponsor &&
-              !currentSponsor.isDemo &&
-              (!currentSponsor.demoConvertedAt || payment.createdAt >= currentSponsor.demoConvertedAt);
-
-            const successfulReferralRewards = sponsorEligible
-              ? await tx.rewardLedger.count({
-                  where: {
-                    userId: learner.referredById,
-                    type: "REFERRAL_BONUS",
-                    ...(currentSponsor.demoConvertedAt
-                      ? { createdAt: { gte: currentSponsor.demoConvertedAt } }
-                      : {}),
-                  },
-                })
-              : 3;
-
-            if (successfulReferralRewards < 3) {
-              await tx.rewardLedger.create({
-                data: {
-                  userId: learner.referredById,
-                  points: 50,
-                  type: "REFERRAL_BONUS",
-                  description:
-                    "Reward for a referral's confirmed lifetime membership payment.",
-                  referredUserId: payment.userId,
-                  paymentId: payment.id,
-                },
-              });
-
-              referralPointsAwarded = true;
-            } else {
-              referralLimitReached = true;
-            }
-          }
-        }
+        const referralSummary = await processMembershipReferralRewards(tx, payment.id);
 
         return {
           payment: confirmedPayment,
           message:
             "Payment confirmed and lifetime entitlement granted.",
-          referralPointsAwarded,
-          referralLimitReached,
+          referralSummary,
           notification: {
             userId: payment.userId,
             paymentId: payment.id,
@@ -626,38 +550,15 @@ export async function POST(request: Request) {
           `Time: ${telegramTimestamp()}`,
         ].join("\n"));
 
-        if (
-          "referralPointsAwarded" in result &&
-          result.referralPointsAwarded
-        ) {
-          const reward = await prisma.rewardLedger.findUnique({
-            where: { referredUserId: notification.userId },
-            select: { points: true, userId: true },
-          });
-
-          if (reward) {
-            const [sponsor, referredMember] = await Promise.all([
-              prisma.user.findUnique({
-                where: { id: reward.userId },
-                select: { name: true },
-              }),
-              prisma.user.findUnique({
-                where: { id: notification.userId },
-                select: { name: true },
-              }),
-            ]);
-
-            await sendTelegramAlert([
-              "DIGITAL WORLD - REFERRAL REWARD AWARDED",
-              "",
-              `Sponsor: ${sponsor?.name || "Member"}`,
-              `Referred member: ${referredMember?.name || "Member"}`,
-              `Reward points: ${reward.points}`,
-              "Status: Awarded",
-              `Payment ID: ${notification.paymentId}`,
-              `Time: ${telegramTimestamp()}`,
-            ].join("\n"));
-          }
+        const referralSummary = "referralSummary" in result ? result.referralSummary : undefined;
+        if (referralSummary && referralSummary.insertedRewards > 0) {
+          await sendTelegramAlert([
+            "DIGITAL WORLD - REFERRAL REWARDS AWARDED",
+            "",
+            `Reward entries inserted: ${referralSummary.insertedRewards}`,
+            `Payment ID: ${notification.paymentId}`,
+            `Time: ${telegramTimestamp()}`,
+          ].join("\n"));
         }
       } catch {
         console.error(

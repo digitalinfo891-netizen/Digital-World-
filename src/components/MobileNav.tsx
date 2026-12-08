@@ -1,8 +1,9 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { Menu, X, ArrowRight } from "lucide-react";
 import ThemeToggle from "@/components/theme/ThemeToggle";
+import AuthNavLink from "@/components/auth/AuthNavLink";
 
 const links = [
   { label: "Home", href: "/" },
@@ -36,9 +37,7 @@ export default function MobileNav() {
           </nav>
 
           <div className="mobile-menu-actions">
-            <Link href="/login" className="mobile-menu-login">
-              Login
-            </Link>
+            <AuthNavLink className="mobile-menu-login" />
 
             <Link
               href="/register"
@@ -52,11 +51,3 @@ export default function MobileNav() {
     </div>
   );
 }
-
-
-
-
-
-
-
-

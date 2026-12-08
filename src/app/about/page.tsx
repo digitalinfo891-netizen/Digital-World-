@@ -1,8 +1,9 @@
-﻿"use client";
+"use client";
 import Image from "next/image";
 
 import Link from "next/link";
 import ThemeToggle from "@/components/theme/ThemeToggle";
+import AuthNavLink from "@/components/auth/AuthNavLink";
 import MobileNav from "@/components/MobileNav";
 import {
   ArrowRight,
@@ -71,7 +72,7 @@ export default function AboutPage() {
           </div>
           <div className="nav-actions">
             <ThemeToggle />
-            <Link href="/login" className="login-link">Login</Link>
+            <AuthNavLink className="login-link" />
             <Link href="/register" className="button button-primary nav-register">
               Get Started <ArrowRight size={16} />
             </Link>
@@ -250,13 +251,3 @@ export default function AboutPage() {
     </main>
   );
 }
-
-
-
-
-
-
-
-
-
-

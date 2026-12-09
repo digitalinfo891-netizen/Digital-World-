@@ -15,9 +15,20 @@ export type BinaryMatrixLevel = {
   level: number;
   capacity: number;
   members: BinaryMatrixMember[];
+  activeMembers: number;
+  inactiveMembers: number;
+  paymentReceived: { currency: string; amount: string }[];
 };
 
 const PAGE_SIZE = 128;
+
+function formatPaymentTotals(payments: BinaryMatrixLevel["paymentReceived"]) {
+  if (payments.length === 0) return "No payment";
+  return payments.map(({ currency, amount }) => {
+    const value = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(Number(amount));
+    return currency === "INR" ? `INR ${value}` : `${value} ${currency}`;
+  }).join(" / ");
+}
 
 function MatrixLevel({ data }: { data: BinaryMatrixLevel }) {
   const [page, setPage] = useState(0);
@@ -63,12 +74,19 @@ function MatrixLevel({ data }: { data: BinaryMatrixLevel }) {
           Level {data.level} Binary Matrix
         </span>
 
+        <span className="flex min-w-0 max-w-full items-center gap-1.5 overflow-x-auto whitespace-nowrap text-[11px] font-bold sm:text-xs">
+          <span style={{ color: "#047857", fontWeight: 700 }}>Active: {data.activeMembers}</span>
+          <span className="text-slate-400">|</span>
+          <span style={{ color: "#be123c", fontWeight: 700 }}>Inactive: {data.inactiveMembers}</span>
+          <span className="text-slate-400">|</span>
+          <span style={{ color: "#1d4ed8", fontWeight: 700 }}>Payment: {formatPaymentTotals(data.paymentReceived)}</span>
+        </span>
         <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
           {data.members.length} / {data.capacity} occupied
         </span>
 
         <span className="text-sm font-bold text-emerald-700">
-          ▼
+          {"\u25BC"}
         </span>
       </summary>
 

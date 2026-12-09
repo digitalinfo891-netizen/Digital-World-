@@ -4,6 +4,7 @@ import BinaryMatrix, {
   type BinaryMatrixMember,
 } from "@/components/dashboard/BinaryMatrix";
 import { requireUser } from "@/lib/auth";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 
 export const instant = false;
@@ -107,22 +108,62 @@ export default async function RewardsPage() {
     frontierPlacementIds = nextFrontier;
   }
 
+  const downlineUserIds = downlineMembers.map((member) => member.id);
+  const memberLevelById = new Map(downlineMembers.map((member) => [member.id, member.level]));
+
+  const [activeEntitlements, membershipPaymentGroups] = await Promise.all([
+    prisma.entitlement.findMany({
+      where: { userId: { in: downlineUserIds }, revokedAt: null },
+      select: { userId: true },
+    }),
+    prisma.payment.groupBy({
+      by: ["userId", "currency"],
+      where: {
+        userId: { in: downlineUserIds },
+        status: "CONFIRMED",
+        purpose: "LIFETIME_MEMBERSHIP",
+      },
+      _sum: { amount: true },
+    }),
+  ]);
+
+  const activeMemberIds = new Set(activeEntitlements.map((item) => item.userId));
+  const paymentTotalsByLevel = new Map<number, Map<string, Prisma.Decimal>>();
+
+  for (const item of membershipPaymentGroups) {
+    const level = memberLevelById.get(item.userId);
+    if (level === undefined) continue;
+    if (!paymentTotalsByLevel.has(level)) paymentTotalsByLevel.set(level, new Map());
+    const totals = paymentTotalsByLevel.get(level)!;
+    const previous = totals.get(item.currency) ?? new Prisma.Decimal(0);
+    totals.set(item.currency, previous.plus(item._sum.amount ?? new Prisma.Decimal(0)));
+  }
   const downlineLevels = Array.from(
     new Set(downlineMembers.map((member) => member.level)),
   ).sort((a, b) => a - b);
 
   const matrixLevels: BinaryMatrixLevel[] = downlineLevels.map((level) => {
-    const members = downlineMembers
-      .filter((member) => member.level === level)
-      .map((member) => ({ id: member.id, name: member.name, createdAt: member.createdAt, matrixIndex: member.matrixIndex, path: member.path }));
-
+    const levelMembers = downlineMembers.filter((member) => member.level === level);
+    const members = levelMembers.map((member) => ({
+      id: member.id,
+      name: member.name,
+      createdAt: member.createdAt,
+      matrixIndex: member.matrixIndex,
+      path: member.path,
+    }));
+    const activeMembers = levelMembers.filter((member) => activeMemberIds.has(member.id)).length;
+    const paymentReceived = Array.from(paymentTotalsByLevel.get(level)?.entries() ?? []).map(
+      ([currency, amount]) => ({ currency, amount: amount.toString() }),
+    );
     return {
       level,
       capacity: 2 ** level,
       members,
+      activeMembers,
+      inactiveMembers: levelMembers.length - activeMembers,
+      paymentReceived,
     };
   });
-
   // Referral reward statistics remain separate from binary placement.
   const [totalReferrals, rewardedReferralMembers] = await Promise.all([
     prisma.user.count({

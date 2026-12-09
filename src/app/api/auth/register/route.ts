@@ -227,6 +227,14 @@ export async function POST(request: NextRequest) {
           throw new Error("SELF_REFERRAL");
         }
 
+        const directReferralCount = await tx.user.count({
+          where: { referredById: referrer.id },
+        });
+
+        if (directReferralCount >= 2) {
+          throw new Error("MAX_DIRECT_REFERRALS");
+        }
+
         const sponsorPlacement = await tx.binaryPlacement.findUnique({
           where: { userId: referrer.id },
           select: { id: true },
@@ -360,6 +368,7 @@ INVALID_REFERRAL: {
         message: "This referral code is invalid or unavailable.",
         status: 400,
       },
+      MAX_DIRECT_REFERRALS: { message: "This referral sponsor already has the maximum of 2 direct referrals.", status: 409 },
       SPONSOR_PLACEMENT_MISSING: {
         message: "This sponsor is not eligible for binary placement.",
         status: 400,

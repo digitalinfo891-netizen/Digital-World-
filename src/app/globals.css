@@ -10980,3 +10980,12 @@ html:not(.dark) body .dw-dashboard-shell .dw-dashboard-content .loan-workspace .
 html:not(.dark) body .dw-dashboard-shell .dw-dashboard-content .loan-workspace .loan-hero span,
 html:not(.dark) body .dw-dashboard-shell .dw-dashboard-content .loan-workspace .loan-hero strong { color: #1e3a8a !important; -webkit-text-fill-color: #1e3a8a !important; }
 html:not(.dark) body .dw-dashboard-shell .dw-dashboard-content .loan-workspace .loan-hero button { color: #1e40af !important; border-color: #93c5fd !important; background: rgba(255,255,255,.75) !important; }
+
+/* INVITE EARN MATRIX STATUS COLORS */
+html:not(.dark) body .dw-dashboard-shell .dw-dashboard-content .binary-matrix-status-active { color:#15803d !important; -webkit-text-fill-color:#15803d !important; }
+html:not(.dark) body .dw-dashboard-shell .dw-dashboard-content .binary-matrix-status-inactive { color:#dc2626 !important; -webkit-text-fill-color:#dc2626 !important; }
+html:not(.dark) body .dw-dashboard-shell .dw-dashboard-content .binary-matrix-status-payment { color:#9333ea !important; -webkit-text-fill-color:#9333ea !important; }
+html.dark body .dw-dashboard-shell .dw-dashboard-content .binary-matrix-status-active { color:#86efac !important; -webkit-text-fill-color:#86efac !important; }
+html.dark body .dw-dashboard-shell .dw-dashboard-content .binary-matrix-status-inactive { color:#fca5a5 !important; -webkit-text-fill-color:#fca5a5 !important; }
+html.dark body .dw-dashboard-shell .dw-dashboard-content .binary-matrix-status-payment { color:#d8b4fe !important; -webkit-text-fill-color:#d8b4fe !important; }
+/* END INVITE EARN MATRIX STATUS COLORS */

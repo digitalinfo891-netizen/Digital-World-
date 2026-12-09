@@ -75,11 +75,11 @@ function MatrixLevel({ data }: { data: BinaryMatrixLevel }) {
         </span>
 
         <span className="flex min-w-0 max-w-full items-center gap-1.5 overflow-x-auto whitespace-nowrap text-[11px] font-bold sm:text-xs">
-          <span className="font-bold text-green-700 dark:text-green-300">Active: {data.activeMembers}</span>
+          <span className="binary-matrix-status-active font-bold text-green-700 dark:text-green-300">Active: {data.activeMembers}</span>
           <span className="text-slate-500 dark:text-slate-400">|</span>
-          <span className="font-bold text-red-700 dark:text-red-300">Inactive: {data.inactiveMembers}</span>
+          <span className="binary-matrix-status-inactive font-bold text-red-700 dark:text-red-300">Inactive: {data.inactiveMembers}</span>
           <span className="text-slate-500 dark:text-slate-400">|</span>
-          <span className="font-bold text-purple-700 dark:text-purple-300">Payment: {formatPaymentTotals(data.paymentReceived)}</span>
+          <span className="binary-matrix-status-payment font-bold text-purple-700 dark:text-purple-300">Payment: {formatPaymentTotals(data.paymentReceived)}</span>
         </span>
         <span className="rounded-full border border-blue-200 bg-blue-100 px-3 py-1 text-xs font-bold text-blue-900 dark:border-blue-700 dark:bg-blue-900/60 dark:text-blue-100">
           {data.members.length} / {data.capacity} occupied

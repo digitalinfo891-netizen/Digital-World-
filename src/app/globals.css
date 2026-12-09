@@ -2120,7 +2120,7 @@ a:focus-visible {
 
 .dark body :is(
   h1, h2, h3, h4, h5, h6,
-  p, span, strong, small, label,
+  p, strong, small, label,
   a, li, button, input, textarea,
   select, .section-kicker, .category-description,
   .job-company, .job-meta, .demo-note,

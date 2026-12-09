@@ -73,7 +73,7 @@ export default async function BinaryDownlineSection() {
   return (
     <section className="mt-8 rounded-2xl border border-indigo-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900 sm:p-7">
       <div className="mb-5">
-        <p className="text-xs font-bold uppercase tracking-widest text-indigo-700 dark:text-indigo-300">My Binary Placement Matrix</p>
+        <p className="text-xs font-bold uppercase tracking-widest text-indigo-700 dark:text-indigo-300">My Placement Matrix</p>
         <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">View your actual LEFT and RIGHT placements, occupied and vacant positions, member status, and confirmed membership payments.</p>
       </div>
       <BinaryMatrix levels={matrixLevels} />

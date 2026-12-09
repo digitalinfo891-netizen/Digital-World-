@@ -71,7 +71,7 @@ function MatrixLevel({ data }: { data: BinaryMatrixLevel }) {
         </span>
 
         <span className="flex-1 text-sm font-extrabold uppercase tracking-wide text-slate-700">
-          Level {data.level} Binary Matrix
+          Level {data.level} Matrix
         </span>
 
         <span className="flex min-w-0 max-w-full items-center gap-1.5 overflow-x-auto whitespace-nowrap text-[11px] font-bold sm:text-xs">
@@ -219,7 +219,7 @@ export default function BinaryMatrix({
 
       {levels.length === 0 ? (
         <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-sm text-slate-600">
-          No binary placements are currently recorded beneath your account.
+          No placements are currently recorded beneath your account.
         </div>
       ) : (
         levels.map((level) => (

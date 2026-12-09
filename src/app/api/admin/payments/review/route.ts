@@ -13,6 +13,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { sendTelegramAlert, telegramTimestamp } from "@/lib/telegram";
 import { processMembershipReferralRewards } from "@/lib/referral-rewards";
+import { processBinaryMilestoneRewards } from "@/lib/binary-milestone-rewards";
 
 export async function POST(request: Request) {
   const admin = await getCurrentUser();
@@ -99,6 +100,12 @@ export async function POST(request: Request) {
           error: "Payment not found.",
           httpStatus: 404,
         } as const;
+      }
+
+      // Serialize binary registration placement changes with lifetime payment qualification.
+      if (action === "confirm" && payment.purpose === PaymentPurpose.LIFETIME_MEMBERSHIP) {
+        await tx.$queryRaw`SELECT pg_advisory_xact_lock(7319042712345::bigint)`;
+        await tx.$queryRaw`SELECT pg_advisory_xact_lock(73021, 1)`;
       }
 
       // Serialize payment confirmation with demo-to-genuine conversion.
@@ -431,12 +438,14 @@ export async function POST(request: Request) {
         }
 
         const referralSummary = await processMembershipReferralRewards(tx, payment.id);
+        const milestoneSummary = await processBinaryMilestoneRewards(tx, payment.id);
 
         return {
           payment: confirmedPayment,
           message:
             "Payment confirmed and lifetime entitlement granted.",
           referralSummary,
+          milestoneSummary,
           notification: {
             userId: payment.userId,
             paymentId: payment.id,

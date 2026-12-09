@@ -1,4 +1,4 @@
-﻿export const instant = false;
+export const instant = false;
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 
@@ -6,7 +6,7 @@ const sections = [
   ["My Wallets", "Wallet accounts and balances", "/dashboard/wallets"],
   ["Reward", "Reward points and redemption", "/dashboard/rewards"],
   ["Tour", "Tour information and activities", null],
-  ["Upgrade", "Membership upgrade options", null],
+  ["Upgrade", "Upgrade wallet balance and milestone credits", "/dashboard/upgrade"],
   ["AI Community", "AI community access", null],
   ["Spil Entry", "SPIL entry information", null],
   ["Loan", "Loan dashboard and information", "/dashboard/loan"],

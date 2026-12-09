@@ -357,7 +357,7 @@ export default function UsersManager() {
                       <td className="px-5 py-4">
                         <p className="flex items-center gap-2 font-semibold text-slate-700 dark:text-slate-300">
                           <Gift size={14} />
-                          {user.referralCode || "├â╞Æ├é┬ó├â┬ó├óΓé¼┼í├é┬¼├â┬ó├óΓÇÜ┬¼├é┬¥"}
+                          {user.referralCode || "N/A"}
                         </p>
                         <p className="mt-1 text-xs text-slate-500">
                           {user._count.referrals} referrals
@@ -406,7 +406,7 @@ export default function UsersManager() {
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-5 py-4 dark:border-slate-700">
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 Page {data?.pagination.page ?? 1} of {data?.pagination.totalPages ?? 1}
-                {" ├â╞Æ├óΓé¼┼í├âΓÇÜ├é┬╖ "}25 users per page
+                {" | "}25 users per page
               </p>
 
               <div className="flex items-center gap-2">
@@ -451,7 +451,7 @@ export default function UsersManager() {
                 <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300">Full name (optional)
                   <input value={conversionForm.name} onChange={(e) => setConversionForm((v) => ({ ...v, name: e.target.value }))} className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white" />
                 </label>
-                <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300">Username (1ΓÇô9 lowercase letters/numbers)
+                <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300">Username (1-9 lowercase letters/numbers)
                   <input required maxLength={9} pattern="[a-z0-9]{1,9}" value={conversionForm.username} onChange={(e) => setConversionForm((v) => ({ ...v, username: e.target.value.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 9) }))} className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white" />
                 </label>
                 <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300">Email address
@@ -462,7 +462,7 @@ export default function UsersManager() {
                   <select required value={callingCountries.find((country) => country.code === conversionForm.countryCode)?.country ?? "IN"} onChange={(e) => setConversionForm((v) => { const selected = callingCountries.find((country) => country.country === e.target.value); if (!selected) return v; const oldCode = v.countryCode; const national = v.phoneE164.startsWith(oldCode) ? v.phoneE164.slice(oldCode.length) : v.phoneE164.replace(/^\+/, ""); return { ...v, countryCode: selected.code, phoneE164: national ? selected.code + national : "" }; })} className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white">{callingCountries.map((country) => <option key={country.country} value={country.country}>{country.name} ({country.code})</option>)}</select>
                 </label>
                 <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300">Mobile number (E.164 format)
-                  <input required type="tel" pattern="\\+[1-9][0-9]{6,14}" value={conversionForm.phoneE164} onChange={(e) => setConversionForm((v) => ({ ...v, phoneE164: e.target.value }))} placeholder="+919876543210" className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white" />
+                  <input required type="tel" inputMode="numeric" value={conversionForm.phoneE164.startsWith(conversionForm.countryCode) ? conversionForm.phoneE164.slice(conversionForm.countryCode.length) : conversionForm.phoneE164.replace(/^\+/, "")} onChange={(e) => setConversionForm((v) => { const digits = e.target.value.replace(/\D/g, ""); return { ...v, phoneE164: digits ? v.countryCode + digits : "" }; })} placeholder="9876543210" className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white" />
                 </label>
                 <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300">Postal code
                   <input required value={conversionForm.postalCode} onChange={(e) => setConversionForm((v) => ({ ...v, postalCode: e.target.value }))} className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white" />

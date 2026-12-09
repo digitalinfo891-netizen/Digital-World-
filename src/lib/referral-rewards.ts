@@ -120,6 +120,116 @@ async function hasLegacyDirectPaidBonus(
  *
  * All relationship rewards are lifetime-idempotent through referralRewardKey.
  */
+
+/**
+ * Awards BASE referral points when a user registers.
+ *
+ * All registrations count, including demo registrations.
+ * Demo users can also receive BASE rewards.
+ *
+ * Call this function inside the registration transaction.
+ */
+export async function processRegistrationBaseRewards(
+  tx: Prisma.TransactionClient,
+  newUserId: string
+): Promise<{
+  processed: boolean;
+  reason?: string;
+  newUserId: string;
+  attemptedRewards: number;
+  insertedRewards: number;
+  attemptedPoints: number;
+}> {
+  const member = await tx.user.findUnique({
+    where: { id: newUserId },
+    select: {
+      id: true,
+      referredById: true,
+      createdAt: true,
+    },
+  });
+
+  if (!member) {
+    return {
+      processed: false,
+      reason: "USER_NOT_FOUND",
+      newUserId,
+      attemptedRewards: 0,
+      insertedRewards: 0,
+      attemptedPoints: 0,
+    };
+  }
+
+  const rows: RewardRow[] = [];
+  const visited = new Set<string>([member.id]);
+
+  let ancestorId = member.referredById;
+  let level = 1;
+
+  while (ancestorId && level <= MAX_REFERRAL_LEVEL) {
+    if (visited.has(ancestorId)) break;
+
+    visited.add(ancestorId);
+
+    const ancestor = await tx.user.findUnique({
+      where: { id: ancestorId },
+      select: {
+        id: true,
+        referredById: true,
+      },
+    });
+
+    if (!ancestor) break;
+
+    const points = getBasePoints(level);
+
+    if (points > 0) {
+      rows.push({
+        userId: ancestor.id,
+        points,
+        type: RewardLedgerType.REFERRAL_BONUS,
+        description: `Referral base reward - Level ${level}`,
+        referredUserId: member.id,
+        paymentId: null,
+        referralLevel: level,
+        referralComponent: ReferralRewardComponent.BASE,
+        referralRewardKey: makeRewardKey(
+          ReferralRewardComponent.BASE,
+          ancestor.id,
+          member.id,
+          level
+        ),
+        createdAt: member.createdAt,
+      });
+    }
+
+    // Demo ancestors remain in the chain.
+    // Levels are never compressed.
+    ancestorId = ancestor.referredById;
+    level += 1;
+  }
+
+  const attemptedPoints = rows.reduce(
+    (total, row) => total + row.points,
+    0
+  );
+
+  const result = rows.length
+    ? await tx.rewardLedger.createMany({
+        data: rows,
+        skipDuplicates: true,
+      })
+    : { count: 0 };
+
+  return {
+    processed: true,
+    newUserId,
+    attemptedRewards: rows.length,
+    insertedRewards: result.count,
+    attemptedPoints,
+  };
+}
+
 export async function processMembershipReferralRewards(
   tx: Prisma.TransactionClient,
   paymentId: string
@@ -203,7 +313,7 @@ export async function processMembershipReferralRewards(
   const ancestorVisited = new Set<string>([member.id]);
 
   // ------------------------------------------------------------
-  // 1. Walk upward through referredById and award BASE rewards.
+  // 1. Walk upward through referredById and award PAID_BONUS.
   //    Demo nodes remain in the ancestry level count.
   // ------------------------------------------------------------
 
@@ -229,28 +339,6 @@ export async function processMembershipReferralRewards(
     if (!ancestor) break;
 
     if (isEligibleAt(ancestor, eventAt)) {
-      const basePoints = getBasePoints(level);
-
-      if (basePoints > 0) {
-        rows.push({
-          userId: ancestor.id,
-          points: basePoints,
-          type: RewardLedgerType.REFERRAL_BONUS,
-          description: `Referral base reward - Level ${level}`,
-          referredUserId: member.id,
-          paymentId: payment.id,
-          referralLevel: level,
-          referralComponent: ReferralRewardComponent.BASE,
-          referralRewardKey: makeRewardKey(
-            ReferralRewardComponent.BASE,
-            ancestor.id,
-            member.id,
-            level
-          ),
-          createdAt: eventAt,
-        });
-      }
-
       // Paid bonus applies only to levels 1–4.
       if (
         level <= MAX_PAID_BONUS_LEVEL &&

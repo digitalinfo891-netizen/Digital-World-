@@ -11,6 +11,7 @@ import {
   SESSION_COOKIE,
   sessionCookieOptions,
 } from "@/lib/auth";
+import { processRegistrationBaseRewards } from "@/lib/referral-rewards";
 
 const REGISTRATION_LOCK_ID = BigInt("7319042712345");
 
@@ -293,6 +294,8 @@ export async function POST(request: NextRequest) {
             depth: true,
           },
         });
+
+        await processRegistrationBaseRewards(tx, user.id);
 
         return { user, referrer, placement };
       },

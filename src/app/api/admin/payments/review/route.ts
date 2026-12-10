@@ -104,8 +104,8 @@ export async function POST(request: Request) {
 
       // Serialize binary registration placement changes with lifetime payment qualification.
       if (action === "confirm" && payment.purpose === PaymentPurpose.LIFETIME_MEMBERSHIP) {
-        await tx.$queryRaw`SELECT pg_advisory_xact_lock(7319042712345::bigint)`;
-        await tx.$queryRaw`SELECT pg_advisory_xact_lock(73021, 1)`;
+        await tx.$queryRaw`WITH lock AS MATERIALIZED (SELECT pg_advisory_xact_lock(7319042712345::bigint)) SELECT 1 AS locked FROM lock`;
+        await tx.$queryRaw`WITH lock AS MATERIALIZED (SELECT pg_advisory_xact_lock(73021, 1)) SELECT 1 AS locked FROM lock`;
       }
 
       // Serialize payment confirmation with demo-to-genuine conversion.

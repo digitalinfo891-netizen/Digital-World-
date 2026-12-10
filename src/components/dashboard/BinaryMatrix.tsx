@@ -1,4 +1,4 @@
-﻿
+
 "use client";
 
 import { useMemo, useState } from "react";
@@ -141,15 +141,15 @@ function MatrixLevel({ data }: { data: BinaryMatrixLevel }) {
         </span>
 
         <span className="flex min-w-0 max-w-full items-center gap-1.5 overflow-x-auto whitespace-nowrap text-[11px] font-bold sm:text-xs">
-          <span className="text-green-700 dark:text-green-300">
+          <span className="binary-matrix-status-active text-green-700 dark:text-green-300">
             Active: {data.activeMembers}
           </span>
           <span className="text-slate-500">|</span>
-          <span className="text-red-700 dark:text-red-300">
+          <span className="binary-matrix-status-inactive text-red-700 dark:text-red-300">
             Inactive: {data.inactiveMembers}
           </span>
           <span className="text-slate-500">|</span>
-          <span className="text-purple-700 dark:text-purple-300">
+          <span className="binary-matrix-status-payment text-purple-700 dark:text-purple-300">
             Payment: {formatPaymentTotals(data.paymentReceived)}
           </span>
         </span>

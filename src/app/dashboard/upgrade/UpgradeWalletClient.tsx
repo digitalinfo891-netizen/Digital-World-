@@ -50,7 +50,7 @@ export default function UpgradeWalletClient() {
 
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
           <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">Available Upgrade Balance</p>
-          {loading ? <p className="mt-3 text-3xl font-extrabold">Loadingâ€¦</p> :
+          {loading ? <p className="mt-3 text-3xl font-extrabold">Loading</p> :
             error ? <p role="alert" className="mt-3 text-sm text-red-600">{error}</p> :
             <p className="mt-3 text-4xl font-extrabold text-violet-700 dark:text-violet-300">{data?.balance ?? "0.00000000"} <span className="text-lg">USDT</span></p>}
           <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">This wallet is separate from your withdrawable USDT and Loan Wallet. Transfers and withdrawals are not enabled.</p>
@@ -61,7 +61,7 @@ export default function UpgradeWalletClient() {
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">Transaction History</h2>
             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Latest 100 wallet entries.</p>
           </div>
-          {loading ? <p className="p-6 text-sm text-slate-500">Loading transactionsâ€¦</p> :
+          {loading ? <p className="p-6 text-sm text-slate-500">Loading</p> :
             error ? <p className="p-6 text-sm text-red-600">{error}</p> :
             !data?.transactions.length ? <p className="p-6 text-sm text-slate-500 dark:text-slate-400">No Upgrade Wallet credits yet. Eligible milestone rewards will appear here.</p> :
             <div className="overflow-x-auto">

@@ -303,9 +303,9 @@ export async function POST(request: NextRequest) {
           },
         });
 
-        await processRegistrationBaseRewards(tx, user.id);
+        const baseRewards = await processRegistrationBaseRewards(tx, user.id);
 
-        return { user, referrer, placement };
+        return { user, referrer, placement, baseRewards };
       },
       {
         maxWait: 10000,
@@ -334,6 +334,22 @@ export async function POST(request: NextRequest) {
       console.error("[Telegram] Registration alert failed:", alertError);
     }
 
+    // Send BASE reward notification independently of payment confirmation.
+    try {
+      if (result.baseRewards.insertedRewards > 0) {
+        await sendTelegramAlert([
+          "DIGITAL WORLD - BASE REFERRAL REWARDS AWARDED",
+          "",
+          "New member: " + result.user.name,
+          "Reward entries inserted: " + result.baseRewards.insertedRewards,
+          "Reward type: BASE (registration-based)",
+          "Payment: Not required",
+          "Time: " + telegramTimestamp(),
+        ].join("\n"));
+      }
+    } catch (baseRewardAlertError) {
+      console.error("[Telegram] BASE referral reward alert failed:", baseRewardAlertError);
+    }
     const token = await createSession(result.user.id, result.user.role);
 
     const response = NextResponse.json(

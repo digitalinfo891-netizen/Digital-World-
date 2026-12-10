@@ -560,11 +560,17 @@ export async function POST(request: Request) {
         ].join("\n"));
 
         const referralSummary = "referralSummary" in result ? result.referralSummary : undefined;
-        if (referralSummary && referralSummary.insertedRewards > 0) {
+        const milestoneSummary = "milestoneSummary" in result ? result.milestoneSummary : undefined;
+        if (isMembership) {
           await sendTelegramAlert([
-            "DIGITAL WORLD - REFERRAL REWARDS AWARDED",
+            "DIGITAL WORLD - REWARD / MILESTONE SUMMARY",
             "",
-            `Reward entries inserted: ${referralSummary.insertedRewards}`,
+            `Referral reward entries inserted: ${referralSummary?.insertedRewards ?? 0}`,
+            `Milestone recipients: ${milestoneSummary?.processedUsers ?? 0}`,
+            `Milestone rewards created: ${milestoneSummary?.rewardsCreated ?? 0}`,
+            `USDT credited: ${milestoneSummary?.usdtCredited ?? "0"}`,
+            `Loan wallet credited: ${milestoneSummary?.loanWalletCredited ?? "0"}`,
+            `Upgrade wallet credited: ${milestoneSummary?.upgradeWalletCredited ?? "0"}`,
             `Payment ID: ${notification.paymentId}`,
             `Time: ${telegramTimestamp()}`,
           ].join("\n"));

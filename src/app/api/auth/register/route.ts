@@ -336,7 +336,6 @@ export async function POST(request: NextRequest) {
 
     // Send BASE reward notification independently of payment confirmation.
     try {
-      if (result.baseRewards.insertedRewards > 0) {
         await sendTelegramAlert([
           "DIGITAL WORLD - BASE REFERRAL REWARDS AWARDED",
           "",
@@ -346,7 +345,6 @@ export async function POST(request: NextRequest) {
           "Payment: Not required",
           "Time: " + telegramTimestamp(),
         ].join("\n"));
-      }
     } catch (baseRewardAlertError) {
       console.error("[Telegram] BASE referral reward alert failed:", baseRewardAlertError);
     }

@@ -9,7 +9,7 @@ import { prisma } from "@/lib/prisma";
 
 export const instant = false;
 
-type BinaryDownlineMember = BinaryMatrixMember & {
+type BinaryDownlineMember = Omit<BinaryMatrixMember, "isActive"> & {
   level: number;
 };
 
@@ -150,6 +150,7 @@ export default async function RewardsPage() {
       createdAt: member.createdAt,
       matrixIndex: member.matrixIndex,
       path: member.path,
+      isActive: activeMemberIds.has(member.id),
     }));
     const activeMembers = levelMembers.filter((member) => activeMemberIds.has(member.id)).length;
     const paymentReceived = Array.from(paymentTotalsByLevel.get(level)?.entries() ?? []).map(

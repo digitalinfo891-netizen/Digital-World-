@@ -3,7 +3,7 @@ import { requireUser } from "@/lib/auth";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 
-type BinaryDownlineMember = BinaryMatrixMember & { level: number };
+type BinaryDownlineMember = Omit<BinaryMatrixMember, "isActive"> & { level: number };
 
 export default async function BinaryDownlineSection() {
   const user = await requireUser();
@@ -64,7 +64,7 @@ export default async function BinaryDownlineSection() {
   const downlineLevels = Array.from(new Set(downlineMembers.map((member) => member.level))).sort((a, b) => a - b);
   const matrixLevels: BinaryMatrixLevel[] = downlineLevels.map((level) => {
     const levelMembers = downlineMembers.filter((member) => member.level === level);
-    const members = levelMembers.map((member) => ({ id: member.id, name: member.name, createdAt: member.createdAt, matrixIndex: member.matrixIndex, path: member.path }));
+    const members = levelMembers.map((member) => ({ id: member.id, name: member.name, createdAt: member.createdAt, matrixIndex: member.matrixIndex, path: member.path, isActive: activeMemberIds.has(member.id) }));
     const activeMembers = levelMembers.filter((member) => activeMemberIds.has(member.id)).length;
     const paymentReceived = Array.from(paymentTotalsByLevel.get(level)?.entries() ?? []).map(([currency, amount]) => ({ currency, amount: amount.toString() }));
     return { level, capacity: 2 ** level, members, activeMembers, inactiveMembers: levelMembers.length - activeMembers, paymentReceived };

@@ -1,4 +1,4 @@
-
+﻿
 "use client";
 
 import { useMemo, useState } from "react";
@@ -9,6 +9,7 @@ export type BinaryMatrixMember = {
   createdAt: string;
   matrixIndex: number | null;
   path: string;
+  isActive: boolean;
 };
 
 export type BinaryMatrixLevel = {
@@ -24,41 +25,110 @@ const PAGE_SIZE = 128;
 
 function formatPaymentTotals(payments: BinaryMatrixLevel["paymentReceived"]) {
   if (payments.length === 0) return "No payment";
-  return payments.map(({ currency, amount }) => {
-    const value = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(Number(amount));
-    return currency === "INR" ? `INR ${value}` : `${value} ${currency}`;
-  }).join(" / ");
+
+  return payments
+    .map(({ currency, amount }) => {
+      const value = new Intl.NumberFormat("en-IN", {
+        maximumFractionDigits: 2,
+      }).format(Number(amount));
+
+      return currency === "INR" ? `INR ${value}` : `${value} ${currency}`;
+    })
+    .join(" / ");
 }
 
 function MatrixLevel({ data }: { data: BinaryMatrixLevel }) {
   const [page, setPage] = useState(0);
 
-  const memberMap = useMemo(
-    () =>
-      new Map(
-        data.members
-          .filter((member) => member.matrixIndex !== null)
-          .map((member) => [member.matrixIndex as number, member]),
-      ),
-    [data.members],
+  const { leftMembers, rightMembers } = useMemo(() => {
+    const sortMembers = (a: BinaryMatrixMember, b: BinaryMatrixMember) => {
+      if (a.matrixIndex === null && b.matrixIndex === null) {
+        return a.path.localeCompare(b.path);
+      }
+      if (a.matrixIndex === null) return 1;
+      if (b.matrixIndex === null) return -1;
+      return a.matrixIndex - b.matrixIndex;
+    };
+
+    return {
+      leftMembers: data.members
+        .filter((member) => member.path.startsWith("0"))
+        .sort(sortMembers),
+      rightMembers: data.members
+        .filter((member) => member.path.startsWith("1"))
+        .sort(sortMembers),
+    };
+  }, [data.members]);
+
+  const leftCount = leftMembers.length;
+  const rightCount = rightMembers.length;
+
+  // Pagination is based on actual occupied members, not theoretical capacity.
+  const pageCount = Math.max(
+    1,
+    Math.ceil(leftCount / PAGE_SIZE),
+    Math.ceil(rightCount / PAGE_SIZE),
   );
 
-  const pageCount = Math.ceil(data.capacity / PAGE_SIZE);
-  const start = page * PAGE_SIZE;
-  const end = Math.min(start + PAGE_SIZE, data.capacity);
-
-  const slots = Array.from(
-    { length: end - start },
-    (_, index) => start + index,
+  const leftPageMembers = leftMembers.slice(
+    page * PAGE_SIZE,
+    (page + 1) * PAGE_SIZE,
   );
 
-  const leftCount = data.members.filter(
-    (member) => member.path.startsWith("0"),
-  ).length;
+  const rightPageMembers = rightMembers.slice(
+    page * PAGE_SIZE,
+    (page + 1) * PAGE_SIZE,
+  );
 
-  const rightCount = data.members.filter(
-    (member) => member.path.startsWith("1"),
-  ).length;
+  const positionStart = page * PAGE_SIZE + 1;
+  const positionEnd = page * PAGE_SIZE + PAGE_SIZE;
+
+  const MemberCard = ({
+    member,
+    side,
+    position,
+  }: {
+    member: BinaryMatrixMember;
+    side: "LEFT" | "RIGHT";
+    position: number;
+  }) => (
+    <div
+      key={member.id}
+      className={`min-h-24 min-w-0 rounded-xl border bg-white p-3 shadow-sm dark:bg-slate-800 ${
+        side === "LEFT"
+          ? "border-blue-300 dark:border-blue-700"
+          : "border-sky-300 dark:border-sky-700"
+      }`}
+    >
+      <p
+        className={`text-[10px] font-bold ${
+          side === "LEFT"
+            ? "text-blue-700 dark:text-blue-300"
+            : "text-sky-700 dark:text-sky-300"
+        }`}
+      >
+        {side} - POSITION #{position}
+      </p>
+
+      <p className="mt-2 break-words text-xs font-extrabold text-slate-900 dark:text-slate-100">
+        {member.name || "Unnamed member"}
+      </p>
+
+      <p className="mt-1 break-all text-[10px] text-slate-600 dark:text-slate-300">
+        {member.path.replace(/0/g, "L").replace(/1/g, "R")}
+      </p>
+
+      <p
+        className={`mt-2 text-[10px] font-extrabold ${
+          member.isActive
+            ? "text-green-700 dark:text-green-300"
+            : "text-red-700 dark:text-red-300"
+        }`}
+      >
+        {member.isActive ? "ACTIVE" : "INACTIVE"}
+      </p>
+    </div>
+  );
 
   return (
     <details
@@ -66,7 +136,7 @@ function MatrixLevel({ data }: { data: BinaryMatrixLevel }) {
       open={data.level === 1}
     >
       <summary className="flex cursor-pointer flex-wrap items-center gap-3 bg-gradient-to-r from-blue-50 to-sky-100 px-4 py-4 hover:from-blue-100 hover:to-sky-100 dark:from-blue-950 dark:to-slate-800 dark:hover:from-blue-900 dark:hover:to-slate-800 sm:px-5">
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 font-extrabold text-white shadow-sm dark:bg-blue-500 dark:text-white">
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 font-extrabold text-white shadow-sm dark:bg-blue-500">
           {data.level}
         </span>
 
@@ -75,12 +145,19 @@ function MatrixLevel({ data }: { data: BinaryMatrixLevel }) {
         </span>
 
         <span className="flex min-w-0 max-w-full items-center gap-1.5 overflow-x-auto whitespace-nowrap text-[11px] font-bold sm:text-xs">
-          <span className="binary-matrix-status-active font-bold text-green-700 dark:text-green-300">Active: {data.activeMembers}</span>
-          <span className="text-slate-500 dark:text-slate-400">|</span>
-          <span className="binary-matrix-status-inactive font-bold text-red-700 dark:text-red-300">Inactive: {data.inactiveMembers}</span>
-          <span className="text-slate-500 dark:text-slate-400">|</span>
-          <span className="binary-matrix-status-payment font-bold text-purple-700 dark:text-purple-300">Payment: {formatPaymentTotals(data.paymentReceived)}</span>
+          <span className="text-green-700 dark:text-green-300">
+            Active: {data.activeMembers}
+          </span>
+          <span className="text-slate-500">|</span>
+          <span className="text-red-700 dark:text-red-300">
+            Inactive: {data.inactiveMembers}
+          </span>
+          <span className="text-slate-500">|</span>
+          <span className="text-purple-700 dark:text-purple-300">
+            Payment: {formatPaymentTotals(data.paymentReceived)}
+          </span>
         </span>
+
         <span className="rounded-full border border-blue-200 bg-blue-100 px-3 py-1 text-xs font-bold text-blue-900 dark:border-blue-700 dark:bg-blue-900/60 dark:text-blue-100">
           {data.members.length} / {data.capacity} occupied
         </span>
@@ -93,14 +170,18 @@ function MatrixLevel({ data }: { data: BinaryMatrixLevel }) {
       <div className="border-t border-blue-100 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-950/70 sm:p-5">
         <div className="mb-4 grid grid-cols-2 gap-3">
           <div className="rounded-xl border border-blue-200 bg-blue-50 p-3 dark:border-blue-800 dark:bg-blue-950/50">
-            <p className="text-xs font-bold text-blue-700 dark:text-blue-300">LEFT SIDE</p>
+            <p className="text-xs font-bold text-blue-700 dark:text-blue-300">
+              LEFT SIDE
+            </p>
             <p className="mt-1 text-xl font-extrabold text-blue-900 dark:text-blue-100">
               {leftCount}
             </p>
           </div>
 
           <div className="rounded-xl border border-sky-200 bg-sky-50 p-3 dark:border-sky-800 dark:bg-sky-950/50">
-            <p className="text-xs font-bold text-sky-700 dark:text-sky-300">RIGHT SIDE</p>
+            <p className="text-xs font-bold text-sky-700 dark:text-sky-300">
+              RIGHT SIDE
+            </p>
             <p className="mt-1 text-xl font-extrabold text-sky-900 dark:text-sky-100">
               {rightCount}
             </p>
@@ -109,55 +190,43 @@ function MatrixLevel({ data }: { data: BinaryMatrixLevel }) {
 
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm font-bold text-slate-700 dark:text-slate-200">
-            Matrix positions {start + 1}–{end}
+            Positions {positionStart}-{positionEnd} (up to 128 members per side)
           </p>
 
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Page {page + 1} of {Math.max(pageCount, 1)}
+            Page {page + 1} of {pageCount}
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
-          {slots.map((slot) => {
-            const member = memberMap.get(slot);
+        <div className="grid grid-cols-2 items-start gap-2">
+          <div className="space-y-2">
+            {leftPageMembers.map((member, index) => (
+              <MemberCard
+                key={member.id}
+                member={member}
+                side="LEFT"
+                position={page * PAGE_SIZE + index + 1}
+              />
+            ))}
+          </div>
 
-            return (
-              <div
-                key={slot}
-                style={{ gridColumn: slot < data.capacity / 2 ? 1 : 2, gridRow: slot < data.capacity / 2 ? slot - start + 1 : slot - Math.max(start, data.capacity / 2) + 1 }}
-                className={`min-h-24 min-w-0 rounded-xl border p-2 ${
-                  member
-                    ? "border-blue-300 bg-white shadow-sm dark:border-blue-700 dark:bg-slate-800"
-                    : "border-dashed border-slate-300 bg-slate-100 dark:border-slate-600 dark:bg-slate-800/80"
-                }`}
-              >
-                <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
-                  POSITION #{slot + 1}
-                </p>
-
-                {member ? (
-                  <>
-                    <p className="mt-2 break-words text-xs font-extrabold text-blue-900 dark:text-blue-100">
-                      {member.name || "Unnamed member"}
-                    </p>
-
-                    <p className="mt-1 break-all text-[10px] text-slate-600 dark:text-slate-300">
-                      {member.path.replace(/0/g, "L").replace(/1/g, "R")}
-                    </p>
-
-                    <p className="mt-1 text-[10px] font-bold text-green-700 dark:text-green-300">
-                      OCCUPIED
-                    </p>
-                  </>
-                ) : (
-                  <p className="mt-5 text-center text-[10px] font-semibold text-slate-500 dark:text-slate-400">
-                    VACANT
-                  </p>
-                )}
-              </div>
-            );
-          })}
+          <div className="space-y-2">
+            {rightPageMembers.map((member, index) => (
+              <MemberCard
+                key={member.id}
+                member={member}
+                side="RIGHT"
+                position={page * PAGE_SIZE + index + 1}
+              />
+            ))}
+          </div>
         </div>
+
+        {leftCount === 0 && rightCount === 0 && (
+          <p className="rounded-xl border border-dashed border-slate-300 p-5 text-center text-sm text-slate-500 dark:border-slate-700">
+            No members are recorded at this level.
+          </p>
+        )}
 
         {pageCount > 1 && (
           <div className="mt-5 flex items-center justify-between gap-3">
@@ -165,13 +234,13 @@ function MatrixLevel({ data }: { data: BinaryMatrixLevel }) {
               type="button"
               disabled={page === 0}
               onClick={() => setPage((value) => Math.max(0, value - 1))}
-              className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 dark:text-slate-200 disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-slate-800 dark:text-slate-200"
             >
               Previous
             </button>
 
             <span className="text-xs text-slate-500 dark:text-slate-400">
-              {start + 1}–{end} of {data.capacity}
+              Up to 128 members per side
             </span>
 
             <button
@@ -180,7 +249,7 @@ function MatrixLevel({ data }: { data: BinaryMatrixLevel }) {
               onClick={() =>
                 setPage((value) => Math.min(pageCount - 1, value + 1))
               }
-              className="rounded-lg border border-blue-600 bg-blue-700 px-4 py-2 text-sm font-bold text-white hover:bg-blue-800 dark:border-blue-500 dark:bg-blue-600 dark:hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-lg border border-blue-600 bg-blue-700 px-4 py-2 text-sm font-bold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-40"
             >
               Next
             </button>
@@ -188,8 +257,8 @@ function MatrixLevel({ data }: { data: BinaryMatrixLevel }) {
         )}
 
         <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">
-          Matrix paths use L for LEFT and R for RIGHT from your account root.
-          Vacant positions are not database placements.
+          Members are displayed according to their actual LEFT/RIGHT database
+          placements. Vacant positions are hidden.
         </p>
       </div>
     </details>
@@ -213,8 +282,11 @@ export default function BinaryMatrix({
         <span className="rounded-lg border border-blue-300 bg-blue-50 px-3 py-2 text-blue-800 dark:border-blue-700 dark:bg-blue-950/60 dark:text-blue-200">
           Occupied position
         </span>
-        <span className="rounded-lg border border-dashed border-slate-300 bg-slate-100 dark:border-slate-600 dark:bg-slate-800/80 px-3 py-2 text-slate-600">
-          Vacant position
+        <span className="rounded-lg border border-green-300 bg-green-50 px-3 py-2 text-green-800 dark:border-green-700 dark:bg-green-950/60 dark:text-green-200">
+          Active member
+        </span>
+        <span className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-red-800 dark:border-red-700 dark:bg-red-950/60 dark:text-red-200">
+          Inactive member
         </span>
       </div>
 
@@ -233,10 +305,12 @@ export default function BinaryMatrix({
           <h3 className="font-bold text-amber-900">
             Members with missing LEFT/RIGHT position
           </h3>
+
           <p className="mt-1 text-sm text-amber-800">
             {unmapped.length} placements cannot be assigned a reliable matrix
             position. Their database records have not been changed.
           </p>
+
           <ul className="mt-3 space-y-1 text-xs text-amber-900">
             {unmapped.slice(0, 20).map((member) => (
               <li key={member.id}>

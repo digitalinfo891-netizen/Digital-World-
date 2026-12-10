@@ -114,10 +114,6 @@ function MatrixLevel({ data }: { data: BinaryMatrixLevel }) {
         {member.name || "Unnamed member"}
       </p>
 
-      <p className="mt-1 break-all text-[10px] text-slate-600 dark:text-slate-300">
-        {member.path.replace(/0/g, "L").replace(/1/g, "R")}
-      </p>
-
       <p
         className={`mt-2 text-[10px] font-extrabold ${
           member.isActive
@@ -323,3 +319,4 @@ export default function BinaryMatrix({
     </div>
   );
 }
+

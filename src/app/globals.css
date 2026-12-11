@@ -1,4 +1,4 @@
-﻿@import "tailwindcss";
+@import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
@@ -3372,7 +3372,7 @@ main.min-h-screen.bg-slate-50 > section > a {
   cursor: pointer;
 }
 /* =====================================================
-   LEARN SKILLS PAGE â€” HOMEPAGE THEME MATCH
+   LEARN SKILLS PAGE Ã¢â‚¬â€ HOMEPAGE THEME MATCH
    Scoped styles: do not affect other pages
 ===================================================== */
 
@@ -3478,10 +3478,10 @@ html.dark .learn-skills-page .benefit-card {
 /* END LEARN SKILLS PAGE THEME */
 
 /* =====================================================
-   LEARN SKILLS â€” FINAL LIGHT/DARK COLOR CORRECTIONS
+   LEARN SKILLS Ã¢â‚¬â€ FINAL LIGHT/DARK COLOR CORRECTIONS
 ===================================================== */
 
-/* LIGHT MODE â€” homepage blue/violet theme */
+/* LIGHT MODE Ã¢â‚¬â€ homepage blue/violet theme */
 html:not(.dark) body .learn-skills-page {
   color: #172033 !important;
 }
@@ -3536,7 +3536,7 @@ html:not(.dark) body .learn-skills-page .benefit-card {
   border-color: #dbe4f5 !important;
 }
 
-/* DARK MODE â€” homepage deep navy/violet theme */
+/* DARK MODE Ã¢â‚¬â€ homepage deep navy/violet theme */
 html.dark body .learn-skills-page {
   color: #f8fafc !important;
 }
@@ -3624,7 +3624,7 @@ html.dark body .learn-skills-page .benefit-card {
 
 
 /* =====================================================
-   LEARN SKILLS â€” DARK CARD LABEL AND TAG FIX
+   LEARN SKILLS Ã¢â‚¬â€ DARK CARD LABEL AND TAG FIX
 ===================================================== */
 
 /* Category labels on card artwork */
@@ -3663,7 +3663,7 @@ html.dark body .learn-skills-page article
   color: #f1f5f9 !important;
 }
 
-/* Light mode â€” keep tags readable */
+/* Light mode Ã¢â‚¬â€ keep tags readable */
 html:not(.dark) body .learn-skills-page article
 span.rounded-full.bg-blue-50 {
   background: #dbeafe !important;
@@ -3693,7 +3693,7 @@ html.dark body .learn-skills-page article svg {
 }
 
 
-/* LEARN SKILLS â€” BENEFITS SECTION COLOR FIX */
+/* LEARN SKILLS Ã¢â‚¬â€ BENEFITS SECTION COLOR FIX */
 
 /* Light theme */
 html:not(.dark) body .learn-skills-page .benefit-item {
@@ -3759,7 +3759,7 @@ html.dark body .learn-skills-page .benefit-item > span:first-child {
 
 
 /* =====================================================
-   LEARN SKILLS â€” BENEFIT CARD FINAL LAYOUT
+   LEARN SKILLS Ã¢â‚¬â€ BENEFIT CARD FINAL LAYOUT
 ===================================================== */
 
 /* Three equal-width cards */
@@ -3768,7 +3768,7 @@ html.dark body .learn-skills-page .benefit-item > span:first-child {
   align-items: stretch !important;
 }
 
-/* Independent card layout â€” no inherited flex layout */
+/* Independent card layout Ã¢â‚¬â€ no inherited flex layout */
 .learn-skills-page .learn-benefit-card {
   display: block !important;
   width: 100% !important;
@@ -3813,7 +3813,7 @@ html.dark body .learn-skills-page .benefit-item > span:first-child {
   overflow-wrap: break-word !important;
 }
 
-/* Description â€” use full card width */
+/* Description Ã¢â‚¬â€ use full card width */
 .learn-skills-page .learn-benefit-card p {
   display: block !important;
   width: 100% !important;
@@ -3895,7 +3895,7 @@ html.dark .learn-skills-page .learn-benefit-card > span:nth-child(2) {
 
 
 /* =====================================================
-   LEARN SKILLS â€” FINAL COMPONENT VISIBILITY FIX
+   LEARN SKILLS Ã¢â‚¬â€ FINAL COMPONENT VISIBILITY FIX
 ===================================================== */
 
 /* CATEGORY EXPLORER ICONS */
@@ -3950,7 +3950,7 @@ span.inline-flex.w-fit svg {
   stroke: #a5b4fc !important;
 }
 
-/* CTA â€” CREATE ACCOUNT BUTTON */
+/* CTA Ã¢â‚¬â€ CREATE ACCOUNT BUTTON */
 html body .learn-skills-page section.bg-gradient-to-r a.bg-white {
   background: #ffffff !important;
   color: #2446AD !important;
@@ -3962,7 +3962,7 @@ html body .learn-skills-page section.bg-gradient-to-r a.bg-white * {
   color: #2446AD !important;
 }
 
-/* CTA â€” LOGIN BUTTON */
+/* CTA Ã¢â‚¬â€ LOGIN BUTTON */
 html body .learn-skills-page section.bg-gradient-to-r a.border {
   background: transparent !important;
   color: #ffffff !important;
@@ -3987,7 +3987,7 @@ html body .learn-skills-page section.bg-gradient-to-r p {
 
 
 /* =====================================================
-   LEARN SKILLS â€” FINAL COMPONENT VISIBILITY FIX
+   LEARN SKILLS Ã¢â‚¬â€ FINAL COMPONENT VISIBILITY FIX
 ===================================================== */
 
 /* CATEGORY EXPLORER ICONS */
@@ -4042,7 +4042,7 @@ span.inline-flex.w-fit svg {
   stroke: #a5b4fc !important;
 }
 
-/* CTA â€” CREATE ACCOUNT BUTTON */
+/* CTA Ã¢â‚¬â€ CREATE ACCOUNT BUTTON */
 html body .learn-skills-page section.bg-gradient-to-r a.bg-white {
   background: #ffffff !important;
   color: #2446AD !important;
@@ -4054,7 +4054,7 @@ html body .learn-skills-page section.bg-gradient-to-r a.bg-white * {
   color: #2446AD !important;
 }
 
-/* CTA â€” LOGIN BUTTON */
+/* CTA Ã¢â‚¬â€ LOGIN BUTTON */
 html body .learn-skills-page section.bg-gradient-to-r a.border {
   background: transparent !important;
   color: #ffffff !important;
@@ -4078,7 +4078,7 @@ html body .learn-skills-page section.bg-gradient-to-r p {
 /* END FINAL COMPONENT VISIBILITY FIX */
 
 
-/* LEARN SKILLS â€” FOOTER FINAL COLOR FIX */
+/* LEARN SKILLS Ã¢â‚¬â€ FOOTER FINAL COLOR FIX */
 
 .learn-skills-page > footer {
   background: #101f35 !important;
@@ -4130,7 +4130,7 @@ html body .learn-skills-page section.bg-gradient-to-r p {
 
 
 /* =====================================================
-   ABOUT PAGE â€” DARK THEME CONTRAST CORRECTION
+   ABOUT PAGE Ã¢â‚¬â€ DARK THEME CONTRAST CORRECTION
 ===================================================== */
 
 html.dark body .about-page > section:first-of-type {
@@ -4255,10 +4255,10 @@ html.dark body .about-page > section.bg-gradient-to-r p {
 
 
 /* =====================================================
-   ABOUT US â€” FINAL SECTION COLOR AND CONTRAST FIX
+   ABOUT US Ã¢â‚¬â€ FINAL SECTION COLOR AND CONTRAST FIX
 ===================================================== */
 
-/* LIGHT THEME â€” Story */
+/* LIGHT THEME Ã¢â‚¬â€ Story */
 html:not(.dark) body .about-page .about-story-section {
   background: #ffffff !important;
   color: #172033 !important;
@@ -4272,7 +4272,7 @@ html:not(.dark) body .about-page .about-story-section p {
   color: #475569 !important;
 }
 
-/* LIGHT THEME â€” Values section */
+/* LIGHT THEME Ã¢â‚¬â€ Values section */
 html:not(.dark) body .about-page .about-values-section {
   background: #f8fafc !important;
   color: #172033 !important;
@@ -4303,7 +4303,7 @@ html:not(.dark) body .about-page .about-values-section article svg {
   stroke: #3157D5 !important;
 }
 
-/* DARK THEME â€” Story */
+/* DARK THEME Ã¢â‚¬â€ Story */
 html.dark body .about-page .about-story-section {
   background: #0f172a !important;
   color: #f8fafc !important;
@@ -4317,7 +4317,7 @@ html.dark body .about-page .about-story-section p {
   color: #cbd5e1 !important;
 }
 
-/* DARK THEME â€” Values section */
+/* DARK THEME Ã¢â‚¬â€ Values section */
 html.dark body .about-page .about-values-section {
   background: #111a2d !important;
   color: #f8fafc !important;
@@ -4348,7 +4348,7 @@ html.dark body .about-page .about-values-section article svg {
   stroke: #a5b4fc !important;
 }
 
-/* CTA â€” both themes */
+/* CTA Ã¢â‚¬â€ both themes */
 html body .about-page .about-cta-section {
   background: linear-gradient(110deg, #162b65, #3157d5) !important;
   color: #ffffff !important;
@@ -4373,7 +4373,7 @@ html body .about-page .about-cta-section a * {
   color: #2446ad !important;
 }
 
-/* Hero â€” dark theme */
+/* Hero Ã¢â‚¬â€ dark theme */
 html.dark body .about-page .about-hero-section {
   background: linear-gradient(
     125deg,
@@ -4399,7 +4399,7 @@ html.dark body .about-page .about-hero-section p {
 
 
 /* =====================================================
-   COURSES PAGE â€” LIGHT AND DARK THEME CORRECTION
+   COURSES PAGE Ã¢â‚¬â€ LIGHT AND DARK THEME CORRECTION
 ===================================================== */
 
 /* LIGHT MODE */
@@ -4433,7 +4433,7 @@ html:not(.dark) body .courses-page .rounded-\[28px\] p {
   color: #475569 !important;
 }
 
-/* DARK MODE â€” page background */
+/* DARK MODE Ã¢â‚¬â€ page background */
 html.dark body .courses-page > section:not(.hero-image-section) {
   background: linear-gradient(
     125deg,
@@ -4518,7 +4518,7 @@ html body .courses-page a.bg-\[\#3157D5\] * {
 
 
 /* =====================================================
-   LEARN SKILLS â€” DARK CARD LABEL AND TAG FIX
+   LEARN SKILLS Ã¢â‚¬â€ DARK CARD LABEL AND TAG FIX
 ===================================================== */
 
 /* Category labels on card artwork */
@@ -4557,7 +4557,7 @@ html.dark body .learn-skills-page article
   color: #f1f5f9 !important;
 }
 
-/* Light mode â€” keep tags readable */
+/* Light mode Ã¢â‚¬â€ keep tags readable */
 html:not(.dark) body .learn-skills-page article
 span.rounded-full.bg-blue-50 {
   background: #dbeafe !important;
@@ -4588,7 +4588,7 @@ html.dark body .learn-skills-page article svg {
 
 
 /* =====================================================
-   COURSES PAGE â€” DEFINITIVE THEME CORRECTION
+   COURSES PAGE Ã¢â‚¬â€ DEFINITIVE THEME CORRECTION
 ===================================================== */
 
 /* LIGHT MODE */
@@ -4623,7 +4623,7 @@ html:not(.dark) body .courses-page .courses-coming-soon {
   color: #475569 !important;
 }
 
-/* DARK MODE â€” MAIN PANEL */
+/* DARK MODE Ã¢â‚¬â€ MAIN PANEL */
 html.dark body .courses-page .courses-library-panel {
   background: #111a2d !important;
   border: 1px solid #475569 !important;
@@ -4641,7 +4641,7 @@ html.dark body .courses-page .courses-library-panel p {
   color: #cbd5e1 !important;
 }
 
-/* DARK MODE â€” EMPTY COURSE CARD */
+/* DARK MODE Ã¢â‚¬â€ EMPTY COURSE CARD */
 html.dark body .courses-page .courses-empty-state {
   background: linear-gradient(120deg,#172554,#24205b) !important;
   border: 1px solid #475569 !important;
@@ -4713,7 +4713,7 @@ html body .courses-page a.bg-\[\#3157D5\] * {
 
 
 /* =====================================================
-   LEARN SKILLS FOOTER â€” LIGHT / DARK THEME
+   LEARN SKILLS FOOTER Ã¢â‚¬â€ LIGHT / DARK THEME
 ===================================================== */
 
 /* LIGHT THEME */
@@ -4788,7 +4788,7 @@ html.dark body .learn-skills-footer .footer-bottom * {
 
 
 /* =====================================================
-   LEARN SKILLS FOOTER â€” LIGHT / DARK THEME
+   LEARN SKILLS FOOTER Ã¢â‚¬â€ LIGHT / DARK THEME
 ===================================================== */
 
 /* LIGHT THEME */
@@ -4863,7 +4863,7 @@ html.dark body .learn-skills-footer .footer-bottom * {
 
 
 /* =====================================================
-   DIGITAL WORLD â€” SHARED FOOTER FOR ALL PAGES
+   DIGITAL WORLD Ã¢â‚¬â€ SHARED FOOTER FOR ALL PAGES
    Same appearance in light and dark themes
 ===================================================== */
 
@@ -4934,7 +4934,7 @@ html body footer .bg-\[\#3157D5\] {
 
 
 /* =====================================================
-   FINAL OVERRIDE â€” SAME FOOTER ON EVERY PAGE
+   FINAL OVERRIDE Ã¢â‚¬â€ SAME FOOTER ON EVERY PAGE
 ===================================================== */
 
 /* Light theme */
@@ -5000,7 +5000,7 @@ html body main.site-shell footer.site-footer .footer-bottom {
 
 
 /* =====================================================
-   DIGITAL WORLD â€” ABOUT & COURSES LIGHT THEME
+   DIGITAL WORLD Ã¢â‚¬â€ ABOUT & COURSES LIGHT THEME
    Consistent light blue page backgrounds
 ===================================================== */
 
@@ -5010,7 +5010,7 @@ html:not(.dark) body .courses-page {
     color: #172033 !important;
 }
 
-/* ABOUT PAGE â€” all content sections */
+/* ABOUT PAGE Ã¢â‚¬â€ all content sections */
 html:not(.dark) body .about-page .about-hero-section,
 html:not(.dark) body .about-page .about-story-section,
 html:not(.dark) body .about-page .about-values-section {
@@ -5018,7 +5018,7 @@ html:not(.dark) body .about-page .about-values-section {
     color: #172033 !important;
 }
 
-/* ABOUT PAGE â€” headings and descriptions */
+/* ABOUT PAGE Ã¢â‚¬â€ headings and descriptions */
 html:not(.dark) body .about-page .about-hero-section h1,
 html:not(.dark) body .about-page .about-story-section h2,
 html:not(.dark) body .about-page .about-values-section h2,
@@ -5032,7 +5032,7 @@ html:not(.dark) body .about-page .about-values-section p {
     color: #475569 !important;
 }
 
-/* ABOUT PAGE â€” value cards remain white */
+/* ABOUT PAGE Ã¢â‚¬â€ value cards remain white */
 html:not(.dark) body .about-page .about-values-section article {
     background: #ffffff !important;
     border-color: #dbe5f5 !important;
@@ -5040,13 +5040,13 @@ html:not(.dark) body .about-page .about-values-section article {
     box-shadow: 0 8px 25px rgba(49, 87, 213, 0.06);
 }
 
-/* COURSES PAGE â€” all content sections except hero image */
+/* COURSES PAGE Ã¢â‚¬â€ all content sections except hero image */
 html:not(.dark) body .courses-page > section:not(.hero-image-section) {
     background: #eef4ff !important;
     color: #172033 !important;
 }
 
-/* COURSES PAGE â€” text */
+/* COURSES PAGE Ã¢â‚¬â€ text */
 html:not(.dark) body .courses-page h1,
 html:not(.dark) body .courses-page h2,
 html:not(.dark) body .courses-page h3 {
@@ -5057,7 +5057,7 @@ html:not(.dark) body .courses-page p {
     color: #475569 !important;
 }
 
-/* COURSES PAGE â€” main learning library panel */
+/* COURSES PAGE Ã¢â‚¬â€ main learning library panel */
 html:not(.dark) body .courses-page .courses-library-panel {
     background: #ffffff !important;
     border-color: #dbe5f5 !important;
@@ -5065,7 +5065,7 @@ html:not(.dark) body .courses-page .courses-library-panel {
     box-shadow: 0 15px 45px rgba(49, 87, 213, 0.08);
 }
 
-/* COURSES PAGE â€” empty state */
+/* COURSES PAGE Ã¢â‚¬â€ empty state */
 html:not(.dark) body .courses-page .courses-empty-state {
     background: #f5f8ff !important;
     border-color: #d5e3ff !important;
@@ -5092,7 +5092,7 @@ html:not(.dark) body .courses-page .hero-image-section {
 
 
 /* =====================================================
-   DIGITAL WORLD â€” ABOUT & COURSES LIGHT THEME
+   DIGITAL WORLD Ã¢â‚¬â€ ABOUT & COURSES LIGHT THEME
    Consistent light blue page backgrounds
 ===================================================== */
 
@@ -5102,7 +5102,7 @@ html:not(.dark) body .courses-page {
     color: #172033 !important;
 }
 
-/* ABOUT PAGE â€” all content sections */
+/* ABOUT PAGE Ã¢â‚¬â€ all content sections */
 html:not(.dark) body .about-page .about-hero-section,
 html:not(.dark) body .about-page .about-story-section,
 html:not(.dark) body .about-page .about-values-section {
@@ -5110,7 +5110,7 @@ html:not(.dark) body .about-page .about-values-section {
     color: #172033 !important;
 }
 
-/* ABOUT PAGE â€” headings and descriptions */
+/* ABOUT PAGE Ã¢â‚¬â€ headings and descriptions */
 html:not(.dark) body .about-page .about-hero-section h1,
 html:not(.dark) body .about-page .about-story-section h2,
 html:not(.dark) body .about-page .about-values-section h2,
@@ -5124,7 +5124,7 @@ html:not(.dark) body .about-page .about-values-section p {
     color: #475569 !important;
 }
 
-/* ABOUT PAGE â€” value cards remain white */
+/* ABOUT PAGE Ã¢â‚¬â€ value cards remain white */
 html:not(.dark) body .about-page .about-values-section article {
     background: #ffffff !important;
     border-color: #dbe5f5 !important;
@@ -5132,13 +5132,13 @@ html:not(.dark) body .about-page .about-values-section article {
     box-shadow: 0 8px 25px rgba(49, 87, 213, 0.06);
 }
 
-/* COURSES PAGE â€” all content sections except hero image */
+/* COURSES PAGE Ã¢â‚¬â€ all content sections except hero image */
 html:not(.dark) body .courses-page > section:not(.hero-image-section) {
     background: #eef4ff !important;
     color: #172033 !important;
 }
 
-/* COURSES PAGE â€” text */
+/* COURSES PAGE Ã¢â‚¬â€ text */
 html:not(.dark) body .courses-page h1,
 html:not(.dark) body .courses-page h2,
 html:not(.dark) body .courses-page h3 {
@@ -5149,7 +5149,7 @@ html:not(.dark) body .courses-page p {
     color: #475569 !important;
 }
 
-/* COURSES PAGE â€” main learning library panel */
+/* COURSES PAGE Ã¢â‚¬â€ main learning library panel */
 html:not(.dark) body .courses-page .courses-library-panel {
     background: #ffffff !important;
     border-color: #dbe5f5 !important;
@@ -5157,7 +5157,7 @@ html:not(.dark) body .courses-page .courses-library-panel {
     box-shadow: 0 15px 45px rgba(49, 87, 213, 0.08);
 }
 
-/* COURSES PAGE â€” empty state */
+/* COURSES PAGE Ã¢â‚¬â€ empty state */
 html:not(.dark) body .courses-page .courses-empty-state {
     background: #f5f8ff !important;
     border-color: #d5e3ff !important;
@@ -5183,7 +5183,7 @@ html:not(.dark) body .courses-page .hero-image-section {
 /* END ABOUT & COURSES LIGHT THEME */
 
 
-/* FINAL FIX: Courses dashboard panel â€” light theme */
+/* FINAL FIX: Courses dashboard panel Ã¢â‚¬â€ light theme */
 html:not(.dark) body .courses-page .courses-library-panel {
     background: #eef4ff !important;
     background-color: #eef4ff !important;
@@ -5216,7 +5216,7 @@ html:not(.dark) body .courses-page .courses-library-panel a.border-slate-200 {
 }
 
 
-/* COURSES PAGE â€” MATCH HOMEPAGE LIGHT BLUE GRADIENT */
+/* COURSES PAGE Ã¢â‚¬â€ MATCH HOMEPAGE LIGHT BLUE GRADIENT */
 
 html:not(.dark) body .courses-page > section {
     background:
@@ -5274,7 +5274,7 @@ html:not(.dark) body .courses-page p {
 
 
 /* =====================================================
-   FINAL COURSES GRADIENT â€” LIGHT THEME
+   FINAL COURSES GRADIENT Ã¢â‚¬â€ LIGHT THEME
    Override previous solid background rules
 ===================================================== */
 
@@ -5322,7 +5322,7 @@ html:not(.dark) body main.site-shell.courses-page
 
 
 /* =====================================================
-   ABOUT PAGE â€” FULL BLUE/PURPLE HERO GRADIENT
+   ABOUT PAGE Ã¢â‚¬â€ FULL BLUE/PURPLE HERO GRADIENT
 ===================================================== */
 
 /* Apply hero gradient to the entire About page */
@@ -6680,7 +6680,7 @@ html:not(.dark) body .benefit-list > .benefit-item:nth-child(3) {
 }
 
 /* =====================================================
-   DIGITAL WORLD — POST LOGIN SHARED THEME
+   DIGITAL WORLD â€” POST LOGIN SHARED THEME
 ===================================================== */
 
 .dw-dashboard-shell {
@@ -8098,7 +8098,7 @@ html.dark .dw-dashboard-shell span.rounded-full.bg-white {
 
 
 /* ==========================================================
-   DIGITAL WORLD — REFERRAL & REWARDS PREMIUM THEME
+   DIGITAL WORLD â€” REFERRAL & REWARDS PREMIUM THEME
    Isolated page styles. Does not modify dashboard cards.
 ========================================================== */
 
@@ -8356,7 +8356,7 @@ html.dark .dw-redeem-page > a {
 /* END DIGITAL WORLD REWARDS THEME */
 
 /* ==========================================================
-   DIGITAL WORLD — REWARDS THEME CORRECTION
+   DIGITAL WORLD â€” REWARDS THEME CORRECTION
 ========================================================== */
 
 .dw-page-theme-toggle-row {
@@ -10989,3 +10989,21 @@ html.dark body .dw-dashboard-shell .dw-dashboard-content .binary-matrix-status-a
 html.dark body .dw-dashboard-shell .dw-dashboard-content .binary-matrix-status-inactive { color:#fca5a5 !important; -webkit-text-fill-color:#fca5a5 !important; }
 html.dark body .dw-dashboard-shell .dw-dashboard-content .binary-matrix-status-payment { color:#d8b4fe !important; -webkit-text-fill-color:#d8b4fe !important; }
 /* END INVITE EARN MATRIX STATUS COLORS */
+
+/* Dashboard gradient panel text fix 2026 */
+html body .dw-dashboard-content .team-gradient-panel > div:first-child h3,
+html body .dw-dashboard-content .team-gradient-panel > div:first-child span,
+html body .dw-dashboard-content .team-gradient-panel > p,
+html body .dw-dashboard-content .referral-gradient-panel p:not(.rounded-lg),
+html body .dw-dashboard-content .referral-gradient-panel a {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html:not(.dark) body .dw-dashboard-shell .dw-dashboard-content .referral-gradient-panel p.rounded-lg {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+html.dark body .dw-dashboard-shell .dw-dashboard-content .referral-gradient-panel p.rounded-lg {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}

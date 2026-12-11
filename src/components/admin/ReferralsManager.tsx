@@ -296,10 +296,10 @@ export default function ReferralsManager() {
                     <th className="px-5 py-4">Level</th>
                     <th className="px-5 py-4">Status</th>
                     <th className="px-5 py-4">Qualifying Payment</th>
-                    <th className="px-5 py-4">Base Points</th>
-                    <th className="px-5 py-4">Paid Bonus</th>
-                    <th className="px-5 py-4">Legacy Points</th>
-                    <th className="px-5 py-4">Total Rewards</th>
+                    <th className="px-5 py-4">Base USDT</th>
+                    <th className="px-5 py-4">Paid Bonus USDT</th>
+                    <th className="px-5 py-4">Legacy USDT</th>
+                    <th className="px-5 py-4">Total Reward USDT</th>
                     <th className="px-5 py-4">Joined</th>
                   </tr>
                 </thead>
@@ -392,20 +392,20 @@ export default function ReferralsManager() {
                       </td>
 
                       <td className="px-5 py-4 font-semibold text-slate-700 dark:text-slate-300">
-                        {item.basePoints.toLocaleString()}
+                        {(item.basePoints / 100).toFixed(2)} USDT
                       </td>
 
                       <td className="px-5 py-4 font-semibold text-emerald-700 dark:text-emerald-300">
-                        {item.paidBonusPoints.toLocaleString()}
+                        {(item.paidBonusPoints / 100).toFixed(2)} USDT
                       </td>
 
                       <td className="px-5 py-4 font-semibold text-slate-600 dark:text-slate-400">
-                        {item.legacyPoints.toLocaleString()}
+                        {(item.legacyPoints / 100).toFixed(2)} USDT
                       </td>
 
                       <td className="px-5 py-4">
                         <p className="font-extrabold text-blue-700 dark:text-blue-300">
-                          {item.totalRewardPoints.toLocaleString()} points
+                          {(item.totalRewardPoints / 100).toFixed(2)} USDT
                         </p>
 
                         <p className="mt-1 text-xs text-slate-500">

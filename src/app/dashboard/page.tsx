@@ -119,6 +119,7 @@ export default async function DashboardPage() {
     totalReferrals,
     rewardedReferralMembers,
     rewardBalance,
+    pendingRewardRedemptions,
     recentRewards,
     recentRedemptions,
     conversionSummary,
@@ -126,6 +127,8 @@ export default async function DashboardPage() {
     reservedUsdt,
     loanWallets,
     upgradeWallet,
+    tourApplicationsCount,
+    spillEntryBalance,
     activeEnrollments,
     completedEnrollments,
     totalLessons,
@@ -144,6 +147,10 @@ export default async function DashboardPage() {
     }),
     prisma.rewardLedger.aggregate({
       where: { userId: user.id, ...eligibilityFilter },
+      _sum: { points: true },
+    }),
+    prisma.rewardRedemption.aggregate({
+      where: { userId: user.id, status: "PENDING", ...eligibilityFilter },
       _sum: { points: true },
     }),
     prisma.rewardLedger.findMany({
@@ -195,6 +202,11 @@ export default async function DashboardPage() {
       where: { userId: user.id },
       select: { balance: true },
     }),
+    prisma.tourApplication.count({ where: { userId: user.id } }),
+    prisma.usdtLedger.aggregate({
+      where: { userId: user.id, type: "MILESTONE_SPILL_ENTRY", milestoneRewardId: { not: null } },
+      _sum: { amount: true },
+    }),
     prisma.courseEnrollment.count({
       where: { userId: user.id, status: "ACTIVE", revokedAt: null },
     }),
@@ -207,7 +219,7 @@ export default async function DashboardPage() {
     }),
   ]);
   const successfulReferrals = rewardedReferralMembers.length;
-  const availablePoints = rewardBalance._sum.points ?? 0;
+  const availablePoints = Math.max(0, Number(rewardBalance._sum.points ?? 0) - Number(pendingRewardRedemptions._sum.points ?? 0));
   const totalConvertedPoints = conversionSummary._sum.points ?? 0;
   const totalConvertedUsdt = conversionSummary._sum.usdtAmount ?? 0;
   const currentUsdtBalance = usdtBalance._sum.amount ?? 0;
@@ -519,14 +531,9 @@ export default async function DashboardPage() {
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {" "}
               <Stat
-                label="Reward Points"
-                value={formatNumber(availablePoints)}
-                detail="Current eligible ledger total"
-              />{" "}
-              <Stat
-                label="Converted Points"
-                value={formatNumber(totalConvertedPoints)}
-                detail="Completed conversions"
+                label="Redeemable Reward Value"
+                value={`${formatAmount(availablePoints / 100)} USDT`}
+                detail="Available reward value at the standard conversion rate"
               />{" "}
               <Stat
                 label="Converted USDT"
@@ -558,31 +565,51 @@ export default async function DashboardPage() {
               </Link>{" "}
             </div>{" "}
           </Section>{" "}
-          {/* Wallets */}{" "}
+
+          {/* Wallet Summary */}
           <Section
             title="My Wallets"
-            description="Balances from your existing wallet records."
+            description="Available wallet balances displayed in USDT."
           >
-            {" "}
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-              {" "}
-              {walletBalances.map((wallet) => (
-                <Stat
-                  key={wallet.asset}
-                  label={`${wallet.asset} Loan Wallet`}
-                  value={formatAmount(wallet.balance, 4)}
-                />
-              ))}{" "}
-            </div>{" "}
-            <div className="mt-3">
-              {" "}
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               <Stat
-                label="Upgrade Wallet"
-                value={formatAmount(upgradeWallet?.balance ?? 0, 4)}
-                detail="Upgrade wallet balance"
-              />{" "}
-            </div>{" "}
+                label="Reward"
+                value={`${formatAmount(availableUsdtBalance, 4)} USDT`}
+                detail="Available Reward USDT after reserved withdrawals"
+              />
+
+              <Stat
+                label="Tour"
+                value="Not configured"
+                detail="Tour USDT wallet is not currently available"
+              />
+
+              <Stat
+                label="Upgrade"
+                value={`${formatAmount(upgradeWallet?.balance ?? 0, 4)} USDT`}
+                detail="Available Upgrade Wallet balance"
+              />
+
+              <Stat
+                label="AI Community"
+                value="Not configured"
+                detail="AI Community USDT wallet is not currently available"
+              />
+
+              <Stat
+                label="Spill Entry"
+                value={`${formatAmount(spillEntryBalance._sum.amount ?? 0, 4)} USDT`}
+                detail="Included in Reward balance - reference only"
+              />
+
+              <Stat
+                label="Credit"
+                value={`${formatAmount(walletBalances.find((wallet) => wallet.asset === "USDT")?.balance ?? 0, 4)} USDT`}
+                detail="Credit USDT wallet balance only"
+              />
+            </div>
           </Section>{" "}
+
           {/* Membership and learning */}{" "}
           <Section title="Membership & Learning">
             {" "}
@@ -666,11 +693,11 @@ export default async function DashboardPage() {
                       {" "}
                       <p className="break-words text-sm font-semibold text-slate-900 dark:text-slate-100">
                         {" "}
-                        {reward.description}{" "}
+                        {reward.description.replace(/\b\d+(?:\.\d+)?\s*points?\b/gi, "USDT-equivalent reward value").replace(/\bpoints?\b/gi, "reward value")}{" "}
                       </p>{" "}
                       <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
                         {" "}
-                        {reward.type.replaceAll("_", " ")} ·{" "}
+                        {reward.type === "POINTS_TO_USDT" ? "USDT CONVERSION" : reward.type.replaceAll("_", " ")} ·{" "}
                         {reward.createdAt.toLocaleDateString("en-IN")}{" "}
                       </p>{" "}
                     </div>{" "}
@@ -679,7 +706,7 @@ export default async function DashboardPage() {
                     >
                       {" "}
                       {reward.points > 0 ? "+" : ""}{" "}
-                      {formatNumber(reward.points)} pts{" "}
+                      {formatAmount(Math.abs(reward.points) / 100)} USDT equivalent{" "}
                     </span>{" "}
                   </div>
                 ))}{" "}
@@ -706,7 +733,7 @@ export default async function DashboardPage() {
                     </div>{" "}
                     <span className="shrink-0 text-sm font-bold text-slate-800 dark:text-slate-100">
                       {" "}
-                      {formatNumber(redemption.points)} pts{" "}
+                      {formatAmount(redemption.points / 100)} USDT equivalent{" "}
                     </span>{" "}
                   </div>
                 ))}{" "}

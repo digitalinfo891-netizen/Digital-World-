@@ -128,7 +128,7 @@ export async function POST(request: Request) {
 
         if (availableForApproval < redemption.points) {
           return {
-            error: "The learner no longer has sufficient points for this approval.",
+            error: "The learner no longer has sufficient redeemable USDT value for this approval.",
             httpStatus: 409,
           } as const;
         }
@@ -164,7 +164,7 @@ export async function POST(request: Request) {
         });
 
         return {
-          message: "Redemption approved and points deducted.",
+          message: "Redemption approved. The corresponding reward value has been deducted.",
           status: RewardRedemptionStatus.APPROVED,
           redemptionId: redemption.id,
         } as const;
@@ -199,7 +199,7 @@ export async function POST(request: Request) {
         }
 
         return {
-          message: "Redemption rejected. Reserved points are released.",
+          message: "Redemption rejected. The reserved USDT value has been released.",
           status: RewardRedemptionStatus.REJECTED,
           redemptionId: redemption.id,
         } as const;

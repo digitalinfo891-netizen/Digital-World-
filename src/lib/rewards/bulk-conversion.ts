@@ -462,7 +462,7 @@ export async function buildBulkRewardConversionSnapshot(
 
   if (cappedAccountCount > 0) {
     warnings.push(
-      `${cappedAccountCount} account(s) had category balances capped to their actual wallet availability; ${cappedPoints} points were excluded.`,
+      `${cappedAccountCount} account(s) had category balances capped to their actual wallet availability; some reward value was excluded.`,
     );
   }
 

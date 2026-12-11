@@ -337,10 +337,10 @@ export async function POST(request: NextRequest) {
     // Send BASE reward notification independently of payment confirmation.
     try {
         await sendTelegramAlert([
-          "DIGITAL WORLD - BASE REFERRAL REWARDS AWARDED",
+          "DIGITAL WORLD - BASE REFERRAL ACTIVITY",
           "",
           "New member: " + result.user.name,
-          "Reward entries inserted: " + result.baseRewards.insertedRewards,
+          "USDT credited in this event: 0.00000 USDT",
           "Reward type: BASE (registration-based)",
           "Payment: Not required",
           "Time: " + telegramTimestamp(),

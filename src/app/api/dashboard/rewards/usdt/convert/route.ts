@@ -42,7 +42,7 @@ export async function POST(request: Request) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Enter a valid conversion amount of at least 100 points." },
+        { error: "Enter a valid USDT conversion amount. Minimum conversion is 1.00 USDT." },
         { status: 400 }
       );
     }
@@ -51,7 +51,7 @@ export async function POST(request: Request) {
 
     if (points % POINTS_PER_USDT !== 0) {
       return NextResponse.json(
-        { error: "Points must be converted in multiples of 100." },
+        { error: "Conversion amounts must use increments of 1.00 USDT." },
         { status: 400 }
       );
     }
@@ -85,7 +85,7 @@ export async function POST(request: Request) {
 
         if (points > availablePoints) {
           return {
-            error: "Insufficient available reward points.",
+            error: "Insufficient available redeemable USDT value.",
             availablePoints: Math.max(0, availablePoints),
             httpStatus: 409,
           } as const;
@@ -108,7 +108,7 @@ export async function POST(request: Request) {
             userId: user.id,
             points: -points,
             type: RewardLedgerType.POINTS_TO_USDT,
-            description: `Converted ${points} reward points into ${usdtAmount.toFixed(8)} USDT.`,
+            description: `Converted reward value into ${usdtAmount.toFixed(8)} USDT.`,
             conversionId: conversion.id,
           },
         });
@@ -119,7 +119,7 @@ export async function POST(request: Request) {
             userId: user.id,
             amount: usdtAmount,
             type: "CREDIT_CONVERSION",
-            description: `USDT credited from ${points} reward points.`,
+            description: `USDT credited through reward conversion.`,
             conversionId: conversion.id,
           },
         });
@@ -129,7 +129,7 @@ export async function POST(request: Request) {
           pointsConverted: points,
           usdtCredited: usdtAmount.toFixed(8),
           availablePoints: availablePoints - points,
-          message: "Reward points successfully converted into USDT.",
+          message: "Reward value successfully converted. USDT has been credited to your wallet.",
         } as const;
       },
       {
@@ -154,7 +154,7 @@ export async function POST(request: Request) {
     console.error("USDT points conversion failed:", error);
 
     return NextResponse.json(
-      { error: "Unable to convert reward points into USDT." },
+      { error: "Unable to complete the USDT conversion." },
       { status: 500 }
     );
   }

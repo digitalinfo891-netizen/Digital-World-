@@ -81,13 +81,13 @@ export default async function RedeemRewardsPage() {
             Redeem Your Rewards
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-emerald-50">
-            Use your earned reward points to request benefits. Your requests
+            Use your available redeemable USDT value to request benefits. Your requests
             will be reviewed by an administrator.
           </p>
         </header>
 
         <div className="mt-8">
-          <RewardRedemptionForm availablePoints={availablePoints} />
+          <RewardRedemptionForm availableUsdtValue={availablePoints / 100} />
         </div>
 
         <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
@@ -136,7 +136,7 @@ export default async function RedeemRewardsPage() {
                   </div>
 
                   <p className="mt-3 text-lg font-extrabold text-slate-800">
-                    {item.points} points
+                    {(item.points / 100).toFixed(2)} USDT
                   </p>
 
                   {item.note && (

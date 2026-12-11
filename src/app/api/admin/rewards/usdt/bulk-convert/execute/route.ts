@@ -386,7 +386,7 @@ export async function POST(request: Request) {
             type: RewardLedgerType.POINTS_TO_USDT,
             description:
               `Bulk conversion batch ${batch.id}: ` +
-              `${conversion.category} ${conversion.points} points converted to ` +
+              `${conversion.category} reward value converted to ` +
               `${amount.toFixed(8)} USDT.`,
             conversionId: conversion.id,
           });
@@ -397,7 +397,7 @@ export async function POST(request: Request) {
             type: "CREDIT_CONVERSION",
             description:
               `Bulk Reward Wallet conversion batch ${batch.id}: ` +
-              `${conversion.points} points converted to ${amount.toFixed(8)} USDT.`,
+              `Reward value converted to ${amount.toFixed(8)} USDT.`,
             conversionId: conversion.id,
           });
         }

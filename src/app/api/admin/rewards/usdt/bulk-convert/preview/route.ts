@@ -54,7 +54,7 @@ export async function GET() {
       return NextResponse.json({
         success: true,
         generatedAt: new Date().toISOString(),
-        conversionRate: "100 points = 1 USDT",
+        conversionRate: "Standard USDT conversion rate",
         accounts: [],
         totals: {
           accountCount: 0,
@@ -89,7 +89,7 @@ export async function GET() {
       generatedAt: new Date().toISOString(),
       expiresAt: new Date(expiresAt).toISOString(),
 
-      conversionRate: "100 points = 1 USDT",
+      conversionRate: "Standard USDT conversion rate",
 
       conversionPriority: [
         "LEGACY",

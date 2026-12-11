@@ -65,7 +65,7 @@ const walletItems: NavItem[] = [
   { label: "Upgrade", href: "/dashboard/upgrade", icon: ArrowUpCircle },
   { label: "AI Community", href: "/dashboard/ai-community", icon: Bot },
   { label: "Spill Entry", href: "/dashboard/spil-entry", icon: ClipboardList },
-  { label: "Loan", href: "/dashboard/loan", icon: HandCoins },
+  { label: "Credit", href: "/dashboard/loan", icon: HandCoins },
   { label: "Activation", href: "/dashboard/activation", icon: CheckCircle },
 ];
 

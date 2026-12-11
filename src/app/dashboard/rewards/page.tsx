@@ -23,9 +23,6 @@ function statusStyle(status: RewardRedemptionStatus) {
   }
 }
 
-function formatPoints(value: number) {
-  return new Intl.NumberFormat("en-IN").format(value);
-}
 
 export default async function RewardsPage() {
   const user = await requireUser();
@@ -166,7 +163,7 @@ export default async function RewardsPage() {
             My Rewards
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-blue-100 sm:text-base">
-            Track your reward points, review your transactions, and manage
+            Track your USDT reward value, review your transactions, and manage
             your redemption requests.
           </p>
           <div className="mt-6">
@@ -174,12 +171,12 @@ export default async function RewardsPage() {
               href="/dashboard/rewards/redeem"
               className="inline-flex items-center rounded-xl bg-white px-5 py-3 text-sm font-bold text-indigo-900 shadow transition hover:bg-blue-50"
             >
-              Redeem My Points
+              Redeem USDT Value
             </Link>
           </div>
         </header>
 
-        <section className="space-y-4"><div><h2 className="text-xl font-extrabold text-slate-900 dark:text-white">Rewards Wallet</h2><p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Conversion rate: 100 reward points = 1 USDT.</p></div><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"><article className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 dark:border-emerald-800 dark:bg-emerald-950/50"><p className="text-sm font-semibold">Current Reward Balance</p><p className="mt-2 text-3xl font-extrabold">{formatUsdt(currentUsdtBalance)} USDT</p></article></div></section>
+        <section className="space-y-4"><div><h2 className="text-xl font-extrabold text-slate-900 dark:text-white">Rewards Wallet</h2><p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Reward conversion value is displayed in USDT.</p></div><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"><article className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 dark:border-emerald-800 dark:bg-emerald-950/50"><p className="text-sm font-semibold">Credited Reward USDT Balance</p><p className="mt-2 text-3xl font-extrabold">{formatUsdt(currentUsdtBalance)} USDT</p></article></div></section>
 
 
         <section className="grid gap-4 sm:grid-cols-2">
@@ -191,26 +188,26 @@ export default async function RewardsPage() {
               {pendingCount}
             </p>
             <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-              {formatPoints(reservedPoints)} points currently reserved
+              {formatUsdt(reservedPoints / 100)} USDT currently reserved
             </p>
           </article>
 
           <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
             <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">
-              Ledger balance before pending requests
+              Reward value before pending requests
             </p>
             <p className="mt-2 text-3xl font-extrabold text-slate-950 dark:text-white">
-              {formatPoints(ledgerTotal)}
+              {formatUsdt(ledgerTotal / 100)} USDT
             </p>
             <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-              Net balance from recorded reward transactions
+              USDT-equivalent value of recorded reward transactions; this is not necessarily credited USDT.
             </p>
           </article>
         </section>
 
         <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900 sm:p-7">
-          <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">Referral Points by Level</h2>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Your earned referral points grouped by referral depth. Legacy rewards are listed separately because their original level was not recorded.</p>
+          <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">Referral Rewards by Level</h2>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Referral reward values shown in USDT equivalents by level. These are not necessarily credited USDT. Legacy rewards are listed separately because their original level was not recorded.</p>
           <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3, 4].map((level) => (
               <article key={level} className="rounded-xl border border-indigo-200 bg-indigo-50 p-4 dark:border-indigo-800 dark:bg-indigo-950/40">
@@ -228,7 +225,7 @@ export default async function RewardsPage() {
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Legacy reward - original level not recorded</p>
             </article>
             <article className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-800 dark:bg-emerald-950/40">
-              <p className="text-sm font-semibold text-emerald-800 dark:text-emerald-200">Total referral rewards</p>
+              <p className="text-sm font-semibold text-emerald-800 dark:text-emerald-200">Total Referral USDT Value</p>
               <p className="mt-2 text-2xl font-extrabold text-emerald-950 dark:text-white">{formatUsdt(levelWiseReferralTotal / 100)} USDT</p>
             </article>
           </div>
@@ -241,7 +238,7 @@ export default async function RewardsPage() {
                 Reward Transaction History
               </h2>
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                Credits, referral bonuses, redemptions, and adjustments.
+                Reward activity shown as USDT-equivalent values. These amounts are not necessarily credited to your USDT wallet.
               </p>
             </div>
             <span className="rounded-full bg-slate-100 px-3 py-2 text-xs font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
@@ -268,11 +265,11 @@ export default async function RewardsPage() {
                 >
                   <div className="min-w-0">
                     <p className="font-semibold text-slate-900 dark:text-white">
-                      {item.description}
+                      {item.description.replace(/\b\d+(?:\.\d+)?\s*points?\b/gi, "USDT-equivalent reward value").replace(/\bpoints?\b/gi, "reward value")}
                     </p>
 
                     <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                      {item.type.replaceAll("_", " ")} ·{" "}
+                      {item.type === "POINTS_TO_USDT" ? "USDT CONVERSION" : item.type.replaceAll("_", " ")} ·{" "}
                       {item.createdAt.toLocaleDateString("en-IN")}
                     </p>
 
@@ -372,7 +369,7 @@ export default async function RewardsPage() {
                   </div>
 
                   <p className="mt-3 text-lg font-extrabold text-slate-800 dark:text-slate-100">
-                    {formatPoints(item.points)} points
+                    {formatUsdt(item.points / 100)} USDT
                   </p>
 
                   {item.adminNote && (

@@ -543,7 +543,7 @@ export async function POST(request: Request) {
           `Member: ${learner?.name || "Member"}`,
           `Mobile: ${learner?.phoneE164 || "Not available"}`,
           `Email: ${learner?.email || "Not provided"}`,
-          `Amount: ${notification.amount} ${notification.currency}`,
+          `Amount: ${Number(notification.amount).toFixed(5)} ${notification.currency}`,
           `Payment ID: ${notification.paymentId}`,
           `Purpose: ${
             isMembership ? "Lifetime Membership" : "Course Purchase"
@@ -559,18 +559,14 @@ export async function POST(request: Request) {
           `Time: ${telegramTimestamp()}`,
         ].join("\n"));
 
-        const referralSummary = "referralSummary" in result ? result.referralSummary : undefined;
         const milestoneSummary = "milestoneSummary" in result ? result.milestoneSummary : undefined;
         if (isMembership) {
           await sendTelegramAlert([
-            "DIGITAL WORLD - REWARD / MILESTONE SUMMARY",
+            "DIGITAL WORLD - USDT WALLET CREDIT SUMMARY",
             "",
-            `Referral reward entries inserted: ${referralSummary?.insertedRewards ?? 0}`,
-            `Milestone recipients: ${milestoneSummary?.processedUsers ?? 0}`,
-            `Milestone rewards created: ${milestoneSummary?.rewardsCreated ?? 0}`,
-            `USDT credited: ${milestoneSummary?.usdtCredited ?? "0"}`,
-            `Loan wallet credited: ${milestoneSummary?.loanWalletCredited ?? "0"}`,
-            `Upgrade wallet credited: ${milestoneSummary?.upgradeWalletCredited ?? "0"}`,
+            `Spill Entry USDT credited: ${Number(milestoneSummary?.usdtCredited ?? 0).toFixed(5)} USDT`,
+            `Credit Wallet USDT credited: ${Number(milestoneSummary?.loanWalletCredited ?? 0).toFixed(5)} USDT`,
+            `Upgrade Wallet USDT credited: ${Number(milestoneSummary?.upgradeWalletCredited ?? 0).toFixed(5)} USDT`,
             `Payment ID: ${notification.paymentId}`,
             `Time: ${telegramTimestamp()}`,
           ].join("\n"));

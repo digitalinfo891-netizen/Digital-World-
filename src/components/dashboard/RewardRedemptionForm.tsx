@@ -1,16 +1,16 @@
-﻿"use client";
+﻿
+"use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 export default function RewardRedemptionForm({
-  availablePoints,
+  availableUsdtValue,
 }: {
-  availablePoints: number;
+  availableUsdtValue: number;
 }) {
   const router = useRouter();
-
-  const [points, setPoints] = useState("");
+  const [usdtAmount, setUsdtAmount] = useState("");
   const [benefit, setBenefit] = useState("");
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
@@ -22,15 +22,22 @@ export default function RewardRedemptionForm({
     setError("");
     setSuccess("");
 
-    const requestedPoints = Number(points);
-
-    if (!Number.isInteger(requestedPoints) || requestedPoints <= 0) {
-      setError("Please enter a valid positive points amount.");
+    if (!/^\d+(\.\d{1,2})?$/.test(usdtAmount)) {
+      setError("Enter a valid USDT amount with up to two decimal places.");
       return;
     }
 
-    if (requestedPoints > availablePoints) {
-      setError("You do not have enough available points.");
+    const requestedUsdt = Number(usdtAmount);
+    const requestedUnits = Math.round(requestedUsdt * 100);
+    const availableUnits = Math.round(availableUsdtValue * 100);
+
+    if (!Number.isFinite(requestedUsdt) || requestedUnits <= 0) {
+      setError("Enter a valid positive USDT amount.");
+      return;
+    }
+
+    if (requestedUnits > availableUnits) {
+      setError("Insufficient available redeemable USDT value.");
       return;
     }
 
@@ -46,7 +53,7 @@ export default function RewardRedemptionForm({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          points: requestedPoints,
+          points: requestedUnits,
           benefit: benefit.trim(),
           note: note.trim(),
         }),
@@ -59,8 +66,8 @@ export default function RewardRedemptionForm({
         return;
       }
 
-      setSuccess("Your redemption request has been submitted successfully.");
-      setPoints("");
+      setSuccess("Your USDT redemption request has been submitted successfully.");
+      setUsdtAmount("");
       setBenefit("");
       setNote("");
       router.refresh();
@@ -88,29 +95,27 @@ export default function RewardRedemptionForm({
 
         <div className="rounded-xl bg-emerald-50 px-5 py-3">
           <p className="text-xs font-semibold uppercase tracking-wide text-emerald-800">
-            Available points
+            Available Redeemable Value
           </p>
           <p className="mt-1 text-3xl font-extrabold text-emerald-900">
-            {availablePoints}
+            {availableUsdtValue.toFixed(2)} USDT
           </p>
         </div>
       </div>
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-5">
         <div>
-          <label htmlFor="redemption-points" className="mb-2 block text-sm font-semibold text-slate-700">
-            Points to redeem
+          <label htmlFor="redemption-usdt" className="mb-2 block text-sm font-semibold text-slate-700">
+            USDT amount to redeem
           </label>
           <input
-            id="redemption-points"
-            type="number"
-            min="1"
-            max={availablePoints}
-            step="1"
+            id="redemption-usdt"
+            type="text"
+            inputMode="decimal"
             required
-            value={points}
-            onChange={(event) => setPoints(event.target.value)}
-            placeholder="Enter points"
+            value={usdtAmount}
+            onChange={(event) => setUsdtAmount(event.target.value)}
+            placeholder="Enter USDT amount"
             className="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
           />
         </div>
@@ -161,15 +166,14 @@ export default function RewardRedemptionForm({
 
         <button
           type="submit"
-          disabled={loading || availablePoints <= 0}
+          disabled={loading || availableUsdtValue <= 0}
           className="w-full rounded-xl bg-emerald-700 px-5 py-3 font-bold text-white shadow-sm transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
         >
           {loading ? "Submitting..." : "Submit Redemption Request"}
         </button>
 
         <p className="text-xs leading-5 text-slate-500">
-          Requested points remain reserved while your request is pending.
-          Points are deducted only after administrator approval.
+          The requested USDT value remains reserved while pending. The corresponding reward balance is deducted only after administrator approval.
         </p>
       </form>
     </section>

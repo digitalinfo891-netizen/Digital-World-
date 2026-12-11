@@ -3,14 +3,12 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 
 const sections = [
-  ["My Wallets", "Wallet accounts and balances", "/dashboard/wallets"],
-  ["Reward", "Reward points and redemption", "/dashboard/rewards"],
+  ["Reward", "Reward USDT value and redemption", "/dashboard/rewards"],
   ["Tour", "Tour information and activities", null],
   ["Upgrade", "Upgrade wallet balance and milestone credits", "/dashboard/upgrade"],
   ["AI Community", "AI community access", null],
-  ["Spil Entry", "SPIL entry information", null],
-  ["Loan", "Loan dashboard and information", "/dashboard/loan"],
-  ["Activation", "Account activation information", null],
+  ["Spill Entry", "SPIL entry information", null],
+  ["Credit", "Credit dashboard and information", "/dashboard/loan"],
  ] as const;
 
 export default async function WalletsPage() {

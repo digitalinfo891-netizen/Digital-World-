@@ -1,4 +1,4 @@
-﻿import { NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { RewardRedemptionStatus } from "@prisma/client";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
 
   if (!parsed.success) {
     return NextResponse.json(
-      { error: "Enter a valid points amount and benefit description." },
+      { error: "Enter a valid USDT amount and benefit description." },
       { status: 400 },
     );
   }
@@ -73,7 +73,7 @@ export async function POST(request: Request) {
 
       if (points > available) {
         return {
-          error: "Insufficient available points.",
+          error: "Insufficient available redeemable USDT value.",
           availablePoints: available,
           httpStatus: 409,
         } as const;

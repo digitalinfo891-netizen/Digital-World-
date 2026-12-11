@@ -350,25 +350,25 @@ export default async function DashboardPage() {
           </section>{" "}
           {/* Network overview */}{" "}
           <Section
-            title="My Binary Network"
-            description="Your complete downline, split by active and non-active membership."
+            title="My Student Network"
+            description="Your complete downline, split by active and non-active student status."
           >
             {" "}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               {" "}
               <Stat
-                label="Total Members"
+                label="Total Students"
                 value={formatNumber(totalMembers)}
               />{" "}
               <Stat
-                label="Active Members"
+                label="Active Students"
                 value={formatNumber(activeMembers)}
-                detail="Members with active entitlement"
+                detail="Students with active entitlement"
               />{" "}
               <Stat
-                label="Non-Active Members"
+                label="Non-Active Students"
                 value={formatNumber(nonActiveMembers)}
-                detail="Members without active entitlement"
+                detail="Students without active entitlement"
               />{" "}
             </div>{" "}
             <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -389,7 +389,7 @@ export default async function DashboardPage() {
                   {" "}
                   {formatNumber(leftTotal)}{" "}
                 </p>{" "}
-                <p className="text-xs text-slate-500">Total members</p>{" "}
+                <p className="text-xs text-slate-500">Total students</p>{" "}
                 <div className="mt-4 grid grid-cols-2 gap-3">
                   {" "}
                   <div className="rounded-lg border border-emerald-200 bg-gradient-to-br from-emerald-50 to-green-100 p-3 dark:border-emerald-400/30 dark:from-emerald-950 dark:to-green-900">
@@ -430,7 +430,7 @@ export default async function DashboardPage() {
                   {" "}
                   {formatNumber(rightTotal)}{" "}
                 </p>{" "}
-                <p className="text-xs text-slate-500">Total members</p>{" "}
+                <p className="text-xs text-slate-500">Total students</p>{" "}
                 <div className="mt-4 grid grid-cols-2 gap-3">
                   {" "}
                   <div className="rounded-lg border border-emerald-200 bg-gradient-to-br from-emerald-50 to-green-100 p-3 dark:border-emerald-400/30 dark:from-emerald-950 dark:to-green-900">

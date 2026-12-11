@@ -1,4 +1,3 @@
-import DashboardClickableCard from "@/components/DashboardClickableCard";
 import Link from "next/link";
 import { randomBytes } from "node:crypto";
 import { requireUser } from "@/lib/auth";
@@ -6,11 +5,76 @@ import { prisma } from "@/lib/prisma";
 import ReferralLinkActions from "@/components/dashboard/ReferralLinkActions";
 import DashboardShell from "@/components/dashboard/DashboardShell";
 export const instant = false;
-
+function formatNumber(value: number) {
+  return value.toLocaleString("en-IN");
+}
+function formatAmount(
+  value: number | string | { toString(): string },
+  digits = 4,
+) {
+  return Number(value).toLocaleString("en-IN", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: digits,
+  });
+}
+function Stat({
+  label,
+  value,
+  detail,
+}: {
+  label: string;
+  value: string | number;
+  detail?: string;
+}) {
+  return (
+    <div className="min-w-0 rounded-xl border border-blue-200/70 bg-gradient-to-br from-white via-blue-50 to-indigo-100 p-4 shadow-md shadow-blue-950/5 transition-colors dark:border-indigo-400/20 dark:from-slate-900 dark:via-blue-950 dark:to-indigo-950 dark:shadow-black/20">
+      {" "}
+      <p className="text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-blue-200/80">
+        {" "}
+        {label}{" "}
+      </p>{" "}
+      <p className="mt-2 break-words text-2xl font-extrabold text-slate-900 dark:text-white">
+        {" "}
+        {value}{" "}
+      </p>{" "}
+      {detail && (
+        <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+          {detail}
+        </p>
+      )}{" "}
+    </div>
+  );
+}
+function Section({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="mt-7">
+      {" "}
+      <div className="mb-3">
+        {" "}
+        <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
+          {title}
+        </h2>{" "}
+        {description && (
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+            {description}
+          </p>
+        )}{" "}
+      </div>{" "}
+      {children}{" "}
+    </section>
+  );
+}
 export default async function DashboardPage() {
   const user = await requireUser();
   const isAdmin = user.role === "ADMIN" || user.role === "SUPER_ADMIN";
-
   const [entitlement, latestPayment] = await Promise.all([
     prisma.entitlement.findUnique({
       where: { userId: user.id },
@@ -21,24 +85,18 @@ export default async function DashboardPage() {
       orderBy: { createdAt: "desc" },
       select: { status: true, amount: true, currency: true },
     }),
-  ]);
-
-  // Ensure existing accounts also have a unique referral code.
+  ]); // Ensure existing accounts also have a unique referral code.
   let referralCode: string | null = null;
-
   for (let attempt = 0; attempt < 5 && !referralCode; attempt++) {
     const current = await prisma.user.findUnique({
       where: { id: user.id },
       select: { referralCode: true },
     });
-
     if (current?.referralCode) {
       referralCode = current.referralCode;
       break;
     }
-
     const candidate = `DR${randomBytes(5).toString("hex").toUpperCase()}`;
-
     try {
       const updated = await prisma.user.update({
         where: { id: user.id },
@@ -50,20 +108,30 @@ export default async function DashboardPage() {
       // A unique-code collision can be retried.
     }
   }
-
-  const currentUser = await prisma.user.findUnique({ where: { id: user.id }, select: { demoConvertedAt: true } });
-  const eligibilityFilter = currentUser?.demoConvertedAt ? { createdAt: { gte: currentUser.demoConvertedAt } } : {};
-
+  const currentUser = await prisma.user.findUnique({
+    where: { id: user.id },
+    select: { demoConvertedAt: true },
+  });
+  const eligibilityFilter = currentUser?.demoConvertedAt
+    ? { createdAt: { gte: currentUser.demoConvertedAt } }
+    : {};
   const [
     totalReferrals,
     rewardedReferralMembers,
     rewardBalance,
     recentRewards,
     recentRedemptions,
+    conversionSummary,
+    usdtBalance,
+    reservedUsdt,
+    loanWallets,
+    upgradeWallet,
+    activeEnrollments,
+    completedEnrollments,
+    totalLessons,
+    completedLessons,
   ] = await Promise.all([
-    prisma.user.count({
-      where: { referredById: user.id },
-    }),
+    prisma.user.count({ where: { referredById: user.id } }),
     prisma.rewardLedger.findMany({
       where: {
         userId: user.id,
@@ -102,267 +170,586 @@ export default async function DashboardPage() {
         createdAt: true,
       },
     }),
+    prisma.rewardConversion.aggregate({
+      where: { userId: user.id, status: "COMPLETED" },
+      _sum: { points: true, usdtAmount: true },
+    }),
+    prisma.usdtLedger.aggregate({
+      where: { userId: user.id, ...eligibilityFilter },
+      _sum: { amount: true },
+    }),
+    prisma.usdtWithdrawal.aggregate({
+      where: {
+        userId: user.id,
+        status: { in: ["PENDING", "APPROVED"] },
+        ...eligibilityFilter,
+      },
+      _sum: { amount: true },
+    }),
+    prisma.loanWallet.findMany({
+      where: { userId: user.id },
+      orderBy: { asset: "asc" },
+      select: { asset: true, balance: true },
+    }),
+    prisma.upgradeWallet.findUnique({
+      where: { userId: user.id },
+      select: { balance: true },
+    }),
+    prisma.courseEnrollment.count({
+      where: { userId: user.id, status: "ACTIVE", revokedAt: null },
+    }),
+    prisma.courseEnrollment.count({
+      where: { userId: user.id, status: "COMPLETED", revokedAt: null },
+    }),
+    prisma.lessonProgress.count({ where: { userId: user.id } }),
+    prisma.lessonProgress.count({
+      where: { userId: user.id, completedAt: { not: null } },
+    }),
   ]);
-
   const successfulReferrals = rewardedReferralMembers.length;
   const availablePoints = rewardBalance._sum.points ?? 0;
+  const totalConvertedPoints = conversionSummary._sum.points ?? 0;
+  const totalConvertedUsdt = conversionSummary._sum.usdtAmount ?? 0;
+  const currentUsdtBalance = usdtBalance._sum.amount ?? 0;
+  const reservedUsdtBalance = reservedUsdt._sum.amount ?? 0;
+  const availableUsdtBalance =
+    Number(currentUsdtBalance) - Number(reservedUsdtBalance);
   const referralUrl = referralCode
     ? `/register?ref=${encodeURIComponent(referralCode)}`
     : "/register";
-
   const hasAccess = Boolean(entitlement && !entitlement.revokedAt);
   const paymentStatus = hasAccess
     ? "Lifetime access active"
     : latestPayment
       ? latestPayment.status.replaceAll("_", " ")
       : "No payment started";
-
   const statusColor = hasAccess
-    ? "border-blue-200 bg-blue-50 text-blue-800"
+    ? "border-emerald-300 bg-gradient-to-br from-emerald-50 via-green-50 to-teal-100 text-emerald-950 dark:border-emerald-400/40 dark:from-emerald-950 dark:via-green-950 dark:to-teal-900 dark:text-emerald-100"
     : latestPayment?.status === "UNDER_REVIEW"
-      ? "border-amber-200 bg-amber-50 text-amber-800"
+      ? "border-amber-300 bg-gradient-to-br from-amber-50 via-yellow-50 to-orange-100 text-amber-950 dark:border-amber-400/40 dark:from-amber-950 dark:via-yellow-950 dark:to-orange-900 dark:text-amber-100"
       : latestPayment?.status === "CONFIRMED"
-        ? "border-blue-200 bg-blue-50 text-blue-800"
-        : "border-slate-200 bg-slate-50 text-slate-700";
-
-  const cardClass = "flex h-[110px] min-w-0 flex-col overflow-y-auto rounded-xl border border-slate-200 bg-gradient-to-br from-white via-blue-50/40 to-slate-50 p-3 text-slate-900 shadow-sm transition-all duration-200 hover:shadow-md [&_h3]:mt-0 [&_h3]:mb-3 [&_h3]:pl-0 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:leading-6 [&_p]:leading-4";
-
+        ? "border-blue-300 bg-gradient-to-br from-blue-50 via-sky-50 to-indigo-100 text-blue-950 dark:border-blue-400/40 dark:from-blue-950 dark:via-sky-950 dark:to-indigo-900 dark:text-blue-100"
+        : "border-slate-300 bg-gradient-to-br from-slate-50 via-gray-50 to-slate-100 text-slate-900 dark:border-slate-500/40 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 dark:text-slate-100"; // Binary network calculation: same placement-tree method as /account.
+  const root = await prisma.binaryPlacement.findUnique({
+    where: { userId: user.id },
+    select: { id: true },
+  });
+  const visited = new Set<string>();
+  const branchByPlacement = new Map<string, "LEFT" | "RIGHT">();
+  const branchByUser = new Map<string, "LEFT" | "RIGHT">();
+  let frontier = root ? [root.id] : [];
+  if (root) visited.add(root.id);
+  let totalMembers = 0;
+  let leftTotal = 0;
+  let rightTotal = 0;
+  while (frontier.length > 0) {
+    const children = await prisma.binaryPlacement.findMany({
+      where: { parentId: { in: frontier } },
+      select: { id: true, userId: true, parentId: true, position: true },
+    });
+    const next: string[] = [];
+    for (const placement of children) {
+      if (visited.has(placement.id)) continue;
+      visited.add(placement.id);
+      next.push(placement.id);
+      const branch =
+        placement.parentId === root?.id
+          ? placement.position
+          : placement.parentId
+            ? branchByPlacement.get(placement.parentId)
+            : undefined;
+      if (branch !== "LEFT" && branch !== "RIGHT") continue;
+      branchByPlacement.set(placement.id, branch);
+      branchByUser.set(placement.userId, branch);
+      totalMembers++;
+      if (branch === "LEFT") leftTotal++;
+      else rightTotal++;
+    }
+    frontier = next;
+  }
+  const downlineUserIds = [...branchByUser.keys()];
+  const activeEntitlements = downlineUserIds.length
+    ? await prisma.entitlement.findMany({
+        where: { userId: { in: downlineUserIds }, revokedAt: null },
+        select: { userId: true },
+      })
+    : [];
+  const activeIds = new Set(activeEntitlements.map((item) => item.userId));
+  const activeMembers = activeIds.size;
+  const nonActiveMembers = totalMembers - activeMembers;
+  const leftActive = downlineUserIds.filter(
+    (id) => branchByUser.get(id) === "LEFT" && activeIds.has(id),
+  ).length;
+  const leftNonActive = leftTotal - leftActive;
+  const rightActive = downlineUserIds.filter(
+    (id) => branchByUser.get(id) === "RIGHT" && activeIds.has(id),
+  ).length;
+  const rightNonActive = rightTotal - rightActive;
+  const walletAssets = ["INR", "USDT", "SMO", "SST", "SMM"] as const;
+  const walletBalances = walletAssets.map((asset) => ({
+    asset,
+    balance: loanWallets.find((wallet) => wallet.asset === asset)?.balance ?? 0,
+  }));
+  const lessonCompletion =
+    totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
   return (
-    <DashboardShell userName={user.name} userEmail={user.email ?? ""} role={user.role} isAdmin={isAdmin}>
+    <DashboardShell
+      userName={user.name}
+      userEmail={user.email ?? ""}
+      role={user.role}
+      isAdmin={isAdmin}
+    >
+      {" "}
       <main className="min-h-screen bg-slate-50 text-slate-900">
-<div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 sm:py-10 lg:px-8">
-        <section
-          className="welcome-banner relative w-full min-w-0 rounded-3xl p-5 text-white shadow-xl sm:p-8 lg:p-10"
-          style={{
-            background: "linear-gradient(120deg, #243b9b 0%, #4f46e5 55%, #7047d3 100%)",
-          }}
-        >
-          <div className="grid min-w-0 grid-cols-1 items-start gap-6">
-            <div className="welcome-banner-content min-w-0">
-              <p className="text-xs font-bold uppercase tracking-[0.22em] text-blue-100 sm:text-sm">
-                Your learning workspace
-              </p>
-              <h1 className="mt-3 break-words text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl lg:text-4xl">
-                Welcome, {user.name}
-              </h1>
-              <p className="mt-4 max-w-xl break-words text-sm leading-6 text-blue-50 sm:text-base sm:leading-7">
-                Learn new skills, track your journey, and keep your account
-                and payment information in one place.
-              </p>
-              <div className="mt-6 flex flex-wrap items-center gap-3">
-                <Link href="/payment" className="inline-flex min-h-11 max-w-full items-center justify-center whitespace-normal rounded-xl bg-white px-5 py-3 text-sm font-bold !text-blue-900 shadow-md transition hover:bg-blue-50">
-                  {hasAccess ? "View Access Status" : "Payment & Access"}
-                </Link>
-                <Link href="/" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/50 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10">
-                  Visit Website
-                </Link>
-              </div>
-            </div>
-
-            <div className="account-status-panel w-full min-w-0 self-start rounded-2xl border border-white/20 bg-white/10 p-4 backdrop-blur-sm md:p-5">
-              <p className="text-sm text-blue-100">Account type</p>
-              <p className="mt-2 text-xl font-bold">
-                {isAdmin ? "Administrator" : "Learner"}
-              </p>
-              <div className="mt-3 border-t border-white/20 pt-3">
-                <p className="text-sm text-blue-100">Access status</p>
-                <p className="mt-1 font-semibold">
-                  {hasAccess ? "Active" : "Awaiting access"}
-                </p>
-              </div>
-            </div>
-          </div>
-          
-
-<section className="mt-8">
-          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">
-                Your workspace
-              </h2>
-              <p className="dashboard-description mt-1 text-sm">
-                Quick access to your learning and account tools.
-              </p>
-            </div>
-            <span className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600">
-              {user.role.replaceAll("_", " ")}
-            </span>
-          </div>
-
-          <div 
-className="dashboard-cards grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <DashboardClickableCard href="/courses" className={`${cardClass}`} style={{ background: "linear-gradient(135deg, #dbeafe 0%, #eff6ff 100%)", height: "220px", minHeight: "220px", maxHeight: "220px", overflowY: "auto" }}>
-              <h3 className="mt-5 text-lg font-bold">My Courses</h3>
-              <p className="mt-2 min-h-12 text-sm leading-6 text-slate-600">
-                Find your learning content as courses become available.
-              </p>
-              <span className="mt-4 inline-block text-xs font-semibold text-slate-400">Learning library</span>
-            </DashboardClickableCard>
-
-            <DashboardClickableCard href="/progress" className={`${cardClass}`} style={{ background: "linear-gradient(135deg, #ede9fe 0%, #f5f3ff 100%)", height: "220px", minHeight: "220px", maxHeight: "220px", overflowY: "auto" }}>
-              <h3 className="mt-5 text-lg font-bold">Learning Progress</h3>
-              <p className="mt-2 min-h-12 text-sm leading-6 text-slate-600">
-                Your lesson, quiz, and project tracking workspace.
-              </p>
-              <span className="mt-4 inline-block text-xs font-semibold text-slate-400">Progress tracking</span>
-            </DashboardClickableCard>
-
-            <DashboardClickableCard href="/account" className={`${cardClass}`} style={{ background: "linear-gradient(135deg, #fce7f3 0%, #fdf2f8 100%)", height: "220px", minHeight: "220px", maxHeight: "220px", overflowY: "auto" }}>
-              <h3 className="mt-5 text-lg font-bold">My Account</h3>
-              <p className="mt-2 break-words text-sm leading-6 text-slate-600">{user.email}</p>
-              <p className="mt-3 text-xs text-slate-500">Account role: {user.role}</p>
-            </DashboardClickableCard>
-
-            <DashboardClickableCard href="/dashboard/inviteandearn" className={`${cardClass} !border-amber-200`} style={{ background: "linear-gradient(135deg, #fef3c7 0%, #fffbeb 100%)", height: "220px", minHeight: "220px", maxHeight: "220px", overflowY: "auto" }}>
-              <h3 className="mt-5 text-lg font-bold">My Rewards</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-600">
-                Earn reward points when someone you refer completes an eligible payment confirmed by an administrator.
-              </p>
-              <p className="mt-4 rounded-xl border border-amber-200 bg-white/70 p-3 text-sm text-slate-600">Your reward balance is updated when eligible referrals are confirmed.</p>
-              <p className="mt-3 text-sm text-slate-600">Eligible referral rewards are shown in your reward history.</p>
-              <Link href="/dashboard/inviteandearn" className="mt-4 inline-flex text-sm font-bold text-amber-800 hover:text-amber-950">
-                View rewards history
-              </Link>
-            </DashboardClickableCard>
-          <DashboardClickableCard href="/dashboard/inviteandearn" className={cardClass} style={{ background: "linear-gradient(135deg, #ccfbf1 0%, #f0fdfa 100%)", height: "220px", minHeight: "220px", maxHeight: "220px", overflowY: "auto" }}>
-            <h3 className="mt-5 text-lg font-bold">Invite and earn</h3>
-            
-            <p className="mt-2 text-sm leading-6 text-slate-600">
-              Invite learners to Digital World. Your referral reward is credited only after the eligible payment is confirmed.
-            </p>
-
-            <div className="mt-5 rounded-xl bg-blue-50 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-blue-800">Your referral code</p>
-              <p className="mt-1 break-all text-lg font-extrabold tracking-wide text-blue-950">
-                {referralCode ?? "Temporarily unavailable"}
-              </p>
-            </div>
-
-            <p className="mt-4 text-sm text-slate-600">
-              Learners invited: <strong>{totalReferrals}</strong>
-              {" | "}
-              Rewarded downline members: <strong>{successfulReferrals}</strong>
-            </p>
-
-            <div className="mt-4 break-all rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
-              {referralUrl}
-            </div>
-            <div className="mt-4 flex flex-wrap gap-3">
+        {" "}
+        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+          {" "}
+          {/* Welcome and account status */}{" "}
+          <section className="rounded-2xl bg-gradient-to-r from-blue-950 via-blue-800 to-indigo-700 p-5 !text-white shadow-lg sm:p-7">
+            {" "}
+            <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center">
+              {" "}
+              <div className="min-w-0">
+                {" "}
+                <p className="text-xs font-bold uppercase tracking-widest !text-blue-200">
+                  {" "}
+                  Digital World Dashboard{" "}
+                </p>{" "}
+                <h1 className="mt-2 break-words text-2xl font-extrabold !text-white sm:text-3xl">
+                  {" "}
+                  Welcome, {user.name}{" "}
+                </h1>{" "}
+                <p className="mt-2 text-sm !text-blue-100">
+                  {" "}
+                  Your network, rewards, wallets and learning overview.{" "}
+                </p>{" "}
+                <p className="mt-3 text-xs !text-blue-200">
+                  {" "}
+                  {user.email ?? "Email not available"} ·{" "}
+                  {user.role.replaceAll("_", " ")}{" "}
+                </p>{" "}
+              </div>{" "}
+              <div className="flex flex-wrap gap-2">
+                {" "}
+                <Link
+                  href="/account"
+                  className="rounded-xl border border-white/50 bg-white/10 px-4 py-2 text-sm font-semibold !text-white transition hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                >
+                  {" "}
+                  My Account{" "}
+                </Link>{" "}
+                <Link
+                  href="/payment"
+                  className="rounded-xl border border-amber-300 bg-gradient-to-r from-amber-300 to-yellow-400 px-4 py-2 text-sm font-extrabold !text-slate-950 shadow-md transition hover:from-amber-200 hover:to-yellow-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                >
+                  {" "}
+                  Payment & Access{" "}
+                </Link>{" "}
+              </div>{" "}
+            </div>{" "}
+          </section>{" "}
+          {/* Network overview */}{" "}
+          <Section
+            title="My Binary Network"
+            description="Your complete downline, split by active and non-active membership."
+          >
+            {" "}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {" "}
+              <Stat
+                label="Total Members"
+                value={formatNumber(totalMembers)}
+              />{" "}
+              <Stat
+                label="Active Members"
+                value={formatNumber(activeMembers)}
+                detail="Members with active entitlement"
+              />{" "}
+              <Stat
+                label="Non-Active Members"
+                value={formatNumber(nonActiveMembers)}
+                detail="Members without active entitlement"
+              />{" "}
+            </div>{" "}
+            <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+              {" "}
+              <div className="rounded-2xl border border-blue-200/70 bg-gradient-to-br from-white via-blue-50 to-indigo-100 p-5 shadow-md dark:border-blue-400/20 dark:from-slate-900 dark:via-blue-950 dark:to-indigo-950">
+                {" "}
+                <div className="flex items-center justify-between">
+                  {" "}
+                  <h3 className="text-base font-extrabold text-blue-900">
+                    Left Team
+                  </h3>{" "}
+                  <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">
+                    {" "}
+                    LEFT{" "}
+                  </span>{" "}
+                </div>{" "}
+                <p className="mt-3 text-3xl font-extrabold text-slate-900 dark:text-white dark:text-white">
+                  {" "}
+                  {formatNumber(leftTotal)}{" "}
+                </p>{" "}
+                <p className="text-xs text-slate-500">Total members</p>{" "}
+                <div className="mt-4 grid grid-cols-2 gap-3">
+                  {" "}
+                  <div className="rounded-lg border border-emerald-200 bg-gradient-to-br from-emerald-50 to-green-100 p-3 dark:border-emerald-400/30 dark:from-emerald-950 dark:to-green-900">
+                    {" "}
+                    <p className="text-xs font-semibold text-emerald-800 dark:text-emerald-200">
+                      Active
+                    </p>{" "}
+                    <p className="mt-1 text-xl font-extrabold text-emerald-900 dark:text-emerald-100">
+                      {" "}
+                      {formatNumber(leftActive)}{" "}
+                    </p>{" "}
+                  </div>{" "}
+                  <div className="rounded-lg border border-rose-200 bg-gradient-to-br from-rose-50 to-red-100 p-3 dark:border-rose-400/30 dark:from-rose-950 dark:to-red-900">
+                    {" "}
+                    <p className="text-xs font-semibold text-rose-800 dark:text-rose-200">
+                      Non-Active
+                    </p>{" "}
+                    <p className="mt-1 text-xl font-extrabold text-rose-900 dark:text-rose-100">
+                      {" "}
+                      {formatNumber(leftNonActive)}{" "}
+                    </p>{" "}
+                  </div>{" "}
+                </div>{" "}
+              </div>{" "}
+              <div className="rounded-2xl border border-indigo-200/70 bg-gradient-to-br from-white via-indigo-50 to-violet-100 p-5 shadow-md dark:border-indigo-400/20 dark:from-slate-900 dark:via-indigo-950 dark:to-violet-950">
+                {" "}
+                <div className="flex items-center justify-between">
+                  {" "}
+                  <h3 className="text-base font-extrabold text-indigo-900">
+                    Right Team
+                  </h3>{" "}
+                  <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700">
+                    {" "}
+                    RIGHT{" "}
+                  </span>{" "}
+                </div>{" "}
+                <p className="mt-3 text-3xl font-extrabold text-slate-900 dark:text-white dark:text-white">
+                  {" "}
+                  {formatNumber(rightTotal)}{" "}
+                </p>{" "}
+                <p className="text-xs text-slate-500">Total members</p>{" "}
+                <div className="mt-4 grid grid-cols-2 gap-3">
+                  {" "}
+                  <div className="rounded-lg border border-emerald-200 bg-gradient-to-br from-emerald-50 to-green-100 p-3 dark:border-emerald-400/30 dark:from-emerald-950 dark:to-green-900">
+                    {" "}
+                    <p className="text-xs font-semibold text-emerald-800 dark:text-emerald-200">
+                      Active
+                    </p>{" "}
+                    <p className="mt-1 text-xl font-extrabold text-emerald-900 dark:text-emerald-100">
+                      {" "}
+                      {formatNumber(rightActive)}{" "}
+                    </p>{" "}
+                  </div>{" "}
+                  <div className="rounded-lg border border-rose-200 bg-gradient-to-br from-rose-50 to-red-100 p-3 dark:border-rose-400/30 dark:from-rose-950 dark:to-red-900">
+                    {" "}
+                    <p className="text-xs font-semibold text-rose-800 dark:text-rose-200">
+                      Non-Active
+                    </p>{" "}
+                    <p className="mt-1 text-xl font-extrabold text-rose-900 dark:text-rose-100">
+                      {" "}
+                      {formatNumber(rightNonActive)}{" "}
+                    </p>{" "}
+                  </div>{" "}
+                </div>{" "}
+              </div>{" "}
+            </div>{" "}
+          </Section>{" "}
+          {/* Referral overview */}{" "}
+          <Section title="Referral Overview">
+            {" "}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {" "}
+              <Stat
+                label="Direct Referrals"
+                value={formatNumber(totalReferrals)}
+              />{" "}
+              <Stat
+                label="Rewarded Referral Members"
+                value={formatNumber(successfulReferrals)}
+                detail="Distinct referred members with referral bonus entries"
+              />{" "}
+            </div>{" "}
+            <div className="mt-4 rounded-xl border border-blue-200/70 bg-gradient-to-br from-white via-blue-50 to-indigo-100 p-5 shadow-md shadow-blue-950/5 dark:border-indigo-400/20 dark:from-slate-900 dark:via-blue-950 dark:to-indigo-950 dark:shadow-black/20">
+              {" "}
+              <p className="text-xs font-bold uppercase tracking-wide text-slate-600 dark:text-blue-200/80">
+                {" "}
+                Your Referral Code{" "}
+              </p>{" "}
+              <p className="mt-1 break-all text-xl font-extrabold tracking-wide text-blue-800 dark:text-blue-200">
+                {" "}
+                {referralCode ?? "Temporarily unavailable"}{" "}
+              </p>{" "}
+              <p className="mt-3 text-xs font-bold uppercase tracking-wide text-slate-600 dark:text-blue-200/80">
+                {" "}
+                Registration Link{" "}
+              </p>{" "}
+              <p className="mt-1 break-all rounded-lg border border-blue-100 bg-gradient-to-r from-blue-50 to-indigo-50 p-3 text-sm text-slate-700 dark:border-blue-400/20 dark:from-slate-800 dark:to-indigo-950 dark:text-slate-100">
+                {" "}
+                {referralUrl}{" "}
+              </p>{" "}
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                {" "}
+                <Link
+                  href={referralUrl}
+                  className="rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-800"
+                >
+                  {" "}
+                  Open Registration Link{" "}
+                </Link>{" "}
+                <ReferralLinkActions referralUrl={referralUrl} />{" "}
+                <Link
+                  href="/dashboard/inviteandearn"
+                  className="text-sm font-bold text-blue-700 hover:underline dark:text-blue-300"
+                >
+                  {" "}
+                  Rewards History{" "}
+                </Link>{" "}
+              </div>{" "}
+            </div>{" "}
+          </Section>{" "}
+          {/* Rewards */}{" "}
+          <Section
+            title="Rewards Overview"
+            description="Balances and completed conversions recorded in your account."
+          >
+            {" "}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {" "}
+              <Stat
+                label="Reward Points"
+                value={formatNumber(availablePoints)}
+                detail="Current eligible ledger total"
+              />{" "}
+              <Stat
+                label="Converted Points"
+                value={formatNumber(totalConvertedPoints)}
+                detail="Completed conversions"
+              />{" "}
+              <Stat
+                label="Converted USDT"
+                value={`${formatAmount(totalConvertedUsdt)} USDT`}
+              />{" "}
+              <Stat
+                label="USDT Ledger Balance"
+                value={`${formatAmount(currentUsdtBalance)} USDT`}
+              />{" "}
+              <Stat
+                label="Reserved USDT"
+                value={`${formatAmount(reservedUsdtBalance)} USDT`}
+                detail="Pending and approved withdrawals"
+              />{" "}
+              <Stat
+                label="Available USDT"
+                value={`${formatAmount(availableUsdtBalance)} USDT`}
+                detail="Ledger balance minus reserved withdrawals"
+              />{" "}
+            </div>{" "}
+            <div className="mt-3">
+              {" "}
               <Link
-                href={referralUrl}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-800"
+                href="/dashboard/inviteandearn"
+                className="text-sm font-bold text-blue-700 hover:underline dark:text-blue-300"
               >
-                Open registration link
-              </Link>
-              <ReferralLinkActions referralUrl={referralUrl} />
-            </div>
-            <p className="mt-3 text-xs leading-5 text-slate-500">
-              Your referral link automatically fills in your referral code during registration.
-            </p>
-          </DashboardClickableCard>
-
-          <DashboardClickableCard href="/dashboard/activity" className={cardClass} style={{ background: "linear-gradient(135deg, #ffe4e6 0%, #fff1f2 100%)", height: "220px", minHeight: "220px", maxHeight: "220px", overflowY: "auto" }}>
-            <h3 className="mt-5 text-lg font-bold">Activity</h3>
-            
-
+                {" "}
+                Open Rewards & Conversion Details →{" "}
+              </Link>{" "}
+            </div>{" "}
+          </Section>{" "}
+          {/* Wallets */}{" "}
+          <Section
+            title="My Wallets"
+            description="Balances from your existing wallet records."
+          >
+            {" "}
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+              {" "}
+              {walletBalances.map((wallet) => (
+                <Stat
+                  key={wallet.asset}
+                  label={`${wallet.asset} Loan Wallet`}
+                  value={formatAmount(wallet.balance, 4)}
+                />
+              ))}{" "}
+            </div>{" "}
+            <div className="mt-3">
+              {" "}
+              <Stat
+                label="Upgrade Wallet"
+                value={formatAmount(upgradeWallet?.balance ?? 0, 4)}
+                detail="Upgrade wallet balance"
+              />{" "}
+            </div>{" "}
+          </Section>{" "}
+          {/* Membership and learning */}{" "}
+          <Section title="Membership & Learning">
+            {" "}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {" "}
+              <div className={`rounded-xl border p-4 ${statusColor}`}>
+                {" "}
+                <p className="text-xs font-bold uppercase tracking-wide">
+                  {" "}
+                  Membership Status{" "}
+                </p>{" "}
+                <p className="mt-2 text-lg font-extrabold">
+                  {paymentStatus}
+                </p>{" "}
+                <Link
+                  href="/payment"
+                  className="mt-3 inline-block text-sm font-bold underline"
+                >
+                  {" "}
+                  View Payment Details{" "}
+                </Link>{" "}
+              </div>{" "}
+              <Stat
+                label="Active Enrollments"
+                value={formatNumber(activeEnrollments)}
+              />{" "}
+              <Stat
+                label="Completed Enrollments"
+                value={formatNumber(completedEnrollments)}
+              />{" "}
+              <Stat
+                label="Lessons Completed"
+                value={`${formatNumber(completedLessons)} / ${formatNumber(totalLessons)}`}
+                detail={`${lessonCompletion}% completion`}
+              />{" "}
+            </div>{" "}
+            <div className="mt-4 flex flex-wrap gap-3">
+              {" "}
+              <Link
+                href="/courses"
+                className="rounded-xl border border-blue-200 bg-gradient-to-r from-blue-50 to-indigo-100 px-4 py-2.5 text-sm font-bold text-blue-900 shadow-sm transition hover:from-blue-100 hover:to-indigo-200 dark:border-blue-400/30 dark:from-slate-900 dark:to-indigo-950 dark:text-blue-100 dark:hover:from-blue-950 dark:hover:to-indigo-900"
+              >
+                {" "}
+                My Courses{" "}
+              </Link>{" "}
+              <Link
+                href="/progress"
+                className="rounded-xl border border-blue-200 bg-gradient-to-r from-blue-50 to-indigo-100 px-4 py-2.5 text-sm font-bold text-blue-900 shadow-sm transition hover:from-blue-100 hover:to-indigo-200 dark:border-blue-400/30 dark:from-slate-900 dark:to-indigo-950 dark:text-blue-100 dark:hover:from-blue-950 dark:hover:to-indigo-900"
+              >
+                {" "}
+                Learning Progress{" "}
+              </Link>{" "}
+              <Link
+                href="/account"
+                className="rounded-xl border border-blue-200 bg-gradient-to-r from-blue-50 to-indigo-100 px-4 py-2.5 text-sm font-bold text-blue-900 shadow-sm transition hover:from-blue-100 hover:to-indigo-200 dark:border-blue-400/30 dark:from-slate-900 dark:to-indigo-950 dark:text-blue-100 dark:hover:from-blue-950 dark:hover:to-indigo-900"
+              >
+                {" "}
+                Account Details{" "}
+              </Link>{" "}
+            </div>{" "}
+          </Section>{" "}
+          {/* Recent activity */}{" "}
+          <Section title="Recent Activity">
+            {" "}
             {recentRewards.length === 0 && recentRedemptions.length === 0 ? (
-              <p className="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
-                No reward activity yet. Your confirmed referral rewards will appear here.
-              </p>
+              <div className="rounded-xl border border-blue-200 bg-gradient-to-br from-blue-50 via-indigo-50 to-violet-100 p-5 text-sm text-slate-700 dark:border-indigo-400/30 dark:from-slate-900 dark:via-blue-950 dark:to-indigo-950 dark:text-slate-300">
+                {" "}
+                No reward activity yet. Your reward and redemption activity will
+                appear here.{" "}
+              </div>
             ) : (
-              <div className="mt-4 space-y-3">
+              <div className="space-y-3">
+                {" "}
                 {recentRewards.map((reward) => (
-                  <div key={reward.id} className="flex items-start justify-between gap-3 rounded-xl border border-slate-100 p-3">
-                    <div>
-                      <p className="text-sm font-semibold text-slate-800">{reward.description}</p>
-                      <p className="mt-1 text-xs text-slate-500">
-                        {reward.createdAt.toLocaleDateString("en-IN")}
-                      </p>
-                    </div>
-                    <span className={`shrink-0 text-sm font-bold ${reward.points >= 0 ? "text-blue-700" : "text-rose-700"}`}>
-                      {reward.points > 0 ? "+" : ""}{reward.points} pts
-                    </span>
+                  <div
+                    key={reward.id}
+                    className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-blue-200/70 bg-gradient-to-r from-white via-blue-50 to-indigo-100 p-4 shadow-sm dark:border-indigo-400/25 dark:from-slate-900 dark:via-blue-950 dark:to-indigo-950"
+                  >
+                    {" "}
+                    <div className="min-w-0">
+                      {" "}
+                      <p className="break-words text-sm font-semibold text-slate-900 dark:text-slate-100">
+                        {" "}
+                        {reward.description}{" "}
+                      </p>{" "}
+                      <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+                        {" "}
+                        {reward.type.replaceAll("_", " ")} ·{" "}
+                        {reward.createdAt.toLocaleDateString("en-IN")}{" "}
+                      </p>{" "}
+                    </div>{" "}
+                    <span
+                      className={`shrink-0 text-sm font-extrabold ${reward.points >= 0 ? "text-emerald-700" : "text-rose-700"}`}
+                    >
+                      {" "}
+                      {reward.points > 0 ? "+" : ""}{" "}
+                      {formatNumber(reward.points)} pts{" "}
+                    </span>{" "}
                   </div>
-                ))}
-
+                ))}{" "}
                 {recentRedemptions.map((redemption) => (
-                  <div key={redemption.id} className="flex items-start justify-between gap-3 rounded-xl border border-slate-100 p-3">
-                    <div>
-                      <p className="text-sm font-semibold text-slate-800">{redemption.benefit}</p>
-                      <p className="mt-1 text-xs text-slate-500">
-                        Redemption: {redemption.status.replaceAll("_", " ")} | {redemption.createdAt.toLocaleDateString("en-IN")}
-                      </p>
-                    </div>
-                    <span className="shrink-0 text-sm font-bold text-slate-700">{redemption.points} pts</span>
+                  <div
+                    key={redemption.id}
+                    className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-blue-200/70 bg-gradient-to-r from-white via-blue-50 to-indigo-100 p-4 shadow-sm dark:border-indigo-400/25 dark:from-slate-900 dark:via-blue-950 dark:to-indigo-950"
+                  >
+                    {" "}
+                    <div className="min-w-0">
+                      {" "}
+                      <p className="break-words text-sm font-semibold text-slate-900 dark:text-slate-100">
+                        {" "}
+                        {redemption.benefit}{" "}
+                      </p>{" "}
+                      <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+                        {" "}
+                        Redemption: {redemption.status.replaceAll(
+                          "_",
+                          " ",
+                        )} ·{" "}
+                        {redemption.createdAt.toLocaleDateString("en-IN")}{" "}
+                      </p>{" "}
+                    </div>{" "}
+                    <span className="shrink-0 text-sm font-bold text-slate-800 dark:text-slate-100">
+                      {" "}
+                      {formatNumber(redemption.points)} pts{" "}
+                    </span>{" "}
                   </div>
-                ))}
+                ))}{" "}
               </div>
-            )}
-          </DashboardClickableCard>
-          <DashboardClickableCard href="/payment" className={cardClass} style={{ background: "linear-gradient(135deg, #ffedd5 0%, #fff7ed 100%)", height: "220px", minHeight: "220px", maxHeight: "220px", overflowY: "auto" }}>
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div>
-                <h3 className="mt-5 text-lg font-bold text-slate-900">Payments</h3>
-                
-                <p className="mt-2 text-sm leading-6 text-slate-600">
-                  Check your one-time payment and lifetime learning access.
-                </p>
-              </div>
-              <span className="rounded-xl bg-blue-50 px-3 py-2 text-xs font-bold text-blue-800">
-                One-time payment
-              </span>
-            </div>
-
-            <div className={`mt-5 rounded-xl border p-4 ${statusColor}`}>
-              <p className="text-xs font-semibold uppercase tracking-wide">Current status</p>
-              <p className="mt-1 text-lg font-extrabold">{paymentStatus}</p>
-            </div>
-
-            <div className="mt-5 flex flex-wrap gap-3">
-              <Link href="/payment" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-blue-800">
-                Check Payment
-              </Link>
-              {isAdmin && (
-                <Link href="/admin/payments" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50">
-                  Review Payments
-                </Link>
-              )}
-            </div>
-          </DashboardClickableCard>
-
-          {isAdmin ? (
-            <DashboardClickableCard href="/account" className={cardClass} style={{ background: "linear-gradient(135deg, #e0e7ff 0%, #eef2ff 100%)", height: "220px", minHeight: "220px", maxHeight: "220px", overflowY: "auto" }}>
-              <p className="text-xs font-bold uppercase tracking-widest text-blue-700">Administration</p>
-              <h2 className="mt-2 text-xl font-extrabold">Admin tools</h2>
-              <p className="mt-2 text-sm leading-6 text-slate-600">
-                Open the administration area to manage payment reviews and available admin features.
-              </p>
-              <Link href="/admin" className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl border border-blue-700 px-5 py-3 text-sm font-bold text-blue-800 transition hover:bg-blue-50">
-                Open Admin Panel
-              </Link>
-            </DashboardClickableCard>
-          ) : (
-            <article className={cardClass} style={{ background: "linear-gradient(135deg, #d1fae5 0%, #a7d9c5 42%, #e8f8f1 72%, #ffffff 100%)", height: "220px", minHeight: "220px", maxHeight: "220px", overflowY: "auto" }}>
-              <h3 className="mt-5 text-lg font-bold">Your account</h3>
-              
-              <p className="mt-2 text-sm leading-6 text-slate-600">
-                If you have completed a payment, keep your UTR reference handy while the administrator verifies it.
-              </p>
-              <p className="mt-4 rounded-xl bg-slate-50 p-3 text-xs leading-5 text-slate-500">
-                Access is enabled only after payment verification. Never submit a payment reference for a transaction that did not occur.
-              </p>
-            </article>
-          )}
-        </div>
-</section>
-          </section>
-
-            <footer className="py-8 text-center text-xs text-slate-400">
-          DIGITAL WORLD | Your learning journey, in one place.
-        </footer>
-      </div>
-            
-</main>
+            )}{" "}
+            <Link
+              href="/dashboard/activity"
+              className="mt-4 inline-block text-sm font-bold text-blue-700 hover:underline dark:text-blue-300"
+            >
+              {" "}
+              View All Activity →{" "}
+            </Link>{" "}
+          </Section>{" "}
+          {/* Admin access */}{" "}
+          {isAdmin && (
+            <Section title="Administration">
+              {" "}
+              <div className="flex flex-wrap gap-3 rounded-xl border border-blue-200/70 bg-gradient-to-r from-white via-blue-50 to-indigo-100 p-4 shadow-md dark:border-indigo-400/25 dark:from-slate-900 dark:via-blue-950 dark:to-indigo-950">
+                {" "}
+                <Link
+                  href="/admin"
+                  className="rounded-xl border border-slate-700 bg-gradient-to-r from-slate-800 to-slate-950 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:from-slate-700 hover:to-slate-900"
+                >
+                  {" "}
+                  Admin Dashboard{" "}
+                </Link>{" "}
+                <Link
+                  href="/admin/payments"
+                  className="rounded-xl border border-blue-300 bg-gradient-to-r from-blue-50 to-indigo-100 px-4 py-2.5 text-sm font-bold text-blue-950 shadow-sm transition hover:from-blue-100 hover:to-indigo-200 dark:border-blue-400/40 dark:from-slate-800 dark:to-indigo-950 dark:text-blue-100 dark:hover:from-blue-900 dark:hover:to-indigo-900"
+                >
+                  {" "}
+                  Review Payments{" "}
+                </Link>{" "}
+              </div>{" "}
+            </Section>
+          )}{" "}
+          <footer className="py-8 text-center text-xs text-slate-400">
+            {" "}
+            DIGITAL WORLD | Your learning journey, network and rewards in one
+            place.{" "}
+          </footer>{" "}
+        </div>{" "}
+      </main>{" "}
     </DashboardShell>
   );
 }

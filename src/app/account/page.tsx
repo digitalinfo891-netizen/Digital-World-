@@ -1,4 +1,4 @@
-﻿export const instant = false;
+export const instant = false;
 import { randomBytes } from "node:crypto";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -24,24 +24,34 @@ export default async function AccountPage() {
   if (!profile) throw new Error("Account profile not found.");
   const root = await prisma.binaryPlacement.findUnique({ where: { userId: user.id }, select: { id: true } });
   const visited = new Set<string>();
+  const branchByPlacement = new Map<string, "LEFT" | "RIGHT">();
+  const branchByUser = new Map<string, "LEFT" | "RIGHT">();
   let frontier = root ? [root.id] : [];
   if (root) visited.add(root.id);
-  let totalMembers = 0;
-  let leftTotal = 0;
-  let rightTotal = 0;
+  let totalMembers = 0, leftTotal = 0, rightTotal = 0;
   while (frontier.length > 0) {
-    const children = await prisma.binaryPlacement.findMany({ where: { parentId: { in: frontier } }, select: { id: true, position: true } });
+    const children = await prisma.binaryPlacement.findMany({ where: { parentId: { in: frontier } }, select: { id: true, userId: true, parentId: true, position: true } });
     const next: string[] = [];
     for (const placement of children) {
       if (visited.has(placement.id)) continue;
-      visited.add(placement.id);
-      next.push(placement.id);
-      totalMembers++;
-      if (placement.position === "LEFT") leftTotal++;
-      if (placement.position === "RIGHT") rightTotal++;
+      visited.add(placement.id); next.push(placement.id);
+      const branch = placement.parentId === root?.id ? placement.position : placement.parentId ? branchByPlacement.get(placement.parentId) : undefined;
+      if (branch !== "LEFT" && branch !== "RIGHT") continue;
+      branchByPlacement.set(placement.id, branch); branchByUser.set(placement.userId, branch); totalMembers++;
+      if (branch === "LEFT") leftTotal++; else rightTotal++;
     }
     frontier = next;
   }
+  const downlineUserIds = [...branchByUser.keys()];
+  const activeEntitlements = downlineUserIds.length ? await prisma.entitlement.findMany({ where: { userId: { in: downlineUserIds }, revokedAt: null }, select: { userId: true } }) : [];
+  const activeIds = new Set(activeEntitlements.map(item => item.userId));
+  const activeMembers = activeIds.size;
+  const nonActiveMembers = totalMembers - activeMembers;
+  const leftActive = downlineUserIds.filter(id => branchByUser.get(id) === "LEFT" && activeIds.has(id)).length;
+  const leftNonActive = leftTotal - leftActive;
+  const rightActive = downlineUserIds.filter(id => branchByUser.get(id) === "RIGHT" && activeIds.has(id)).length;
+  const rightNonActive = rightTotal - rightActive;
+
   const referralUrl = referralCode ? `/register?ref=${encodeURIComponent(referralCode)}` : "/register";
-  return <AccountDashboard profile={{ ...profile, createdAt: profile.createdAt.toISOString(), emailVerified: profile.emailVerified?.toISOString() ?? null }} referralCode={referralCode} referralUrl={referralUrl} totalReferrals={totalReferrals} referrals={referrals.map(member => ({ ...member, createdAt: member.createdAt.toISOString() }))} totalMembers={totalMembers} leftTotal={leftTotal} rightTotal={rightTotal} />;
+  return <AccountDashboard profile={{ ...profile, createdAt: profile.createdAt.toISOString(), emailVerified: profile.emailVerified?.toISOString() ?? null }} referralCode={referralCode} referralUrl={referralUrl} totalReferrals={totalReferrals} referrals={referrals.map(member => ({ ...member, createdAt: member.createdAt.toISOString() }))} totalMembers={totalMembers} leftTotal={leftTotal} rightTotal={rightTotal} activeMembers={activeMembers} nonActiveMembers={nonActiveMembers} leftActive={leftActive} leftNonActive={leftNonActive} rightActive={rightActive} rightNonActive={rightNonActive} />;
 }

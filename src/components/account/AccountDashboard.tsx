@@ -41,6 +41,12 @@ type Props = {
   totalMembers: number;
   leftTotal: number;
   rightTotal: number;
+  activeMembers: number;
+  nonActiveMembers: number;
+  leftActive: number;
+  leftNonActive: number;
+  rightActive: number;
+  rightNonActive: number;
 };
 
 const sectionClass =
@@ -116,6 +122,12 @@ export default function AccountDashboard({
   totalMembers,
   leftTotal,
   rightTotal,
+  activeMembers,
+  nonActiveMembers,
+  leftActive,
+  leftNonActive,
+  rightActive,
+  rightNonActive,
 }: Props) {
   const [name, setName] = useState(initialProfile.name);
   const [postalCode, setPostalCode] = useState(
@@ -340,12 +352,21 @@ export default function AccountDashboard({
 
   return (
     <main className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6">
-      <section className="rounded-3xl bg-gradient-to-br from-blue-600 to-violet-700 p-6 text-white sm:p-8">
-        <h1 className="text-3xl font-extrabold">My Profile</h1>
-        <p className="mt-2 text-blue-100">
-          Manage your Digital World account information.
-          All changes require administrator approval.
-        </p>
+      <section className="space-y-4">
+        <div>
+          <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">My Account Overview</h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Your network and membership statistics.</p>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-700"><p className="text-xs text-slate-500">Total Network</p><p className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">{totalMembers}</p></div>
+          <div className="rounded-xl border border-emerald-200 p-4 dark:border-emerald-900"><p className="text-xs text-slate-500">Active Members</p><p className="mt-1 text-2xl font-bold text-emerald-600">{activeMembers}</p></div>
+          <div className="rounded-xl border border-amber-200 p-4 dark:border-amber-900"><p className="text-xs text-slate-500">Non-Active Members</p><p className="mt-1 text-2xl font-bold text-amber-600">{nonActiveMembers}</p></div>
+          <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-700"><p className="text-xs text-slate-500">Direct Referrals</p><p className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">{totalReferrals}</p></div>
+        </div>
+        <div className="grid gap-3 md:grid-cols-2">
+          <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-700"><div className="mb-3 flex justify-between"><h2 className="font-bold text-slate-900 dark:text-white">Left Team</h2><span className="text-xl font-extrabold text-slate-900 dark:text-white">{leftTotal}</span></div><div className="grid grid-cols-2 gap-3"><div className="rounded-lg bg-emerald-50 p-3 dark:bg-emerald-950/30"><p className="text-xs text-slate-500">Active</p><p className="text-xl font-bold text-emerald-600">{leftActive}</p></div><div className="rounded-lg bg-amber-50 p-3 dark:bg-amber-950/30"><p className="text-xs text-slate-500">Non-Active</p><p className="text-xl font-bold text-amber-600">{leftNonActive}</p></div></div></div>
+          <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-700"><div className="mb-3 flex justify-between"><h2 className="font-bold text-slate-900 dark:text-white">Right Team</h2><span className="text-xl font-extrabold text-slate-900 dark:text-white">{rightTotal}</span></div><div className="grid grid-cols-2 gap-3"><div className="rounded-lg bg-emerald-50 p-3 dark:bg-emerald-950/30"><p className="text-xs text-slate-500">Active</p><p className="text-xl font-bold text-emerald-600">{rightActive}</p></div><div className="rounded-lg bg-amber-50 p-3 dark:bg-amber-950/30"><p className="text-xs text-slate-500">Non-Active</p><p className="text-xl font-bold text-amber-600">{rightNonActive}</p></div></div></div>
+        </div>
       </section>
 
       {(message || error) && (

@@ -323,7 +323,7 @@ export default function UsersManager() {
                     <tr key={user.id} className="hover:bg-blue-50/50 dark:hover:bg-slate-800/60">
                       <td className="px-5 py-4">
                         <p className="flex flex-wrap items-center gap-2 font-bold text-slate-900 dark:text-white">
-                          {user.name}
+                          <a href={`/admin/users/${user.id}`} className="text-blue-700 underline-offset-2 hover:text-blue-900 hover:underline dark:text-blue-400 dark:hover:text-blue-300" title="View user details">{user.name}</a>
                           {user.isDemo && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">DEMO</span>}
                         </p>
                         {user.isDemo && user.demoBatchId && (
@@ -484,3 +484,4 @@ export default function UsersManager() {
     </div>
   );
 }
+

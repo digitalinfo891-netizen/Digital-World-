@@ -18,7 +18,15 @@ export default async function BinaryDownlineSection() {
     pathByPlacementId.set(rootPlacement.id, "");
   }
 
-  for (let level = 1; frontierPlacementIds.length > 0; level++) {
+  const canViewAllLevels =
+    user.role === "ADMIN" || user.role === "SUPER_ADMIN";
+
+  for (
+    let level = 1;
+    frontierPlacementIds.length > 0 &&
+      (canViewAllLevels || level <= 111);
+    level++
+  ) {
     const childPlacements = await prisma.binaryPlacement.findMany({
       where: { parentId: { in: frontierPlacementIds } },
       select: { id: true, parentId: true, position: true, user: { select: { id: true, name: true, createdAt: true } } },

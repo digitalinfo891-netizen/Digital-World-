@@ -65,9 +65,12 @@ export async function GET(
       };
     } | null = null;
 
+    const canViewAllLevels =
+      currentUser.role === "ADMIN" || currentUser.role === "SUPER_ADMIN";
+
     for (
       let level = 1;
-      frontier.length > 0;
+      frontier.length > 0 && (canViewAllLevels || level <= 111);
       level++
     ) {
       const placements = await prisma.binaryPlacement.findMany({
@@ -121,7 +124,7 @@ export async function GET(
       return NextResponse.json(
         {
           error:
-            "Member not found in your twelve-level binary placement network.",
+            "Member not found in your binary placement network up to the permitted level.",
         },
         { status: 404 },
       );

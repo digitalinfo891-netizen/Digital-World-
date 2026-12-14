@@ -42,9 +42,12 @@ export default async function RewardsPage() {
   }
 
   // Traverse the real binary tree and calculate each complete L/R path.
+  const canViewAllLevels =
+    user.role === "ADMIN" || user.role === "SUPER_ADMIN";
+
   for (
     let level = 1;
-    frontierPlacementIds.length > 0;
+    frontierPlacementIds.length > 0 && (canViewAllLevels || level <= 111);
     level++
   ) {
     const childPlacements = await prisma.binaryPlacement.findMany({

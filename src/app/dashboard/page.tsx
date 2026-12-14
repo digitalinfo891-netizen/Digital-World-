@@ -254,7 +254,15 @@ export default async function DashboardPage() {
   let totalMembers = 0;
   let leftTotal = 0;
   let rightTotal = 0;
-  while (frontier.length > 0) {
+  const canViewAllLevels =
+    user.role === "ADMIN" || user.role === "SUPER_ADMIN";
+  let currentLevel = 0;
+
+  while (
+    frontier.length > 0 &&
+    (canViewAllLevels || currentLevel < 111)
+  ) {
+    currentLevel++;
     const children = await prisma.binaryPlacement.findMany({
       where: { parentId: { in: frontier } },
       select: { id: true, userId: true, parentId: true, position: true },

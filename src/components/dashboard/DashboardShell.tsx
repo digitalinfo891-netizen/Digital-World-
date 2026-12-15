@@ -238,7 +238,7 @@ export default function DashboardShell({
           <Building2 size={19} className="shrink-0" />
 
           <span className="flex-1 text-left">
-            Franchise
+            Classes
           </span>
 
           <ChevronDown

@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
     const token = await createSession(user.id, user.role);
     const response = NextResponse.json({
       ok: true,
-      redirectTo: "/dashboard",
+      redirectTo: user.mustChangePassword ? "/first-login-setup" : "/dashboard",
     });
 
     response.cookies.set(

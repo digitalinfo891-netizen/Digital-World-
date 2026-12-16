@@ -71,12 +71,12 @@ const walletItems: NavItem[] = [
 
 const franchiseItems: NavItem[] = [
   {
-    label: "My Franchise",
+    label: "My Classes",
     href: "/dashboard/franchise",
     icon: LayoutDashboard,
   },
   {
-    label: "Buy Franchise",
+    label: "Book a Class",
     href: "/dashboard/franchise/buy",
     icon: Building2,
   },

@@ -490,3 +490,101 @@ referralComponent: ReferralRewardComponent.PAID_BONUS,
     attemptedPoints,
   };
 }
+
+/**
+ * Batch BASE referral rewards for Book a Class.
+ * Preserves the same rules as processRegistrationBaseRewards.
+ */
+export async function processRegistrationBaseRewardsBatch(
+  tx: Prisma.TransactionClient,
+  newUserIds: string[]
+): Promise<{
+  processed: boolean;
+  attemptedRewards: number;
+  insertedRewards: number;
+  attemptedPoints: number;
+}> {
+  if (newUserIds.length === 0) {
+    return {
+      processed: true,
+      attemptedRewards: 0,
+      insertedRewards: 0,
+      attemptedPoints: 0,
+    };
+  }
+
+  const users = await tx.user.findMany({
+    select: {
+      id: true,
+      referredById: true,
+      createdAt: true,
+    },
+  });
+
+  const userMap = new Map(users.map((user) => [user.id, user]));
+  const rows: RewardRow[] = [];
+
+  for (const newUserId of newUserIds) {
+    const member = userMap.get(newUserId);
+    if (!member) {
+      throw new Error("REWARD_MEMBER_NOT_FOUND");
+    }
+
+    const visited = new Set<string>([member.id]);
+    let ancestorId = member.referredById;
+    let level = 1;
+
+    while (ancestorId && level <= MAX_REFERRAL_LEVEL) {
+      if (visited.has(ancestorId)) break;
+
+      visited.add(ancestorId);
+
+      const ancestor = userMap.get(ancestorId);
+      if (!ancestor) break;
+
+      const points = getBasePoints(level);
+
+      if (points > 0) {
+        rows.push({
+          userId: ancestor.id,
+          points,
+          type: RewardLedgerType.REFERRAL_BONUS,
+          description: `Referral base reward - Level ${level}`,
+          referredUserId: member.id,
+          paymentId: null,
+          referralLevel: level,
+          referralComponent: ReferralRewardComponent.BASE,
+          referralRewardKey: makeRewardKey(
+            ReferralRewardComponent.BASE,
+            ancestor.id,
+            member.id,
+            level
+          ),
+          createdAt: member.createdAt,
+        });
+      }
+
+      ancestorId = ancestor.referredById;
+      level += 1;
+    }
+  }
+
+  const attemptedPoints = rows.reduce(
+    (total, row) => total + row.points,
+    0
+  );
+
+  const result = rows.length
+    ? await tx.rewardLedger.createMany({
+        data: rows,
+        skipDuplicates: true,
+      })
+    : { count: 0 };
+
+  return {
+    processed: true,
+    attemptedRewards: rows.length,
+    insertedRewards: result.count,
+    attemptedPoints,
+  };
+}

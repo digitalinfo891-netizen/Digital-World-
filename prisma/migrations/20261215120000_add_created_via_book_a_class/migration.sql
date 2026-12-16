@@ -1,0 +1,1 @@
+ALTER TABLE "User" ADD COLUMN "createdViaBookAClass" BOOLEAN NOT NULL DEFAULT false;

@@ -132,6 +132,8 @@ model User {
   postalCode        String?
   passwordHash      String
   authVersion       Int       @default(0)
+  mustChangePassword Boolean   @default(false)
+  createdViaBookAClass Boolean @default(false)
   role              UserRole  @default(LEARNER)
   emailVerified     DateTime?
   isActive          Boolean   @default(true)

@@ -29,51 +29,32 @@ export async function createSession(userId: string, role: UserRole) {
     .sign(getSecret());
 }
 
-export async function getCurrentUser() {
+export async function getAuthenticatedUser() {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE)?.value;
-
   if (!token) return null;
-
   try {
-    const { payload } = await jwtVerify(token, getSecret(), {
-      algorithms: ["HS256"],
-    });
-
+    const { payload } = await jwtVerify(token, getSecret(), { algorithms: ["HS256"] });
     if (!payload.sub || typeof payload.av !== "number") return null;
-
-    const user = await prisma.user.findUnique({
-      where: {
-        id: payload.sub,
-        isActive: true,
-      },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        role: true,
-        emailVerified: true,
-        createdAt: true,
-        isDemo: true,
-        authVersion: true,
-      },
-    });
+    const user = await prisma.user.findUnique({ where: { id: payload.sub, isActive: true }, select: { id: true, name: true, email: true, role: true, emailVerified: true, createdAt: true, isDemo: true, authVersion: true, mustChangePassword: true, termsAccepted: true, termsAcceptedAt: true, termsVersion: true } });
     if (!user || user.authVersion !== payload.av) return null;
     const { authVersion: _authVersion, ...currentUser } = user;
     return currentUser;
-  } catch {
-    return null;
-  }
+  } catch { return null; }
 }
 
-export async function requireUser() {
-  const user = await getCurrentUser();
-
-  if (!user) redirect("/login");
-
+export async function getCurrentUser() {
+  const user = await getAuthenticatedUser();
+  if (!user || user.mustChangePassword) return null;
   return user;
 }
 
+export async function requireUser() {
+  const user = await getAuthenticatedUser();
+  if (!user) redirect("/login");
+  if (user.mustChangePassword) redirect("/first-login-setup");
+  return user;
+}
 export async function requireRole(roles: UserRole[]) {
   const user = await requireUser();
 

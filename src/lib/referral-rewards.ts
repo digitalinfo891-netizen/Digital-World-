@@ -240,6 +240,13 @@ export async function processMembershipReferralRewards(
   attemptedRewards: number;
   insertedRewards: number;
   attemptedPoints: number;
+  uplineRewards?: Array<{
+    userId: string;
+    points: number;
+    referralLevel: number | null;
+    referralComponent: ReferralRewardComponent | null;
+    referredUserId: string | null;
+  }>;
 }> {
   const payment = await tx.payment.findUnique({
     where: {
@@ -477,17 +484,19 @@ referralComponent: ReferralRewardComponent.PAID_BONUS,
     0
   );
 
-  const result = await tx.rewardLedger.createMany({
+  const insertedRows = await tx.rewardLedger.createManyAndReturn({
     data: rows,
     skipDuplicates: true,
+    select: { userId: true, points: true, referralLevel: true, referralComponent: true, referredUserId: true },
   });
 
   return {
     processed: true,
     paymentId,
     attemptedRewards: rows.length,
-    insertedRewards: result.count,
+    insertedRewards: insertedRows.length,
     attemptedPoints,
+    uplineRewards: insertedRows.filter(row => row.userId !== payment.userId && row.referredUserId === payment.userId),
   };
 }
 

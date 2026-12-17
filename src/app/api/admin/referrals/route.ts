@@ -1,5 +1,5 @@
 
-import { NextRequest, NextResponse } from "next/server";
+import { connection, NextRequest, NextResponse } from "next/server";
 import { UserRole } from "@prisma/client";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -46,6 +46,7 @@ type CountRow = {
 };
 
 export async function GET(request: NextRequest) {
+  await connection();
   try {
     const currentUser = await getCurrentUser();
 

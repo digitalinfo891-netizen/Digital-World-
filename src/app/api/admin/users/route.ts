@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { UserRole, Prisma } from "@prisma/client";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 const PAGE_SIZE = 25;
 
 export async function GET(request: Request) {
+  await connection();
   try {
     const admin = await getCurrentUser();
 

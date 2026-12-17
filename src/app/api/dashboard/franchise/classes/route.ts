@@ -1,5 +1,5 @@
 
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 
@@ -21,6 +21,7 @@ type ClassMemberRow = {
 };
 
 export async function GET() {
+  await connection();
   try {
     const owner = await getCurrentUser();
 

@@ -1,5 +1,5 @@
 
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import {
   LoanAsset,
   LoanStatus,
@@ -15,6 +15,7 @@ function decimal(value: Prisma.Decimal | null | undefined) {
 }
 
 export async function GET(request: Request) {
+  await connection();
   try {
     const admin = await getCurrentUser();
 

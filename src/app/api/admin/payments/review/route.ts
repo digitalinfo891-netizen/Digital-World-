@@ -543,7 +543,7 @@ export async function POST(request: Request) {
           `Member: ${learner?.name || "Member"}`,
           `Mobile: ${learner?.phoneE164 || "Not available"}`,
           `Email: ${learner?.email || "Not provided"}`,
-          `Amount: ${Number(notification.amount).toFixed(5)} ${notification.currency}`,
+          `Amount: ${Number(notification.amount).toFixed(notification.currency === "USDT" ? 8 : 2)} ${notification.currency}`,
           `Payment ID: ${notification.paymentId}`,
           `Purpose: ${
             isMembership ? "Lifetime Membership" : "Course Purchase"
@@ -564,9 +564,9 @@ export async function POST(request: Request) {
           await sendTelegramAlert([
             "DIGITAL WORLD - USDT WALLET CREDIT SUMMARY",
             "",
-            `Spill Entry USDT credited: ${Number(milestoneSummary?.usdtCredited ?? 0).toFixed(5)} USDT`,
-            `Credit Wallet USDT credited: ${Number(milestoneSummary?.loanWalletCredited ?? 0).toFixed(5)} USDT`,
-            `Upgrade Wallet USDT credited: ${Number(milestoneSummary?.upgradeWalletCredited ?? 0).toFixed(5)} USDT`,
+            `Spill Entry USDT credited: ${Number(milestoneSummary?.usdtCredited ?? 0).toFixed(8)} USDT`,
+            `Credit Wallet USDT credited: ${Number(milestoneSummary?.loanWalletCredited ?? 0).toFixed(8)} USDT`,
+            `Upgrade Wallet USDT credited: ${Number(milestoneSummary?.upgradeWalletCredited ?? 0).toFixed(8)} USDT`,
             `Payment ID: ${notification.paymentId}`,
             `Time: ${telegramTimestamp()}`,
           ].join("\n"));

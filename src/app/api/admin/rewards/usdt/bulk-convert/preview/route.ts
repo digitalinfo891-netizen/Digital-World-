@@ -1,5 +1,5 @@
 
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { UserRole } from "@prisma/client";
 import { createHmac } from "node:crypto";
 
@@ -24,6 +24,7 @@ function signPreview(payload: string): string {
 }
 
 export async function GET() {
+  await connection();
   try {
     // 1. Authenticate administrator
     const admin = await getCurrentUser();

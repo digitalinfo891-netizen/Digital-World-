@@ -49,12 +49,13 @@ export default function FloatingMessages() {
 
   return (
     <div className={`fixed bottom-0 z-[70] right-0`}>
+      <style jsx global>{`html body #dw-floating-messages-header { background: linear-gradient(110deg,#2563eb 0%,#4f46e5 48%,#a78bfa 100%) !important; background-image: linear-gradient(110deg,#2563eb 0%,#4f46e5 48%,#a78bfa 100%) !important; color: #ffffff !important; } html body #dw-floating-messages-header * { color: #ffffff !important; }`}</style>
       {isOpen && !isMinimized && (
         <section
           aria-label="Private messages popup"
           className="relative mb-0 flex h-[min(460px,calc(100dvh-16px))] max-h-[calc(100dvh-16px)] w-[min(390px,100vw)] max-w-[100vw] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900"
         >
-          <header id="dw-floating-messages-header" className="flex shrink-0 items-center justify-between px-4 py-3" style={{ background: "linear-gradient(110deg, #2563eb 0%, #4f46e5 48%, #a78bfa 100%)", color: "#ffffff" }}>
+          <header id="dw-floating-messages-header" className="flex shrink-0 items-center justify-between px-4 py-3 text-white" style={{ background: "linear-gradient(110deg, #2563eb 0%, #4f46e5 48%, #a78bfa 100%)" }}>
             <div className="flex items-center gap-2">
               <MessageCircle size={20} />
               <span className="font-bold">Private Messages</span>

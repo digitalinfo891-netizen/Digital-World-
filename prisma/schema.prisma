@@ -139,6 +139,7 @@ model User {
   isActive          Boolean   @default(true)
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
+  lastSeenAt        DateTime?
   referralCode      String?   @unique
   referredById      String?
   termsAccepted     Boolean   @default(false)
@@ -181,6 +182,11 @@ model User {
   binaryTokenRatesUpdated    BinaryTokenRate[]
   binaryTokenRateAudits      BinaryTokenRateAudit[]
   tourApplications           TourApplication[]
+
+  privateConversationsAsParticipantOne PrivateConversation[] @relation("PrivateConversationParticipantOne")
+  privateConversationsAsParticipantTwo PrivateConversation[] @relation("PrivateConversationParticipantTwo")
+  privateMessagesSent                 PrivateMessage[]      @relation("PrivateMessageSender")
+  privateMessagesReceived             PrivateMessage[]      @relation("PrivateMessageRecipient")
 
   loansBorrowed              Loan[]             @relation("LoanBorrower")
   loansCreated               Loan[]             @relation("LoanCreator")
@@ -994,4 +1000,40 @@ model UpgradeWalletTransaction {
 
   @@index([userId, createdAt])
   @@index([walletId, createdAt])
+}
+
+
+model PrivateConversation {
+  id                String   @id @default(cuid())
+  participantOneId  String
+  participantTwoId  String
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  lastMessageAt     DateTime?
+
+  participantOne User            @relation("PrivateConversationParticipantOne", fields: [participantOneId], references: [id], onDelete: Restrict)
+  participantTwo User            @relation("PrivateConversationParticipantTwo", fields: [participantTwoId], references: [id], onDelete: Restrict)
+  messages       PrivateMessage[]
+
+  @@unique([participantOneId, participantTwoId])
+  @@index([participantOneId, lastMessageAt])
+  @@index([participantTwoId, lastMessageAt])
+}
+
+model PrivateMessage {
+  id             String   @id @default(cuid())
+  conversationId String
+  senderId       String
+  recipientId    String
+  content        String   @db.Text
+  createdAt      DateTime @default(now())
+  readAt         DateTime?
+
+  conversation PrivateConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User                @relation("PrivateMessageSender", fields: [senderId], references: [id], onDelete: Restrict)
+  recipient    User                @relation("PrivateMessageRecipient", fields: [recipientId], references: [id], onDelete: Restrict)
+
+  @@index([conversationId, createdAt])
+  @@index([recipientId, readAt, createdAt])
+  @@index([senderId, createdAt])
 }

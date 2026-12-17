@@ -28,10 +28,12 @@ import {
   ClipboardList,
   HandCoins,
   CheckCircle,
+  MessageCircle,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import ThemeToggle from "@/components/theme/ThemeToggle";
 import LogoutButton from "@/components/auth/LogoutButton";
+import FloatingMessages from "@/components/messages/FloatingMessages";
 
 type DashboardShellProps = {
   children: React.ReactNode;
@@ -56,6 +58,7 @@ const learnerItems: NavItem[] = [
   { label: "Payment History", href: "/payment#payment-history", icon: Activity },
   { label: "Invite & Earn", href: "/dashboard/inviteandearn", icon: Users },
   { label: "Activity", href: "/dashboard/activity", icon: Activity },
+  { label: "Messages", href: "/dashboard/messages", icon: MessageCircle },
 ];
 
 const walletItems: NavItem[] = [
@@ -363,6 +366,7 @@ export default function DashboardShell({
           {children}
         </div>
       </div>
+      {pathname !== "/dashboard/messages" && <FloatingMessages />}
     </div>
   );
 }

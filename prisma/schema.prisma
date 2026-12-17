@@ -137,6 +137,7 @@ model User {
   role              UserRole  @default(LEARNER)
   emailVerified     DateTime?
   isActive          Boolean   @default(true)
+  canPayWithUsdt   Boolean   @default(false)
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
   lastSeenAt        DateTime?

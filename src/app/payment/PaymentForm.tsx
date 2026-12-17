@@ -129,8 +129,9 @@ export default function PaymentForm({
   isDemo,
   membershipPriceInr,
   membershipEnabled,
-  membershipPriceUsdt,
+  membershipUsdtInrRate,
   membershipUsdtEnabled,
+  canPayWithUsdt,
   destinations,
 }: {
   initialPayment: PaymentInfo | null;
@@ -138,8 +139,9 @@ export default function PaymentForm({
   isDemo: boolean;
   membershipPriceInr: number | null;
   membershipEnabled: boolean;
-  membershipPriceUsdt: number | null;
+  membershipUsdtInrRate: number;
   membershipUsdtEnabled: boolean;
+  canPayWithUsdt: boolean;
   destinations: Destinations;
 }) {
   const [payment, setPayment] = useState<PaymentInfo | null>(initialPayment);
@@ -154,6 +156,7 @@ export default function PaymentForm({
 
   const isPending = payment?.status === "PENDING";
   const isUnderReview = payment?.status === "UNDER_REVIEW";
+  const usdtPaymentEnabled = membershipUsdtEnabled && canPayWithUsdt;
 
   const availableDestinations =
     method === "QR"
@@ -168,8 +171,7 @@ export default function PaymentForm({
     (item) => item.id === destinationId,
   );
 
-  const selectedPrice =
-    method === "USDT" ? membershipPriceUsdt : membershipPriceInr;
+  const selectedPrice = method === "USDT" ? (membershipPriceInr !== null && membershipUsdtInrRate > 0 ? Math.round((membershipPriceInr / membershipUsdtInrRate) * 1e8) / 1e8 : null) : membershipPriceInr;
   const selectedCurrency = method === "USDT" ? "USDT" : "INR";
   const currentAmount = payment ? Number(payment.amount) : selectedPrice;
   const formattedAmount =
@@ -195,6 +197,11 @@ export default function PaymentForm({
   }
 
   async function createPayment() {
+    if (method === "USDT" && !usdtPaymentEnabled) {
+      setMessage("USDT payments are not enabled for your account.");
+      return;
+    }
+
     if (!selectedDestination) {
       setMessage("Please select an available payment destination.");
       return;
@@ -382,7 +389,7 @@ export default function PaymentForm({
                     <h2 className="mt-1 text-2xl font-black">Complete your payment</h2>
                     <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
                       Use the exact destination and amount shown below.
-                    </p><div className="mt-5"><FieldLabel>Select another payment method</FieldLabel><select value={method} onChange={(event) => { setMethod(event.target.value as PaymentMethod); setDestinationId(""); }} className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm dark:border-slate-700 dark:bg-slate-950"><option value="QR">QR Code - INR</option><option value="UPI">UPI Transfer - INR</option><option value="USDT">USDT - Wallet</option></select><p className="mt-3 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm font-bold text-red-700 dark:border-red-500/40 dark:bg-red-950/40 dark:text-red-300">An existing payment is active. You may select another method, but cannot create another request until the existing payment is resolved.</p></div>
+                    </p><div className="mt-5"><FieldLabel>Select another payment method</FieldLabel><select value={method} onChange={(event) => { setMethod(event.target.value as PaymentMethod); setDestinationId(""); }} className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm dark:border-slate-700 dark:bg-slate-950"><option value="QR">QR Code - INR</option><option value="UPI">UPI Transfer - INR</option><option value="USDT" disabled={!usdtPaymentEnabled}>USDT - Wallet</option></select><p className="mt-3 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm font-bold text-red-700 dark:border-red-500/40 dark:bg-red-950/40 dark:text-red-300">An existing payment is active. You may select another method, but cannot create another request until the existing payment is resolved.</p></div>
                   </div>
                   {paymentStatus && StatusIcon && (
                     <span
@@ -572,7 +579,7 @@ export default function PaymentForm({
                   </p>
                 </div>
 
-                <div className="mt-6"><FieldLabel>Select payment method</FieldLabel><select value={method} onChange={(event) => { setMethod(event.target.value as PaymentMethod); setDestinationId(""); setMessage(""); }} className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm dark:border-slate-700 dark:bg-slate-950"><option value="QR" disabled={!membershipEnabled || membershipPriceInr === null}>QR Code - INR</option><option value="UPI" disabled={!membershipEnabled || membershipPriceInr === null}>UPI Transfer - INR</option><option value="USDT" disabled={!membershipUsdtEnabled || membershipPriceUsdt === null}>USDT - Wallet</option></select></div>{method === "USDT" && (
+                <div className="mt-6"><FieldLabel>Select payment method</FieldLabel><select value={method} onChange={(event) => { setMethod(event.target.value as PaymentMethod); setDestinationId(""); setMessage(""); }} className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm dark:border-slate-700 dark:bg-slate-950"><option value="QR" disabled={!membershipEnabled || membershipPriceInr === null}>QR Code - INR</option><option value="UPI" disabled={!membershipEnabled || membershipPriceInr === null}>UPI Transfer - INR</option><option value="USDT" disabled={!usdtPaymentEnabled || membershipPriceInr === null || membershipUsdtInrRate <= 0}>USDT - Wallet</option></select></div>{method === "USDT" && (
                   <div className="mt-6">
                     <FieldLabel>Select USDT network</FieldLabel>
                     <div className="grid grid-cols-2 gap-3">
@@ -639,9 +646,7 @@ export default function PaymentForm({
                   </p>
                   {method === "USDT" && (
                     <p className="mt-2 max-w-xl text-xs leading-5 text-slate-600 dark:text-slate-300">
-                      USDT is a separately configured price, not converted
-                      from INR. Transfer from an external wallet; your
-                      internal USDT wallet will not be debited.
+                      USDT transfer amount is calculated from the INR membership price using ₹{membershipUsdtInrRate} per USDT. Transfer from an external wallet; your internal USDT wallet will not be debited.
                     </p>
                   )}
                 </div>
@@ -724,7 +729,7 @@ export default function PaymentForm({
                     !selectedDestination ||
                     !selectedPrice ||
                     (method === "USDT"
-                      ? !membershipUsdtEnabled
+                      ? !usdtPaymentEnabled
                       : !membershipEnabled)
                   }
                   className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 px-5 py-4 text-sm font-bold text-white shadow-lg shadow-indigo-600/20 transition hover:-translate-y-0.5 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-50"
@@ -760,9 +765,7 @@ export default function PaymentForm({
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-sm font-bold !text-black dark:!text-white">USDT - Wallet</span>
                   <strong className="text-right font-bold !text-black dark:!text-white">
-                    {membershipPriceUsdt !== null
-                      ? formatAmount(membershipPriceUsdt, "USDT")
-                      : "Not configured"}
+                    {membershipPriceInr !== null && membershipUsdtInrRate > 0 ? formatAmount(Math.round((membershipPriceInr / membershipUsdtInrRate) * 1e8) / 1e8, "USDT") : "Not configured"}
                   </strong>
                 </div>
               </div>
@@ -838,4 +841,3 @@ export default function PaymentForm({
     </main>
   );
 }
-

@@ -11,7 +11,7 @@ import { prisma } from "@/lib/prisma";
 
 const PRICE_INR_KEY = "LIFETIME_MEMBERSHIP_PRICE_INR";
 const ENABLED_INR_KEY = "LIFETIME_MEMBERSHIP_ENABLED";
-const PRICE_USDT_KEY = "LIFETIME_MEMBERSHIP_PRICE_USDT";
+const USDT_RATE_KEY = "MEMBERSHIP_USDT_INR_RATE";
 const ENABLED_USDT_KEY = "LIFETIME_MEMBERSHIP_USDT_ENABLED";
 const DESTINATIONS_KEY = "PAYMENT_DESTINATIONS";
 
@@ -149,6 +149,21 @@ export async function POST(request: Request) {
       );
     }
 
+    if (method === "USDT") {
+      const [paymentPermission, usdtSetting] = await Promise.all([
+        prisma.user.findUnique({ where: { id: user.id }, select: { canPayWithUsdt: true } }),
+        prisma.platformSetting.findUnique({ where: { key: ENABLED_USDT_KEY }, select: { value: true } }),
+      ]);
+
+      if (paymentPermission?.canPayWithUsdt !== true) {
+        return NextResponse.json({ error: "USDT payments are not enabled for your account. Please contact the administrator." }, { status: 403 });
+      }
+
+      if (usdtSetting?.value !== true) {
+        return NextResponse.json({ error: "USDT membership payments are currently disabled." }, { status: 403 });
+      }
+    }
+
     if (
       typeof destinationId !== "string" ||
       destinationId.length < 1 ||
@@ -221,7 +236,7 @@ export async function POST(request: Request) {
           in: [
             PRICE_INR_KEY,
             ENABLED_INR_KEY,
-            PRICE_USDT_KEY,
+            USDT_RATE_KEY,
             ENABLED_USDT_KEY,
             DESTINATIONS_KEY,
           ],
@@ -331,16 +346,21 @@ export async function POST(request: Request) {
         );
       }
 
-      const configuredPrice = settingMap.get(PRICE_USDT_KEY);
+      const configuredInrPrice = settingMap.get(PRICE_INR_KEY);
+      const configuredUsdtRate = settingMap.get(USDT_RATE_KEY);
 
-      if (!validPrice(configuredPrice)) {
-        return NextResponse.json(
-          { error: "USDT membership pricing is not configured." },
-          { status: 503 },
-        );
+      if (!validPrice(configuredInrPrice)) {
+        return NextResponse.json({ error: "INR membership pricing is not configured." }, { status: 503 });
       }
 
-      amount = configuredPrice;
+      if (!validPrice(configuredUsdtRate)) {
+        return NextResponse.json({ error: "Membership USDT exchange rate is not configured." }, { status: 503 });
+      }
+
+      amount = Math.round((configuredInrPrice / configuredUsdtRate) * 1e8) / 1e8;
+      if (!Number.isFinite(amount) || amount <= 0) {
+        return NextResponse.json({ error: "Calculated USDT membership amount is invalid." }, { status: 503 });
+      }
       currency = "USDT";
       network = requestedNetwork;
 
@@ -387,7 +407,7 @@ export async function POST(request: Request) {
         currency,
         network,
         status: PaymentStatus.PENDING,
-        amount: amount.toFixed(2),
+        amount: amount.toFixed(currency === "USDT" ? 8 : 2),
         destinationSnapshot:
           destinationSnapshot as Prisma.InputJsonValue,
       },

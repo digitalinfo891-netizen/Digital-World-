@@ -60,6 +60,7 @@ export async function GET(
         role: true,
         emailVerified: true,
         isActive: true,
+        canPayWithUsdt: true,
         referralCode: true,
         referredById: true,
         createdAt: true,
@@ -715,5 +716,26 @@ export async function GET(
       { error: "Unable to load user profile." },
       { status: 500 },
     );
+  }
+}
+
+export async function PATCH(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  try {
+    const admin = await getCurrentUser();
+    if (!admin) return NextResponse.json({ error: "Please sign in first." }, { status: 401 });
+    if (admin.role !== UserRole.ADMIN && admin.role !== UserRole.SUPER_ADMIN) return NextResponse.json({ error: "Admin access required." }, { status: 403 });
+    const { id } = await params;
+    if (!id || id.length > 128) return NextResponse.json({ error: "Invalid user ID." }, { status: 400 });
+    const body = await request.json();
+    if (!body || typeof body !== "object" || typeof body.canPayWithUsdt !== "boolean") return NextResponse.json({ error: "canPayWithUsdt must be a Boolean." }, { status: 400 });
+    const result = await prisma.user.updateMany({ where: { id }, data: { canPayWithUsdt: body.canPayWithUsdt } });
+    if (result.count === 0) return NextResponse.json({ error: "User not found." }, { status: 404 });
+    return NextResponse.json({ success: true, canPayWithUsdt: body.canPayWithUsdt });
+  } catch (error) {
+    console.error("Admin user USDT permission update error:", error);
+    return NextResponse.json({ error: "Unable to update USDT payment permission." }, { status: 500 });
   }
 }

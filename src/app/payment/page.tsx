@@ -9,7 +9,7 @@ export const instant = false;
 const SETTINGS_KEYS = [
   "LIFETIME_MEMBERSHIP_PRICE_INR",
   "LIFETIME_MEMBERSHIP_ENABLED",
-  "LIFETIME_MEMBERSHIP_PRICE_USDT",
+  "MEMBERSHIP_USDT_INR_RATE",
   "LIFETIME_MEMBERSHIP_USDT_ENABLED",
   "PAYMENT_DESTINATIONS",
 ];
@@ -85,8 +85,10 @@ function validPrice(value: unknown): number | null {
 export default async function PaymentPage() {
   const user = await requireUser();
 
-  const [entitlement, latestPayment, settings, paymentRecords] =
+  const [userPaymentPermission, entitlement, latestPayment, settings, paymentRecords] =
     await Promise.all([
+      prisma.user.findUnique({ where: { id: user.id }, select: { canPayWithUsdt: true } }),
+
       prisma.entitlement.findFirst({
         where: {
           userId: user.id,
@@ -163,8 +165,8 @@ export default async function PaymentPage() {
     settingMap.get("LIFETIME_MEMBERSHIP_PRICE_INR"),
   );
 
-  const membershipPriceUsdt = validPrice(
-    settingMap.get("LIFETIME_MEMBERSHIP_PRICE_USDT"),
+  const membershipUsdtInrRate = validPrice(
+    settingMap.get("MEMBERSHIP_USDT_INR_RATE"),
   );
 
   const membershipEnabled =
@@ -184,8 +186,9 @@ export default async function PaymentPage() {
         isDemo={Boolean(user.isDemo)}
         membershipPriceInr={membershipPriceInr}
         membershipEnabled={membershipEnabled}
-        membershipPriceUsdt={membershipPriceUsdt}
+        membershipUsdtInrRate={membershipUsdtInrRate ?? 100}
         membershipUsdtEnabled={membershipUsdtEnabled}
+        canPayWithUsdt={userPaymentPermission?.canPayWithUsdt === true}
         destinations={destinations}
         initialPayment={
           latestPayment

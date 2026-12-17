@@ -24,7 +24,7 @@ type Referral = {
 type Profile = {
   id: string; name: string; username?: string | null; email: string | null;
   countryCode: string | null; phoneE164: string | null; postalCode: string | null;
-  role: string; emailVerified: string | null; isActive: boolean;
+  role: string; emailVerified: string | null; isActive: boolean; canPayWithUsdt: boolean;
   referralCode: string | null; referredById: string | null; createdAt: string;
   updatedAt: string; termsAccepted?: boolean; termsAcceptedAt?: string | null;
   termsVersion?: string | null; isDemo?: boolean; demoCreatedAt?: string | null;
@@ -124,6 +124,8 @@ export default function UserProfilePage() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [permissionSaving, setPermissionSaving] = useState(false);
+  const [permissionError, setPermissionError] = useState("");
   const loadProfile = useCallback(async () => {
     if (!userId) return;
     setLoading(true); setError("");
@@ -137,6 +139,23 @@ export default function UserProfilePage() {
     } finally { setLoading(false); }
   }, [userId]);
   useEffect(() => { void loadProfile(); }, [loadProfile]);
+
+  const updateUsdtPermission = async () => {
+    if (!profile || permissionSaving) return;
+    const nextValue = !profile.canPayWithUsdt;
+    setPermissionSaving(true);
+    setPermissionError("");
+    try {
+      const response = await fetch(`/api/admin/users/${encodeURIComponent(userId)}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ canPayWithUsdt: nextValue }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Unable to update USDT permission.");
+      setProfile(current => current ? { ...current, canPayWithUsdt: data.canPayWithUsdt } : current);
+    } catch (err) {
+      setPermissionError(err instanceof Error ? err.message : "Unable to update USDT permission.");
+    } finally {
+      setPermissionSaving(false);
+    }
+  };
 
   if (loading) return <div className="flex min-h-[50vh] items-center justify-center"><div className="flex items-center gap-3 text-gray-600 dark:text-gray-300"><RefreshCw className="animate-spin" size={22} />Loading user profile...</div></div>;
   if (error || !profile) return <div className="rounded-2xl border border-red-200 bg-red-50 p-6 dark:border-red-900 dark:bg-red-950/30"><div className="flex items-center gap-3 text-red-700 dark:text-red-400"><AlertCircle size={22} /><p>{error || "User not found."}</p></div><button onClick={loadProfile} className="mt-4 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white">Try again</button></div>;
@@ -189,6 +208,18 @@ export default function UserProfilePage() {
       <InfoItem icon={CheckCircle} label="Granted On" value={formatDate(profile.entitlement.grantedAt)} /><InfoItem icon={profile.entitlement.revokedAt ? XCircle : CheckCircle} label="Entitlement Status" value={profile.entitlement.revokedAt ? "Revoked" : "Active"} />
       <InfoItem icon={CreditCard} label="Payment ID" value={profile.entitlement.paymentId} /><InfoItem icon={Clock} label="Revoked On" value={formatDate(profile.entitlement.revokedAt)} /><InfoItem icon={AlertCircle} label="Reason" value={profile.entitlement.reason || "—"} />
     </div> : <Empty>No entitlement has been assigned to this user.</Empty>}</Section>
+
+    <Section title="USDT Payment Permission" icon={CreditCard} subtitle="Individual permission applies only when the global USDT payment setting is enabled.">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p className="font-semibold text-gray-900 dark:text-white">Individual USDT Payment Access</p>
+          <div className="mt-2"><StatusBadge active={profile.canPayWithUsdt} /></div>
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">Disabled by default. Enabling this permission does not override the global USDT payment switch.</p>
+        </div>
+        <button type="button" onClick={updateUsdtPermission} disabled={permissionSaving} className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60">{permissionSaving ? "Saving..." : profile.canPayWithUsdt ? "Disable USDT Payment" : "Enable USDT Payment"}</button>
+      </div>
+      {permissionError && <p role="alert" className="mt-3 text-sm font-medium text-red-600 dark:text-red-400">{permissionError}</p>}
+    </Section>
 
     <Section title={`Payment History (${profile._count.payments})`} icon={CreditCard} subtitle="Latest payment records for this user"><DataTable rows={profile.payments} columns={[
       { label: "Date", render: r => formatDate(r.createdAt) }, { label: "Amount", render: r => money(r.amount, r.currency || "") },
@@ -276,7 +307,7 @@ export default function UserProfilePage() {
       ]} /></div></div> : <Empty>This user does not have a binary placement record.</Empty>}
     </Section>
 
-    <p className="text-center text-xs text-slate-600 dark:text-slate-300">Admin User Details is read-only. No wallet, payment, reward, loan, entitlement or binary records can be changed from this page.</p>
+    <p className="text-center text-xs text-slate-600 dark:text-slate-300">Wallet, payment, reward, loan, entitlement and binary records remain read-only. Individual USDT payment permission can be managed separately.</p>
   </div>;
 }
 

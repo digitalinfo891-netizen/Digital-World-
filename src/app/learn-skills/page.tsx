@@ -1,6 +1,7 @@
-"use client";
+﻿"use client";
 
 import Image from "next/image";
+import { useTheme } from "next-themes";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -162,6 +163,8 @@ const benefits = [
 ];
 
 export default function LearnSkillsPage() {
+  const { resolvedTheme } = useTheme();
+  const heroImage = resolvedTheme === "dark" ? "/digital-world-learn-skills-hero.png" : "/digital-world-learn-skills-hero-light.png";
   const [activeCategory, setActiveCategory] = useState("All Skills");
   const [search, setSearch] = useState("");
   const [activeLevel, setActiveLevel] = useState("All Levels");
@@ -241,7 +244,7 @@ export default function LearnSkillsPage() {
       <section className="hero-section hero-image-section">
         <div className="container hero-image-container">
           <Image
-            src="/digital-world-learn-skills-hero.png"
+            src={heroImage}
             alt="Explore digital skills and modern learning opportunities"
             width={2048}
             height={512}
@@ -520,7 +523,7 @@ export default function LearnSkillsPage() {
           </div>
         </div>
       </section>
-      {/* Footer — shared homepage design */}
+      {/* Footer â€” shared homepage design */}
       <footer className="site-footer">
         <div className="container footer-main">
           <div className="footer-brand-column">
@@ -563,7 +566,7 @@ export default function LearnSkillsPage() {
         </div>
 
         <div className="container footer-bottom">
-          <span>© 2026 Digital World. All rights reserved.</span>
+          <span>Â© 2026 Digital World. All rights reserved.</span>
           <span className="footer-bottom-links">
             <Link href="/privacy">Privacy Policy</Link>
             <Link href="/terms">Terms of Use</Link>
@@ -574,3 +577,4 @@ export default function LearnSkillsPage() {
     </main>
   );
 }
+

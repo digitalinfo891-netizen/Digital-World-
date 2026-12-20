@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 
 const PRICE_KEY = "LIFETIME_MEMBERSHIP_PRICE_INR";
 const ENABLED_KEY = "LIFETIME_MEMBERSHIP_ENABLED";
-const USDT_PRICE_KEY = "LIFETIME_MEMBERSHIP_PRICE_USDT";
+const USDT_RATE_KEY = "MEMBERSHIP_USDT_INR_RATE";
 const USDT_ENABLED_KEY = "LIFETIME_MEMBERSHIP_USDT_ENABLED";
 const DESTINATIONS_KEY = "PAYMENT_DESTINATIONS";
 
@@ -207,7 +207,7 @@ export async function GET() {
           in: [
             PRICE_KEY,
             ENABLED_KEY,
-            USDT_PRICE_KEY,
+            USDT_RATE_KEY,
             USDT_ENABLED_KEY,
             DESTINATIONS_KEY,
           ],
@@ -220,7 +220,7 @@ export async function GET() {
 
     const price = getValue(PRICE_KEY);
     const enabled = getValue(ENABLED_KEY);
-    const usdtPrice = getValue(USDT_PRICE_KEY);
+    const usdtRate = getValue(USDT_RATE_KEY);
     const usdtEnabled = getValue(USDT_ENABLED_KEY);
     const destinations = getValue(DESTINATIONS_KEY);
 
@@ -237,15 +237,11 @@ export async function GET() {
 
       configured:
         typeof price === "number" && price > 0,
-
-      membershipPriceUsdt:
-        typeof usdtPrice === "number" ? usdtPrice : null,
+      membershipUsdtInrRate:
+        typeof usdtRate === "number" && usdtRate > 0 ? usdtRate : 100,
 
       membershipUsdtEnabled:
         typeof usdtEnabled === "boolean" ? usdtEnabled : false,
-
-      usdtConfigured:
-        typeof usdtPrice === "number" && usdtPrice > 0,
 
       destinations:
         parsedDestinations ?? EMPTY_DESTINATIONS,
@@ -315,10 +311,7 @@ export async function PATCH(request: Request) {
       );
     }
 
-    const hasUsdtPrice = Object.hasOwn(
-      input,
-      "membershipPriceUsdt"
-    );
+    const hasUsdtRate = Object.hasOwn(input, "membershipUsdtInrRate");
 
     const hasUsdtEnabled = Object.hasOwn(
       input,
@@ -330,18 +323,7 @@ export async function PATCH(request: Request) {
       "destinations"
     );
 
-    if (
-      hasUsdtPrice &&
-      !validPrice(input.membershipPriceUsdt, 8, 1000000)
-    ) {
-      return NextResponse.json(
-        {
-          error:
-            "Enter a valid USDT price with up to eight decimal places.",
-        },
-        { status: 400 }
-      );
-    }
+    if (hasUsdtRate && !validPrice(input.membershipUsdtInrRate, 2, 1000000)) { return NextResponse.json({ error: "Enter a valid INR exchange rate per USDT with up to two decimal places." }, { status: 400 }); }
 
     if (
       hasUsdtEnabled &&
@@ -396,18 +378,7 @@ export async function PATCH(request: Request) {
         },
       });
 
-      if (hasUsdtPrice) {
-        await tx.platformSetting.upsert({
-          where: { key: USDT_PRICE_KEY },
-          create: {
-            key: USDT_PRICE_KEY,
-            value: input.membershipPriceUsdt as number,
-          },
-          update: {
-            value: input.membershipPriceUsdt as number,
-          },
-        });
-      }
+      if (hasUsdtRate) { await tx.platformSetting.upsert({ where: { key: USDT_RATE_KEY }, create: { key: USDT_RATE_KEY, value: input.membershipUsdtInrRate as number }, update: { value: input.membershipUsdtInrRate as number } }); }
 
       if (hasUsdtEnabled) {
         await tx.platformSetting.upsert({
@@ -448,12 +419,7 @@ export async function PATCH(request: Request) {
             membershipPriceInr: price as number,
             membershipEnabled: enabled,
 
-            ...(hasUsdtPrice
-              ? {
-                  membershipPriceUsdt:
-                    input.membershipPriceUsdt as number,
-                }
-              : {}),
+            ...(hasUsdtRate ? { membershipUsdtInrRate: input.membershipUsdtInrRate as number } : {}),
 
             ...(hasUsdtEnabled
               ? {
@@ -477,12 +443,7 @@ export async function PATCH(request: Request) {
       });
     });
 
-    return NextResponse.json({
-      success: true,
-      membershipPriceInr: price as number,
-      membershipEnabled: enabled,
-      message: "Settings updated successfully.",
-    });
+    return NextResponse.json({ success: true, membershipPriceInr: price as number, membershipEnabled: enabled, ...(hasUsdtRate ? { membershipUsdtInrRate: input.membershipUsdtInrRate as number } : {}), ...(hasUsdtEnabled ? { membershipUsdtEnabled: input.membershipUsdtEnabled as boolean } : {}), message: "Settings updated successfully." });
   } catch (error) {
     console.error("Settings PATCH error:", error);
 

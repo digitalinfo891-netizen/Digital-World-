@@ -1,4 +1,4 @@
-﻿
+
 import Link from "next/link";
 
 const sections = [
@@ -127,13 +127,13 @@ const sections = [
 
 export default function TermsPage() {
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-10 text-slate-800 dark:bg-slate-950 dark:text-slate-100 sm:px-6">
+    <main className="dw-terms-page min-h-screen bg-slate-50 px-4 py-10 text-slate-800 dark:bg-slate-950 dark:text-slate-100 sm:px-6">
       <article className="mx-auto max-w-4xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-10">
         <Link
           href="/register"
           className="text-sm font-semibold text-emerald-700 hover:underline dark:text-emerald-400"
         >
-          ← Back to Registration
+          ? Back to Registration
         </Link>
 
         <header className="mt-8 border-b border-slate-200 pb-6 dark:border-slate-700">
@@ -184,3 +184,4 @@ export default function TermsPage() {
     </main>
   );
 }
+

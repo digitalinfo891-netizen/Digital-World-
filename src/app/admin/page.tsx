@@ -1,7 +1,7 @@
 ﻿import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { UserRole } from "@prisma/client";
-import { ClipboardCheck, Wallet, ArrowUpRight, ShieldCheck } from "lucide-react";
+import { ClipboardCheck, Wallet, ArrowUpRight, ShieldCheck, Users } from "lucide-react";
 
 export const instant = false;
 
@@ -22,6 +22,13 @@ export default async function AdminPage() {
       href: "/admin/rewards/usdt",
       icon: Wallet,
       action: "Manage USDT withdrawals",
+    },
+    {
+      title: "View User Details",
+      description: "View complete user profiles, wallet balances, transaction history, membership and referral networks.",
+      href: "/admin/users",
+      icon: Users,
+      action: "View user details",
     },
   ];
 
@@ -54,7 +61,7 @@ export default async function AdminPage() {
           <h2 className="text-xl font-bold text-white">Administration modules</h2>
           <p className="mt-1 text-sm text-slate-200">Choose an available module to continue.</p>
         </div>
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {cards.map((card) => {
             const Icon = card.icon;
             return (
@@ -80,4 +87,5 @@ export default async function AdminPage() {
     </div>
   );
 }
+
 

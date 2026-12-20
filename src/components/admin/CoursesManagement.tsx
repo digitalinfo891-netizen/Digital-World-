@@ -1,6 +1,7 @@
-"use client";
+﻿"use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Archive, BookOpen, CirclePlus, Edit3, ExternalLink, RefreshCw, Search, X } from "lucide-react";
+import CourseContentManager from "./CourseContentManager";
 
 type CourseStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED";
 type AccessType = "FREE" | "MEMBERSHIP" | "PAID";
@@ -15,7 +16,7 @@ type FormState = {
   price: string; certificateEnabled: boolean; sortOrder: string; status: CourseStatus;
 };
 const blankForm: FormState = { title: "", slug: "", description: "", thumbnail: "", accessType: "MEMBERSHIP", price: "", certificateEnabled: false, sortOrder: "0", status: "DRAFT" };
-const money = (value: string | null) => value == null ? "—" : new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(Number(value));
+const money = (value: string | null) => value == null ? "â€”" : new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(Number(value));
 
 function StatusPill({ status }: { status: CourseStatus }) {
   const styles: Record<CourseStatus, string> = { DRAFT: "bg-amber-100 text-amber-800", PUBLISHED: "bg-emerald-100 text-emerald-800", ARCHIVED: "bg-slate-200 text-slate-700" };
@@ -33,6 +34,7 @@ export default function CoursesManagement() {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Course | null>(null);
   const [form, setForm] = useState<FormState>(blankForm);
+  const [contentCourse, setContentCourse] = useState<Course | null>(null);
 
   const loadCourses = useCallback(async () => {
     setLoading(true); setError("");
@@ -83,6 +85,8 @@ export default function CoursesManagement() {
     finally { setSaving(false); }
   }
 
+  if (contentCourse) return <CourseContentManager course={{ id: contentCourse.id, title: contentCourse.title }} onClose={() => setContentCourse(null)} onChanged={() => void loadCourses()} />;
+
   return <div className="space-y-6">
     <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {([["Total courses", stats.total], ["Published", stats.published], ["Total modules", stats.modules]] as const).map(([label, value]) =>
@@ -132,7 +136,7 @@ export default function CoursesManagement() {
             <p className="mt-1 break-all text-xs !text-slate-600 dark:!text-slate-400">/{c.slug}</p><p className="mt-3 line-clamp-2 text-sm leading-6 !text-slate-700 dark:!text-slate-300">{c.description}</p>
             <div className="mt-4 text-sm !text-slate-700 dark:!text-slate-300"><strong className="!text-slate-900 dark:!text-white">{c._count?.modules ?? 0}</strong> modules</div>
           </div>
-          <div className="flex shrink-0 flex-wrap items-start gap-2 lg:justify-end"><a href={`/courses/${encodeURIComponent(c.slug)}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700"><ExternalLink size={15}/>View</a><button type="button" onClick={() => openEdit(c)} className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700"><Edit3 size={15}/>Edit</button>
+          <div className="flex shrink-0 flex-wrap items-start gap-2 lg:justify-end"><a href={`/courses/${encodeURIComponent(c.slug)}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700"><ExternalLink size={15}/>View</a><button type="button" onClick={() => setContentCourse(c)} className="inline-flex items-center gap-2 rounded-xl border border-blue-300 px-3 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50 dark:border-blue-800 dark:text-blue-300 dark:hover:bg-blue-950"><BookOpen size={15}/>Manage Content</button><button type="button" onClick={() => openEdit(c)} className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700"><Edit3 size={15}/>Edit</button>
             {c.status !== "ARCHIVED" && <button type="button" disabled title="Archiving is temporarily disabled until Phase 2 enrollment checks are available." className="inline-flex cursor-not-allowed items-center gap-2 rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-500 opacity-50 dark:border-slate-600 dark:text-slate-400"><Archive size={15}/>Archive disabled</button>}
           </div>
         </div>
@@ -141,3 +145,4 @@ export default function CoursesManagement() {
     <p className="text-xs !text-slate-600 dark:!text-slate-400">Showing {filtered.length} of {courses.length} courses. Archive is temporarily disabled pending the Phase 2 migration.</p>
   </div>;
 }
+

@@ -21,8 +21,9 @@ export default function LogoutButton() {
 
   return (
     <button onClick={logout} disabled={busy}
-      className="rounded-lg border px-4 py-2 text-sm font-semibold hover:bg-slate-100 disabled:opacity-60">
-      {busy ? "Signing out..." : "Sign out"}
+      className="w-full rounded-xl border border-orange-300 bg-orange-50 px-4 py-3 text-sm font-bold text-orange-900 transition hover:bg-orange-100 disabled:opacity-60 dark:border-purple-500 dark:bg-purple-950/60 dark:text-purple-100 dark:hover:bg-purple-900">
+      {busy ? "Logging out..." : "Log Out"}
     </button>
   );
 }
+

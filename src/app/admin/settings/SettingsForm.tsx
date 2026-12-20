@@ -60,7 +60,7 @@ export default function SettingsForm() {
   const [price, setPrice] = useState("");
   const [enabled, setEnabled] = useState(false);
 
-  const [usdtPrice, setUsdtPrice] = useState("");
+  const [usdtRate, setUsdtRate] = useState("100");
   const [usdtEnabled, setUsdtEnabled] = useState(false);
 
   const [destinations, setDestinations] =
@@ -91,11 +91,7 @@ export default function SettingsForm() {
         setEnabled(data.membershipEnabled);
         setConfigured(data.configured);
 
-        setUsdtPrice(
-          data.membershipPriceUsdt == null
-            ? ""
-            : String(data.membershipPriceUsdt)
-        );
+        setUsdtRate(data.membershipUsdtInrRate == null ? "100" : String(data.membershipUsdtInrRate));
 
         setUsdtEnabled(data.membershipUsdtEnabled);
 
@@ -232,7 +228,7 @@ export default function SettingsForm() {
         body: JSON.stringify({
           membershipPriceInr: Number(price),
           membershipEnabled: enabled,
-          membershipPriceUsdt: Number(usdtPrice),
+          membershipUsdtInrRate: Number(usdtRate),
           membershipUsdtEnabled: usdtEnabled,
           destinations,
         }),
@@ -325,23 +321,14 @@ export default function SettingsForm() {
         </h2>
 
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
-          Separate fixed USDT membership price. No INR conversion.
+          USDT payment amount is calculated from the INR membership price using this exchange rate.
         </p>
 
         <label className="mt-5 block text-sm font-semibold text-slate-700 dark:text-slate-200">
-          Membership Price (USDT)
+          Exchange Rate (INR per 1 USDT)
         </label>
 
-        <input
-          type="number"
-          min="0.00000001"
-          max="1000000"
-          step="0.00000001"
-          required
-          value={usdtPrice}
-          onChange={(event) => setUsdtPrice(event.target.value)}
-          className={`${inputClass} mt-2 max-w-md text-xl font-bold`}
-        />
+        <input type="number" min="0.01" max="1000000" step="0.01" required value={usdtRate} onChange={(event) => setUsdtRate(event.target.value)} className={`${inputClass} mt-2 max-w-md text-xl font-bold`} />
 
         <label className="mt-5 flex items-center gap-3">
           <input
@@ -560,7 +547,7 @@ export default function SettingsForm() {
       <section className={cardClass}>
         <button
           type="submit"
-          disabled={saving || Boolean(uploadingId) || !price || Number(price) <= 0 || !usdtPrice || Number(usdtPrice) <= 0}
+          disabled={saving || Boolean(uploadingId) || !price || Number(price) <= 0 || !usdtRate || Number(usdtRate) <= 0}
           className="w-full rounded-xl bg-blue-600 px-6 py-4 font-bold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
         >
           {saving ? "Saving Settings..." : "Save All Payment Settings"}

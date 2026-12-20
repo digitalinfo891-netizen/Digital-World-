@@ -1,4 +1,4 @@
-import Image from "next/image";
+﻿import Image from "next/image";
 import Link from "next/link";
 import ThemeToggle from "@/components/theme/ThemeToggle";
 import AuthNavLink from "@/components/auth/AuthNavLink";
@@ -81,7 +81,7 @@ const benefits = [
 
 export default function HomePage() {
   return (
-    <main className="site-shell">
+    <main className="site-shell dw-home-page">
       <div className="top-strip">
         <div className="container top-strip-inner">
           <span>Knowledge is your power. Skills are your future.</span>
@@ -123,18 +123,19 @@ export default function HomePage() {
         </nav>
       </header>
 
+      <section className="dw-announcement" aria-label="Digital World announcement">
+        <div className="dw-marquee">
+          <span>Welcome to the Digital World. This digital platform has been launched with the objective of educating the global community and is managed from Dubai. All rewards associated with this platform are managed by the proprietor of 'Swadeshi A to Z Store' across India.</span>
+          <span aria-hidden="true">Welcome to the Digital World. This digital platform has been launched with the objective of educating the global community and is managed from Dubai. All rewards associated with this platform are managed by the proprietor of 'Swadeshi A to Z Store' across India.</span>
+        </div>
+      </section>
+
       <section className="hero-section hero-image-section">
-  <div className="container hero-image-container">
-    <Image
-      src="/digital-world-hero.png"
-      alt="Digital World - Learn digital skills and grow with digital knowledge"
-      width={2048}
-      height={512}
-      priority
-      className="hero-single-image"
-    />
-  </div>
-</section>
+        <div className="container hero-image-container">
+          <Image src="/digital-world-hero-dark.webp" alt="Digital World - Dark mode banner" width={2048} height={512} priority className="hero-single-image hero-image-dark" />
+          <Image src="/digital-world-hero-light.webp" alt="Digital World - Light mode banner" width={2048} height={512} priority className="hero-single-image hero-image-light" />
+        </div>
+      </section>
 
       <section className="trust-section">
         <div className="container trust-inner">
@@ -341,7 +342,7 @@ export default function HomePage() {
           </div>
         </div>
         <div className="container footer-bottom">
-          <span>© {2026} Digital World. All rights reserved.</span>
+          <span>Â© {2026} Digital World. All rights reserved.</span>
           <span className="footer-bottom-links">
             <Link href="/privacy">Privacy Policy</Link>
             <Link href="/terms">Terms of Use</Link>
@@ -351,3 +352,6 @@ export default function HomePage() {
     </main>
   );
 }
+
+
+

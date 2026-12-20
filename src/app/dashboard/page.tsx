@@ -320,7 +320,7 @@ export default async function DashboardPage() {
       isAdmin={isAdmin}
     >
       {" "}
-      <main className="min-h-screen bg-slate-50 text-slate-900">
+      <main className="dw-dashboard-main min-h-screen text-slate-900">
         {" "}
         <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
           {" "}
@@ -575,7 +575,7 @@ export default async function DashboardPage() {
                 {" "}
                 <Link
                   href={referralUrl}
-                  className="rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-800"
+                  className="dw-open-registration-link rounded-lg px-4 py-2.5 text-sm font-bold transition"
                 >
                   {" "}
                   Open Registration Link{" "}
@@ -719,7 +719,7 @@ export default async function DashboardPage() {
                 {" "}
                 <Link
                   href="/admin"
-                  className="rounded-xl border border-slate-700 bg-gradient-to-r from-slate-800 to-slate-950 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:from-slate-700 hover:to-slate-900"
+                  className="dw-admin-dashboard-button rounded-xl border px-4 py-2.5 text-sm font-bold shadow-sm transition"
                 >
                   {" "}
                   Admin Dashboard{" "}

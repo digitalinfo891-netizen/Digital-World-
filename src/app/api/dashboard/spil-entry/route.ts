@@ -8,10 +8,14 @@ export async function GET() {
     const user = await getCurrentUser();
     if (!user) return NextResponse.json({ error: "Please sign in first." }, { status: 401 });
 
+    const account = await prisma.user.findUnique({ where: { id: user.id }, select: { demoConvertedAt: true } });
+    const eligibilityFilter = account?.demoConvertedAt ? { createdAt: { gte: account.demoConvertedAt } } : {};
+
     const where = {
       userId: user.id,
       type: "MILESTONE_SPILL_ENTRY",
       milestoneRewardId: { not: null },
+      ...eligibilityFilter,
     };
 
     const [aggregate, entries] = await Promise.all([

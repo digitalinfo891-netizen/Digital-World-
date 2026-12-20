@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import {
   Prisma,
   UsdtWithdrawalStatus,
@@ -8,6 +8,7 @@ import { prisma } from "@/lib/prisma";
 
 
 export async function GET() {
+  await connection();
   try {
     const user = await getCurrentUser();
 
@@ -36,8 +37,8 @@ export async function GET() {
           tx.usdtWithdrawal.aggregate({ where: { userId: user.id, status: UsdtWithdrawalStatus.COMPLETED, ...eligibilityFilter }, _sum: { amount: true } }),
           tx.usdtWithdrawal.aggregate({ where: { userId: user.id, status: { in: [UsdtWithdrawalStatus.PENDING, UsdtWithdrawalStatus.APPROVED] }, ...eligibilityFilter }, _sum: { amount: true } }),
           tx.usdtWallet.findUnique({ where: { userId: user.id }, select: { network: true, address: true, isActive: true } }),
-          tx.rewardConversion.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 10, select: { id: true, points: true, pointsPerUsdt: true, usdtAmount: true, status: true, createdAt: true } }),
-          tx.usdtWithdrawal.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 10, select: { id: true, walletAddress: true, network: true, amount: true, status: true, adminNote: true, transactionHash: true, completedAt: true, createdAt: true, updatedAt: true } }),
+          tx.rewardConversion.findMany({ where: { userId: user.id, ...eligibilityFilter }, orderBy: { createdAt: "desc" }, take: 10, select: { id: true, usdtAmount: true, status: true, createdAt: true } }),
+          tx.usdtWithdrawal.findMany({ where: { userId: user.id, ...eligibilityFilter }, orderBy: { createdAt: "desc" }, take: 10, select: { id: true, walletAddress: true, network: true, amount: true, status: true, adminNote: true, transactionHash: true, completedAt: true, createdAt: true, updatedAt: true } }),
         ]);
         const zero = new Prisma.Decimal(0);
 

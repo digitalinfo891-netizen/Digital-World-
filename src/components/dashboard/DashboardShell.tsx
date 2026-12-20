@@ -66,7 +66,7 @@ const walletItems: NavItem[] = [
   { label: "Reward", href: "/dashboard/rewards", icon: Gift },
   { label: "Tour", href: "/dashboard/tour", icon: Map },
   { label: "Upgrade", href: "/dashboard/upgrade", icon: ArrowUpCircle },
-  { label: "AI Community", href: "/dashboard/ai-community", icon: Bot },
+  { label: "School", href: "/dashboard/ai-community", icon: Bot },
   { label: "Spill Entry", href: "/dashboard/spil-entry", icon: ClipboardList },
   { label: "Credit", href: "/dashboard/loan", icon: HandCoins },
   { label: "Activation", href: "/dashboard/activation", icon: CheckCircle },
@@ -162,7 +162,7 @@ export default function DashboardShell({
   );
 
   const sidebar = (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full min-h-0 flex-col overflow-hidden">
       <div className="flex h-[76px] shrink-0 items-center justify-between border-b border-slate-200 px-5 dark:border-slate-800">
         <Link
           href="/dashboard"
@@ -195,7 +195,7 @@ export default function DashboardShell({
 
       <nav
         aria-label="Dashboard navigation"
-        className="flex-1 space-y-1 overflow-y-auto px-3 py-5"
+        className="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 py-5"
       >
         <p className="mb-3 px-3 text-[10px] font-extrabold tracking-[0.18em] text-slate-400">
           LEARNING
@@ -294,8 +294,14 @@ export default function DashboardShell({
           className={getNavClass(false)}
         >
           <Globe size={18} />
-          Visit Website
+          Visit Website</Link>
+        <Link href="/dashboard/messages" onClick={() => setMobileOpen(false)} className={getNavClass(isActive("/dashboard/messages"))}>
+          <MessageCircle size={18} />
+          Customer Support
         </Link>
+        <div className="mt-2">
+          <LogoutButton />
+        </div>
       </div>
     </div>
   );
@@ -358,7 +364,6 @@ export default function DashboardShell({
             )}
 
             <ThemeToggle />
-            <LogoutButton />
           </div>
         </header>
 
@@ -370,3 +375,6 @@ export default function DashboardShell({
     </div>
   );
 }
+
+
+

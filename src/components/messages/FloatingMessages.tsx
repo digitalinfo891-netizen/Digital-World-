@@ -11,9 +11,15 @@ export default function FloatingMessages() {
   const [unreadCount, setUnreadCount] = useState(0);
 
   useEffect(() => {
+    if (isOpen && !isMinimized) return;
+
     let active = true;
+    let inFlight = false;
 
     const loadUnreadCount = async () => {
+      if (inFlight || document.visibilityState === "hidden") return;
+      inFlight = true;
+
       try {
         const response = await fetch("/api/messages/conversations", {
           method: "GET",
@@ -33,19 +39,21 @@ export default function FloatingMessages() {
 
         if (active) setUnreadCount(total);
       } catch {
-        // Keep the last known unread count if the request fails.
+        // Keep the last known unread count.
+      } finally {
+        inFlight = false;
       }
     };
 
     void loadUnreadCount();
 
-    const interval = window.setInterval(loadUnreadCount, 15000);
+    const interval = window.setInterval(loadUnreadCount, 30000);
 
     return () => {
       active = false;
       window.clearInterval(interval);
     };
-  }, []);
+  }, [isOpen, isMinimized]);
 
   return (
     <div className={`fixed bottom-0 z-[70] right-0`}>

@@ -59,12 +59,15 @@ export default function MessagesClient({ compact = false, onMinimize }: { compac
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const selectedConversationRef = useRef<string | null>(null);
+  const conversationsRequestInFlight = useRef(false);
 
   useEffect(() => {
     selectedConversationRef.current = selectedConversation?.id ?? null;
   }, [selectedConversation]);
 
   const loadConversations = useCallback(async () => {
+    if (conversationsRequestInFlight.current) return;
+    conversationsRequestInFlight.current = true;
     try {
       const response = await fetch("/api/messages/conversations", {
         method: "GET",
@@ -89,6 +92,7 @@ export default function MessagesClient({ compact = false, onMinimize }: { compac
         err instanceof Error ? err.message : "Unable to load conversations."
       );
     } finally {
+      conversationsRequestInFlight.current = false;
       setLoadingConversations(false);
     }
   }, []);
@@ -120,7 +124,7 @@ export default function MessagesClient({ compact = false, onMinimize }: { compac
         }
       );
 
-      await loadConversations();
+
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Unable to load messages."
@@ -135,7 +139,7 @@ export default function MessagesClient({ compact = false, onMinimize }: { compac
 
     const interval = window.setInterval(() => {
       void loadConversations();
-    }, 15000);
+    }, 30000);
 
     return () => window.clearInterval(interval);
   }, [loadConversations]);
@@ -248,7 +252,7 @@ export default function MessagesClient({ compact = false, onMinimize }: { compac
       setSelectedConversation(conversation);
       setNotice(`Conversation opened with ${member.name}.`);
 
-      await loadConversations();
+
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Unable to start conversation."
@@ -283,7 +287,7 @@ export default function MessagesClient({ compact = false, onMinimize }: { compac
 
       setMessageText("");
       setMessages((current) => [...current, data.message as Message]);
-      await loadConversations();
+
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Unable to send message."

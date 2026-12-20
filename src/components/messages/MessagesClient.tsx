@@ -345,7 +345,7 @@ export default function MessagesClient({ compact = false, onMinimize }: { compac
         )}
 
         <div className={`grid ${compact ? `min-h-0 h-full min-w-0 grid-rows-1 ${sidebarVisible ? "grid-cols-1 sm:grid-cols-[220px_minmax(0,1fr)]" : "grid-cols-1"}` : "min-h-[650px] md:grid-cols-[320px_minmax(0,1fr)]"}`}>
-         {(!compact || sidebarVisible) && (<aside className="!bg-gradient-to-br !from-blue-500 !via-indigo-500 !to-blue-600 !text-white dark:!from-slate-900 dark:!via-indigo-950 dark:!to-slate-900 border-b border-blue-300 dark:border-slate-700 md:border-b-0 md:border-r">
+         {(!compact || sidebarVisible) && (<aside className="!bg-gradient-to-br !from-orange-500 !via-orange-500 !to-amber-400 !text-white dark:!from-slate-900 dark:!via-indigo-950 dark:!to-slate-900 border-b border-orange-300 dark:border-slate-700 md:border-b-0 md:border-r">
             <div className="p-4">
               <h2 className="mb-3 font-extrabold !text-white dark:!text-white">
                 Find Members
@@ -375,7 +375,7 @@ export default function MessagesClient({ compact = false, onMinimize }: { compac
                         key={member.id}
                         type="button"
                         onClick={() => void startConversation(member)}
-                        className="block w-full border-b border-slate-100 px-3 py-3 text-left last:border-0 hover:bg-indigo-50 dark:border-slate-700 dark:hover:bg-slate-800"
+                        className="block w-full border-b border-slate-100 px-3 py-3 text-left last:border-0 hover:bg-orange-50 dark:border-slate-700 dark:hover:bg-slate-800"
                       >
                         <span className="block font-semibold text-slate-800 dark:text-white">
                           {member.name}
@@ -426,8 +426,8 @@ export default function MessagesClient({ compact = false, onMinimize }: { compac
                         }}
                         className={`!w-full !rounded-xl !border !p-3 !text-left !transition ${
                           active
-                            ? "!border-blue-300 !bg-blue-50 dark:!border-indigo-700 dark:!bg-indigo-950"
-                            : "!border-slate-200 !bg-white hover:!bg-blue-50 dark:!border-slate-700 dark:!bg-slate-800 dark:hover:!bg-slate-700"
+                            ? "!border-orange-400 !bg-orange-100 dark:!border-indigo-700 dark:!bg-indigo-950"
+                            : "!border-slate-200 !bg-white hover:!bg-orange-50 dark:!border-slate-700 dark:!bg-slate-800 dark:hover:!bg-slate-700"
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
@@ -435,7 +435,7 @@ export default function MessagesClient({ compact = false, onMinimize }: { compac
                             {conversation.otherParticipant.name}
                           </span>
                           {conversation.unreadCount > 0 && (
-                            <span className="rounded-full bg-indigo-600 px-2 py-0.5 text-xs font-bold text-white">
+                            <span className="rounded-full bg-orange-600 px-2 py-0.5 text-xs font-bold text-white">
                               {conversation.unreadCount}
                             </span>
                           )}
@@ -480,9 +480,9 @@ export default function MessagesClient({ compact = false, onMinimize }: { compac
                       : formatLastSeen(
                           selectedConversation.otherParticipant.lastSeenAt
                         )}
-                  </p></div>{compact && (<button type="button" onClick={() => setSidebarVisible((visible) => !visible)} aria-label="Member List" title="Member List" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-700 text-white hover:bg-indigo-800"><UserRound size={20} /></button>)}</div>
+                  </p></div>{compact && (<button type="button" onClick={() => setSidebarVisible((visible) => !visible)} aria-label="Member List" title="Member List" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-orange-700 text-white hover:bg-orange-800"><UserRound size={20} /></button>)}</div>
 
-                <div id="dw-chat-message-scroll" className="dw-chat-message-scroll h-0 min-h-0 flex-1 space-y-3 overflow-x-hidden overflow-y-scroll bg-violet-300 p-4 dark:bg-slate-950 sm:p-6">
+                <div id="dw-chat-message-scroll" className="dw-chat-message-scroll h-0 min-h-0 flex-1 space-y-3 overflow-x-hidden overflow-y-scroll bg-orange-50 p-4 dark:bg-slate-950 sm:p-6">
                   {loadingMessages && messages.length === 0 ? (
                     <p className="py-8 text-center text-sm text-slate-500">
                       Loading messages...
@@ -511,15 +511,15 @@ export default function MessagesClient({ compact = false, onMinimize }: { compac
                           className={`max-w-[85%] rounded-2xl px-4 py-3 shadow-sm sm:max-w-[75%] ${
                             message.senderId ===
                             selectedConversation.otherParticipant.id
-                              ? "rounded-bl-md !bg-gradient-to-br !from-purple-700 !via-violet-800 !to-indigo-900 !text-white dark:!bg-slate-800 dark:!text-slate-100"
-                              : "rounded-br-md !bg-gradient-to-br !from-emerald-700 !via-green-800 !to-teal-900 !text-white"
+                              ? "dw-message-received rounded-bl-md !bg-orange-100 !text-slate-900 dark:!bg-slate-800 dark:!text-slate-100"
+                              : "dw-message-sent rounded-br-md !bg-gradient-to-br !from-emerald-700 !via-green-800 !to-teal-900 !text-white"
                           }`}
                         >
-                          <p className={`whitespace-pre-wrap break-words text-base font-medium !text-white`}>
+                          <p className={`whitespace-pre-wrap break-words text-base font-medium !text-slate-900 dark:!text-slate-100`}>
                             {message.content}
                           </p>
-                          <div className={`mt-2 flex items-center justify-end gap-2 text-xs font-semibold opacity-100 ${message.senderId === selectedConversation.otherParticipant.id ? "!text-slate-500 dark:!text-slate-300" : "!text-white"}`}>
-                            <span className="!text-white" style={{color:"#ffffff"}}>{formatTime(message.createdAt)}</span>
+                          <div className={`mt-2 flex items-center justify-end gap-2 text-xs font-semibold opacity-100 ${message.senderId === selectedConversation.otherParticipant.id ? "!text-slate-600 dark:!text-slate-300" : "!text-white"}`}>
+                            <span className={message.senderId === selectedConversation.otherParticipant.id ? "!text-slate-600 dark:!text-slate-300" : "!text-white"}>{formatTime(message.createdAt)}</span>
                             {message.senderId !==
                               selectedConversation.otherParticipant.id && (
                               <span className="!text-white" style={{color:"#ffffff"}}>{message.readAt ? "Read" : "Sent"}</span>
@@ -547,7 +547,7 @@ export default function MessagesClient({ compact = false, onMinimize }: { compac
                   <div className="flex flex-col items-center gap-2">{compact && (<button type="button" onClick={onMinimize} aria-label="Minimize messages" className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 via-green-600 to-teal-700 text-white shadow-lg"><MessageCircle size={23} /></button>)}<button
                     type="submit"
                     disabled={!messageText.trim() || sending}
-                    className="rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="rounded-xl bg-orange-600 px-5 py-3 font-semibold text-white transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {sending ? "Sending..." : "Send"}
                   </button></div></form>

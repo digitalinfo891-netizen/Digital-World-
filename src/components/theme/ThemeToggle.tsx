@@ -19,9 +19,9 @@ export default function ThemeToggle() {
         className="theme-toggle dw-theme-toggle"
         disabled
         aria-label="Loading theme preference"
+        title="Loading theme preference"
       >
         <Monitor size={17} />
-        <span>Theme</span>
       </button>
     );
   }
@@ -38,7 +38,6 @@ export default function ThemeToggle() {
       title={`Switch to ${isDark ? "light" : "dark"} mode`}
     >
       {isDark ? <Sun size={17} /> : <Moon size={17} />}
-      <span>{isDark ? "Light Mode" : "Dark Mode"}</span>
     </button>
   );
 }

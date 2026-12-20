@@ -364,6 +364,7 @@ export default function DashboardShell({
             )}
 
             <ThemeToggle />
+            <LogoutButton compact />
           </div>
         </header>
 

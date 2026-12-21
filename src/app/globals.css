@@ -11451,3 +11451,11 @@ html:not(.dark) body #dw-chat-message-scroll .dw-message-received { background:#
 html:not(.dark) body #dw-chat-message-scroll .dw-message-received p, html:not(.dark) body #dw-chat-message-scroll .dw-message-received span, html:not(.dark) body #dw-chat-message-scroll .dw-message-received div { color:#1E293B !important; -webkit-text-fill-color:#1E293B !important; }
 html:not(.dark) body #dw-chat-message-scroll .dw-message-sent { background:linear-gradient(135deg,#047857,#065F46,#115E59) !important; color:#FFFFFF !important; }
 html:not(.dark) body #dw-chat-message-scroll .dw-message-sent p, html:not(.dark) body #dw-chat-message-scroll .dw-message-sent span, html:not(.dark) body #dw-chat-message-scroll .dw-message-sent div { color:#FFFFFF !important; -webkit-text-fill-color:#FFFFFF !important; }
+
+/* DIGITAL WORLD - DARK MODE PURPLE / LAVENDER BACKGROUND UPDATE */
+html.dark body{background:linear-gradient(135deg,#241333 0%,#301943 45%,#392052 75%,#4B3263 100%)!important;color:#FDF4FF!important}
+html.dark body :is(.dw-page,.dashboard-page,.admin-page,.dw-dashboard-shell,.dw-dashboard-content,.dw-dashboard-main,.digital-admin-shell,.digital-admin-content,.admin-workspace){background:linear-gradient(135deg,#241333 0%,#301943 50%,#392052 100%)!important;color:#FDF4FF!important}
+html.dark body :is(.dw-dashboard-sidebar,.admin-sidebar-bg,.dw-dashboard-shell>aside,.digital-admin-shell aside){background:linear-gradient(160deg,#241333 0%,#392052 65%,#4B3263 100%)!important;color:#FDF4FF!important}
+html.dark body :is(.dw-dashboard-header,.admin-topbar-bg,.dw-theme-toggle){background:linear-gradient(105deg,#301943 0%,#48265F 100%)!important;color:#FFFFFF!important}
+html.dark body :is(.dw-dashboard-content,.dw-dashboard-main,.digital-admin-content,.admin-workspace)>section:not(:has(article,.admin-card,.category-card,.job-card,.benefit-item)){background-color:#392052!important;color:#FDF4FF!important}
+/* END DARK MODE PURPLE / LAVENDER BACKGROUND UPDATE */

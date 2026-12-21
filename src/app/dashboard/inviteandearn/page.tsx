@@ -3,13 +3,20 @@ import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import BinaryDownlineSection from "@/components/dashboard/BinaryDownlineSection";
 import ReferralSharePanel from "@/components/dashboard/ReferralSharePanel";
+import MyReferralNetwork from "@/components/dashboard/MyReferralNetwork";
 
 export const instant = false;
 
 export default async function RewardsPage() {
   const user = await requireUser();
 
-  const currentUser = await prisma.user.findUnique({ where: { id: user.id }, select: { referralCode: true, demoConvertedAt: true } });
+  const currentUser = await prisma.user.findUnique({
+    where: { id: user.id },
+    select: {
+      referralCode: true,
+      demoConvertedAt: true,
+    },
+  });
 
   const [totalReferrals, rewardedReferralMembers] =
     await Promise.all([
@@ -21,7 +28,9 @@ export default async function RewardsPage() {
           userId: user.id,
           type: "REFERRAL_BONUS",
           referredUserId: { not: null },
-          ...(currentUser?.demoConvertedAt ? { createdAt: { gte: currentUser.demoConvertedAt } } : {}),
+          ...(currentUser?.demoConvertedAt
+            ? { createdAt: { gte: currentUser.demoConvertedAt } }
+            : {}),
         },
         distinct: ["referredUserId"],
         select: { referredUserId: true },
@@ -29,7 +38,6 @@ export default async function RewardsPage() {
     ]);
 
   const successfulReferrals = rewardedReferralMembers.length;
-
   const referralCode = currentUser?.referralCode ?? null;
 
   return (
@@ -44,7 +52,8 @@ export default async function RewardsPage() {
         </h1>
 
         <p className="mt-3 max-w-2xl text-sm leading-6 text-emerald-50 sm:text-base">
-          Share your referral code, invite new members, and view your
+          Share your referral code, invite new members, explore your
+          111-level referral network, and view your separate binary
           placement network.
         </p>
       </header>
@@ -80,6 +89,7 @@ export default async function RewardsPage() {
         </div>
 
         <ReferralSharePanel referralCode={referralCode} />
+
         <p className="mt-5 text-xs leading-5 text-slate-500">
           Registration and reward eligibility are separate. Only eligible
           190 INR payments confirmed by an administrator qualify for
@@ -87,7 +97,18 @@ export default async function RewardsPage() {
         </p>
       </section>
 
-      <BinaryDownlineSection />
+      <MyReferralNetwork />
+
+      <section className="mt-8">
+        <h2 className="mb-4 text-xl font-extrabold text-slate-900">
+          Binary Placement Network
+        </h2>
+        <p className="mb-4 text-sm text-slate-600">
+          This network displays binary placement positions, independently
+          of your referral relationships.
+        </p>
+        <BinaryDownlineSection />
+      </section>
     </main>
   );
 }

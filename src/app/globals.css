@@ -11466,3 +11466,10 @@ html.dark body .dw-dashboard-shell.dw-dashboard-shell>.dw-dashboard-sidebar,html
 html.dark body .dw-dashboard-shell.dw-dashboard-shell .dw-dashboard-content,html.dark body .dw-dashboard-shell.dw-dashboard-shell .dw-dashboard-main{background:linear-gradient(135deg,#241333 0%,#301943 50%,#392052 100%)!important;color:#FDF4FF!important}
 html.dark body .dw-dashboard-shell.dw-dashboard-shell .dw-dashboard-header{background:linear-gradient(105deg,#301943 0%,#48265F 100%)!important;color:#FFFFFF!important}
 /* END HIGH SPECIFICITY DARK PURPLE SHELL FIX */
+
+/* DIGITAL WORLD - DARK MODE FULL DASHBOARD BACKGROUND */
+html.dark body .dw-dashboard-shell{min-height:100vh;background:linear-gradient(135deg,#21112F 0%,#301943 45%,#402456 75%,#50336A 100%)!important;color:#FDF4FF}
+html.dark body .dw-dashboard-shell>div.min-h-screen{min-height:100vh;background:linear-gradient(135deg,#21112F 0%,#301943 45%,#402456 75%,#50336A 100%)!important}
+html.dark body .dw-dashboard-shell .dw-dashboard-content{background:transparent!important}
+html.dark body .dw-dashboard-shell main.dw-dashboard-main{background:transparent!important}
+/* END FULL DASHBOARD BACKGROUND */

@@ -1,8 +1,10 @@
-﻿import { UserRole, UsdtWithdrawalStatus } from "@prisma/client";
+import { UserRole, UsdtWithdrawalStatus } from "@prisma/client";
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import UsdtWithdrawalManager from "@/components/admin/UsdtWithdrawalManager";
 import AdminWalletOverview from "@/components/admin/AdminWalletOverview";
+
+export const instant = false;
 
 
 export default async function AdminUsdtPage() {

@@ -21,20 +21,20 @@ const money = (value: string | null | undefined, currency: string) =>
   value == null ? "â€”" : `${currency} ${Number(value).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 8 })}`;
 
 function Stat({ label, value, tone = "normal" }: { label: string; value: string; tone?: "normal" | "debit" | "credit" | "pending" }) {
-  const color = tone === "debit" ? "text-rose-600 dark:text-rose-400" :
-    tone === "credit" ? "text-emerald-600 dark:text-emerald-400" :
-    tone === "pending" ? "text-amber-600 dark:text-amber-400" : "text-slate-900 dark:text-white";
-  return <div className="flex items-center justify-between gap-3 border-t border-slate-200 py-2.5 first:border-0 dark:border-slate-700">
-    <span className="text-sm text-slate-600 dark:text-slate-300">{label}</span>
+  const color = tone === "debit" ? "text-rose-600 dark:!text-rose-300" :
+    tone === "credit" ? "text-emerald-600 dark:!text-emerald-300" :
+    tone === "pending" ? "text-amber-600 dark:!text-amber-300" : "text-slate-900 dark:!text-white";
+  return <div className="flex items-center justify-between gap-3 border-t border-slate-200 py-2.5 first:border-0 dark:!border-slate-600">
+    <span className="text-sm text-slate-600 dark:!text-slate-200">{label}</span>
     <strong className={`text-right text-sm tabular-nums ${color}`}>{value}</strong>
   </div>;
 }
 
 function WalletCard({ title, subtitle, children }: { title: string; subtitle: string; children: React.ReactNode }) {
-  return <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+  return <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:!border-slate-600 dark:!bg-slate-900">
     <div className="mb-3">
-      <h3 className="text-lg font-bold text-slate-900 dark:text-white">{title}</h3>
-      <p className="text-xs text-slate-500 dark:text-slate-400">{subtitle}</p>
+      <h3 className="text-lg font-bold text-slate-900 dark:!text-white">{title}</h3>
+      <p className="text-xs text-slate-500 dark:!text-slate-300">{subtitle}</p>
     </div>
     {children}
   </section>;
@@ -70,23 +70,23 @@ export default function AdminWalletOverview() {
   return <section className="space-y-4">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Wallet Overview</h2>
-        <p className="text-sm text-slate-600 dark:text-slate-300">All members Â· live balance refresh every 15 seconds</p>
+        <h2 className="text-2xl font-bold text-slate-900 dark:!text-white">Wallet Overview</h2>
+        <p className="text-sm text-slate-600 dark:!text-slate-200">All members - live balance refresh every 15 seconds</p>
         {updatedAt && <p className="mt-1 text-xs text-slate-500">Last updated: {new Date(updatedAt).toLocaleString()}</p>}
       </div>
       <button type="button" onClick={() => void refresh()} disabled={loading}
-        className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-600 dark:text-white dark:hover:bg-slate-800">
-        {loading ? "Refreshingâ€¦" : "Refresh now"}
+        className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-600 dark:!text-white dark:hover:bg-slate-800">
+        {loading ? "Refreshing..." : "Refresh now"}
       </button>
     </div>
 
     {error && <div role="alert" className="rounded-xl border border-rose-300 bg-rose-50 p-3 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/30 dark:text-rose-300">{error}</div>}
-    {loading && !data ? <div className="rounded-xl border border-slate-200 p-6 text-sm text-slate-500 dark:border-slate-700">Loading wallet balancesâ€¦</div> :
+    {loading && !data ? <div className="rounded-xl border border-slate-200 p-6 text-sm text-slate-500 dark:!border-slate-600">Loading wallet balances...</div> :
       data && <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <WalletCard title="Credit Wallet" subtitle="Credit balance and loan-backed credit are kept separate">
-          <Stat label="Credit Wallet Balance" value={money(data.credit.balanceInr, "â‚¹")} />
-          <Stat label="Credited" value={money(data.credit.creditedInr, "â‚¹")} tone="credit" />
-          <Stat label="Debited" value={money(data.credit.debitedInr, "â‚¹")} tone="debit" />
+          <Stat label="Credit Wallet Balance" value={money(data.credit.balanceInr, "\u20B9")} />
+          <Stat label="Credited" value={money(data.credit.creditedInr, "\u20B9")} tone="credit" />
+          <Stat label="Debited" value={money(data.credit.debitedInr, "\u20B9")} tone="debit" />
           <Stat label="Loan-backed Credit (USDT equivalent)" value={money(data.credit.loanUsdtEquivalent, "USDT")} />
           <Stat label="Credit Pending (Loan)" value={money(data.credit.pendingLoanUsdtEquivalent, "USDT")} tone="pending" />
           <Stat label="Pending loan disbursements" value={String(data.credit.pendingLoanCount)} tone="pending" />
@@ -121,7 +121,7 @@ export default function AdminWalletOverview() {
           <Stat label="Activated members" value={data.activation.count.toLocaleString("en-IN")} />
           {data.activation.feesByCurrency.map((fee) =>
             <Stat key={fee.currency} label={`Fees recorded (${fee.currency})`} value={money(fee.amount, fee.currency)} tone="debit" />)}
-          <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">{data.activation.note}</p>
+          <p className="mt-3 text-xs text-slate-500 dark:!text-slate-300">{data.activation.note}</p>
         </WalletCard>
       </div>}
   </section>;

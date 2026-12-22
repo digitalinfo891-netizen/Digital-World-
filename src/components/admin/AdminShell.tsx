@@ -1,4 +1,4 @@
-
+﻿
 "use client";
 
 import { useState } from "react";
@@ -32,7 +32,7 @@ const items: Item[] = [
   { label: "Loan Management", href: "/admin/loans", icon: HandCoins },
 
   { label: "Profile Changes", href: "/admin/profile-change-requests", icon: UserRoundCog },
-  { label: "Rewards & USDT", href: "/admin/rewards/usdt", icon: Wallet },
+  { label: "Wallet Management", href: "/admin/rewards/usdt", icon: Wallet },
   { label: "Users", href: "/admin/users", icon: Users },
   { label: "Courses", href: "/admin/courses", icon: BookOpen },
   { label: "School Management", href: "/admin/schools", icon: GraduationCap },
@@ -151,3 +151,4 @@ export default function AdminShell({ children, userName, userEmail, role }: Prop
     </div>
   );
 }
+

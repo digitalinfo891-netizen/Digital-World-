@@ -1,4 +1,4 @@
-import { UserRole, UsdtWithdrawalStatus } from "@prisma/client";
+﻿import { UserRole, UsdtWithdrawalStatus } from "@prisma/client";
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import UsdtWithdrawalManager from "@/components/admin/UsdtWithdrawalManager";
@@ -37,10 +37,10 @@ export default async function AdminUsdtPage() {
       <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-sm font-semibold uppercase tracking-widest text-emerald-700 dark:text-emerald-400">
-            Digital Rojgar · Admin
+            Digital Rojgar Â· Admin
           </p>
           <h1 className="mt-2 text-3xl font-bold text-slate-900 dark:text-white">
-            USDT Withdrawal Management
+            Wallet Management
           </h1>
           <p className="mt-2 text-slate-600 dark:text-slate-300">
             Review BEP20 requests and record manually completed transfers.
@@ -60,3 +60,4 @@ export default async function AdminUsdtPage() {
     </div>
   );
 }
+

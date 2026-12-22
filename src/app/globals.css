@@ -11473,3 +11473,13 @@ html.dark body .dw-dashboard-shell>div.min-h-screen{min-height:100vh;background:
 html.dark body .dw-dashboard-shell .dw-dashboard-content{background:transparent!important}
 html.dark body .dw-dashboard-shell main.dw-dashboard-main{background:transparent!important}
 /* END FULL DASHBOARD BACKGROUND */
+
+/* FINAL MEMBER SIDEBAR GRADIENT - DESKTOP AND MOBILE */
+html:not(.dark) body .dw-dashboard-shell .dw-dashboard-sidebar{background:linear-gradient(155deg,#9A3412 0%,#EA580C 38%,#F97316 68%,#FACC15 100%)!important;background-image:linear-gradient(155deg,#9A3412 0%,#EA580C 38%,#F97316 68%,#FACC15 100%)!important;border-color:#FDBA74!important;color:#FFFFFF!important}
+html.dark body .dw-dashboard-shell .dw-dashboard-sidebar{background:linear-gradient(155deg,#1B102B 0%,#482078 38%,#8B3FA8 70%,#D946A8 100%)!important;background-image:linear-gradient(155deg,#1B102B 0%,#482078 38%,#8B3FA8 70%,#D946A8 100%)!important;border-color:#A855F7!important;color:#FFFFFF!important}
+html body .dw-dashboard-shell .dw-dashboard-sidebar a,html body .dw-dashboard-shell .dw-dashboard-sidebar button,html body .dw-dashboard-shell .dw-dashboard-sidebar p,html body .dw-dashboard-shell .dw-dashboard-sidebar span{color:#FFFFFF!important}
+html:not(.dark) body .dw-dashboard-shell .dw-dashboard-sidebar [aria-current=page],html:not(.dark) body .dw-dashboard-shell .dw-dashboard-sidebar [class*=bg-blue-600]{background:linear-gradient(105deg,#7C2D12 0%,#C2410C 48%,#F59E0B 100%)!important;color:#FFFFFF!important;border:1px solid rgba(255,255,255,.4)!important}
+html.dark body .dw-dashboard-shell .dw-dashboard-sidebar [aria-current=page],html.dark body .dw-dashboard-shell .dw-dashboard-sidebar [class*=bg-blue-600]{background:linear-gradient(105deg,#581C87 0%,#9333EA 48%,#DB489F 100%)!important;color:#FFFFFF!important;border:1px solid rgba(244,114,182,.55)!important}
+html:not(.dark) body .dw-dashboard-shell .dw-dashboard-sidebar nav a:not([aria-current=page]):hover,html:not(.dark) body .dw-dashboard-shell .dw-dashboard-sidebar nav button:hover{background:rgba(255,255,255,.2)!important;color:#FFFFFF!important}
+html.dark body .dw-dashboard-shell .dw-dashboard-sidebar nav a:not([aria-current=page]):hover,html.dark body .dw-dashboard-shell .dw-dashboard-sidebar nav button:hover{background:rgba(244,114,182,.2)!important;color:#FFFFFF!important}
+/* END FINAL MEMBER SIDEBAR GRADIENT */

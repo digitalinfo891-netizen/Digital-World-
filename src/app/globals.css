@@ -11317,10 +11317,8 @@ html.dark body .digital-admin-shell .admin-dashboard>section:first-child :is(h1,
 html.dark body .digital-admin-shell .admin-dashboard>section:first-child>div>div:last-child{background:rgba(36,19,51,.65)!important;border-color:#7E4BA3!important}
 html:not(.dark) body .digital-admin-shell .digital-admin-content article,html:not(.dark) body .digital-admin-shell .digital-admin-content a.group.rounded-2xl,html:not(.dark) body .digital-admin-shell .digital-admin-content .admin-card{background:linear-gradient(145deg,#FFFBEB,#FFFFFF 60%,#FFF7ED)!important;border-color:#FDBA74!important;color:#7C2D12!important;box-shadow:0 10px 28px rgba(124,45,18,.09)!important}
 html.dark body .digital-admin-shell .digital-admin-content article,html.dark body .digital-admin-shell .digital-admin-content a.group.rounded-2xl,html.dark body .digital-admin-shell .digital-admin-content .admin-card{background:linear-gradient(145deg,#321B45,#3B2052 60%,#241333)!important;border-color:#7E4BA3!important;color:#FDF4FF!important;box-shadow:0 10px 28px rgba(0,0,0,.22)!important}
-html:not(.dark) body .digital-admin-shell .digital-admin-content [class*="bg-blue-"],html:not(.dark) body .digital-admin-shell .digital-admin-content [class*="bg-indigo-"],html:not(.dark) body .digital-admin-shell .digital-admin-content [class*="bg-sky-"]{background:linear-gradient(120deg,#F97316,#FACC15)!important;color:#7C2D12!important}
-html.dark body .digital-admin-shell .digital-admin-content [class*="bg-blue-"],html.dark body .digital-admin-shell .digital-admin-content [class*="bg-indigo-"],html.dark body .digital-admin-shell .digital-admin-content [class*="bg-sky-"]{background:linear-gradient(120deg,#6D28D9,#A855F7 60%,#EC4899)!important;color:#FFFFFF!important}
-html:not(.dark) body .digital-admin-shell .digital-admin-content [class*="text-blue-"],html:not(.dark) body .digital-admin-shell .digital-admin-content [class*="text-indigo-"],html:not(.dark) body .digital-admin-shell .digital-admin-content [class*="text-sky-"]{color:#9A3412!important}
-html.dark body .digital-admin-shell .digital-admin-content [class*="text-blue-"],html.dark body .digital-admin-shell .digital-admin-content [class*="text-indigo-"],html.dark body .digital-admin-shell .digital-admin-content [class*="text-sky-"]{color:#D8B4FE!important}
+
+
 html:not(.dark) body .digital-admin-shell .digital-admin-content [class*="border-blue-"],html:not(.dark) body .digital-admin-shell .digital-admin-content [class*="border-indigo-"],html:not(.dark) body .digital-admin-shell .digital-admin-content [class*="border-sky-"]{border-color:#FDBA74!important}
 html.dark body .digital-admin-shell .digital-admin-content [class*="border-blue-"],html.dark body .digital-admin-shell .digital-admin-content [class*="border-indigo-"],html.dark body .digital-admin-shell .digital-admin-content [class*="border-sky-"]{border-color:#7E4BA3!important}
 html:not(.dark) body .digital-admin-shell .digital-admin-content button[class*="bg-blue-"],html:not(.dark) body .digital-admin-shell .digital-admin-content a[class*="bg-blue-"]{background:linear-gradient(100deg,#7C2D12,#C2410C 60%,#F97316)!important;color:#FFFFFF!important}
@@ -11483,3 +11481,42 @@ html.dark body .dw-dashboard-shell .dw-dashboard-sidebar [aria-current=page],htm
 html:not(.dark) body .dw-dashboard-shell .dw-dashboard-sidebar nav a:not([aria-current=page]):hover,html:not(.dark) body .dw-dashboard-shell .dw-dashboard-sidebar nav button:hover{background:rgba(255,255,255,.2)!important;color:#FFFFFF!important}
 html.dark body .dw-dashboard-shell .dw-dashboard-sidebar nav a:not([aria-current=page]):hover,html.dark body .dw-dashboard-shell .dw-dashboard-sidebar nav button:hover{background:rgba(244,114,182,.2)!important;color:#FFFFFF!important}
 /* END FINAL MEMBER SIDEBAR GRADIENT */
+
+
+/* DIGITAL WORLD PROFILE PAGE WHITE TEXT FIX */
+html body .dw-dashboard-content main.max-w-7xl > section:first-child h1, html body .dw-dashboard-content main.max-w-7xl > section:first-child h2, html body .dw-dashboard-content main.max-w-7xl > section:first-child span, html body .dw-dashboard-content main.max-w-7xl > section:first-child p, html body .dw-dashboard-content main.max-w-7xl > div > details > summary h2, html body .dw-dashboard-content main.max-w-7xl > div > details > summary p, html body .dw-dashboard-content main.max-w-7xl > div > details > summary span { color: #ffffff !important; }
+
+/* PROFILE EXPANDABLE SECTION WHITE TEXT FIX V2 */
+html body .dw-dashboard-content main.max-w-7xl details > summary h2, html body .dw-dashboard-content main.max-w-7xl details > summary p, html body .dw-dashboard-content main.max-w-7xl details > summary > span { color: #ffffff !important; }
+
+/* PROFILE SUMMARY FORCE WHITE TEXT V3 */
+html body main.max-w-7xl details > summary h2, html body main.max-w-7xl details > summary p, html body main.max-w-7xl details > summary span, html body main.max-w-7xl details > summary div h2, html body main.max-w-7xl details > summary div p { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+
+/* DIGITAL WORLD FINAL DASHBOARD HOME OVERRIDE 2026-12-22 */
+html body .dw-dashboard-shell .dw-dashboard-content main.dw-dashboard-main > div.mx-auto.max-w-7xl { width:100% !important; max-width:none !important; padding:16px clamp(12px,1.5vw,24px) !important; }
+html:not(.dark) body .dw-dashboard-shell .dw-dashboard-content .dashboard-cards > article { background:linear-gradient(135deg,#9A3412 0%,#C2410C 55%,#EA580C 100%) !important; border:1px solid rgba(255,237,213,.35) !important; color:#FFFFFF !important; box-shadow:0 10px 24px rgba(124,45,18,.22) !important; }
+html.dark body .dw-dashboard-shell .dw-dashboard-content .dashboard-cards > article { background:linear-gradient(135deg,#2E124D 0%,#542078 55%,#812B78 100%) !important; border:1px solid rgba(244,114,182,.35) !important; color:#FFFFFF !important; box-shadow:0 10px 26px rgba(0,0,0,.28) !important; }
+html body .dw-dashboard-shell .dw-dashboard-content .dashboard-cards > article h2,html body .dw-dashboard-shell .dw-dashboard-content .dashboard-cards > article h3,html body .dw-dashboard-shell .dw-dashboard-content .dashboard-cards > article p,html body .dw-dashboard-shell .dw-dashboard-content .dashboard-cards > article span { color:#FFFFFF !important; -webkit-text-fill-color:#FFFFFF !important; }
+html body .dw-dashboard-shell .dw-dashboard-content .dashboard-cards > article .bg-slate-50,html body .dw-dashboard-shell .dw-dashboard-content .dashboard-cards > article .bg-blue-50,html body .dw-dashboard-shell .dw-dashboard-content .dashboard-cards > article .bg-white { color:#1E293B !important; -webkit-text-fill-color:#1E293B !important; }
+html body .dw-dashboard-shell .dw-dashboard-content .dashboard-cards > article .bg-slate-50 *,html body .dw-dashboard-shell .dw-dashboard-content .dashboard-cards > article .bg-blue-50 *,html body .dw-dashboard-shell .dw-dashboard-content .dashboard-cards > article .bg-white * { color:#1E293B !important; -webkit-text-fill-color:#1E293B !important; }
+html:not(.dark) body .dw-dashboard-shell .dw-dashboard-content .welcome-banner { background:linear-gradient(120deg,#7C2D12 0%,#C2410C 55%,#F59E0B 100%) !important; }
+html.dark body .dw-dashboard-shell .dw-dashboard-content .welcome-banner { background:linear-gradient(120deg,#2E124D 0%,#542078 52%,#A83283 100%) !important; }
+/* END DIGITAL WORLD FINAL DASHBOARD HOME OVERRIDE */
+
+/* DIGITAL WORLD ACTUAL DASHBOARD STAT CARD COLOR FIX */
+html:not(.dark) body .dw-dashboard-shell main.dw-dashboard-main [class*='from-orange-900'][class*='via-orange-800'] { background:linear-gradient(135deg,#7C2D12 0%,#9A3412 45%,#C2410C 100%) !important; background-image:linear-gradient(135deg,#7C2D12 0%,#9A3412 45%,#C2410C 100%) !important; border-color:#EA580C !important; color:#FFFFFF !important; }
+html:not(.dark) body .dw-dashboard-shell main.dw-dashboard-main [class*='from-orange-900'][class*='via-orange-800'] * { color:#FFFFFF !important; -webkit-text-fill-color:#FFFFFF !important; }
+html:not(.dark) body .dw-dashboard-shell main.dw-dashboard-main section.rounded-2xl { background:linear-gradient(120deg,#7C2D12 0%,#9A3412 52%,#C2410C 100%) !important; background-image:linear-gradient(120deg,#7C2D12 0%,#9A3412 52%,#C2410C 100%) !important; color:#FFFFFF !important; }
+html.dark body .dw-dashboard-shell main.dw-dashboard-main [class*='from-orange-900'][class*='via-orange-800'] { background:linear-gradient(135deg,#2E124D 0%,#542078 55%,#812B78 100%) !important; background-image:linear-gradient(135deg,#2E124D 0%,#542078 55%,#812B78 100%) !important; border-color:#D946A8 !important; color:#FFFFFF !important; }
+html.dark body .dw-dashboard-shell main.dw-dashboard-main section.rounded-2xl { background:linear-gradient(120deg,#2E124D 0%,#542078 52%,#A83283 100%) !important; background-image:linear-gradient(120deg,#2E124D 0%,#542078 52%,#A83283 100%) !important; color:#FFFFFF !important; }
+/* END ACTUAL DASHBOARD STAT CARD COLOR FIX */
+
+/* DIGITAL WORLD - MEDIUM BURNT ORANGE ADJUSTMENT */
+html:not(.dark) body .dw-dashboard-shell main.dw-dashboard-main [class*='from-orange-900'][class*='via-orange-800'] { background:linear-gradient(135deg,#C2410C 0%,#EA580C 50%,#F97316 100%) !important; background-image:linear-gradient(135deg,#C2410C 0%,#EA580C 50%,#F97316 100%) !important; border-color:#FB923C !important; color:#FFFFFF !important; }
+html:not(.dark) body .dw-dashboard-shell main.dw-dashboard-main section.rounded-2xl { background:linear-gradient(120deg,#C2410C 0%,#EA580C 55%,#F59E0B 100%) !important; background-image:linear-gradient(120deg,#C2410C 0%,#EA580C 55%,#F59E0B 100%) !important; color:#FFFFFF !important; }
+/* END MEDIUM BURNT ORANGE ADJUSTMENT */
+
+/* DIGITAL WORLD - REWARD ACTIVITY WHITE TEXT */
+html:not(.dark) body .dw-dashboard-shell main.dw-dashboard-main [class*='from-white'][class*='via-blue-50'][class*='to-indigo-100'] { color:#FFFFFF !important; }
+html:not(.dark) body .dw-dashboard-shell main.dw-dashboard-main [class*='from-white'][class*='via-blue-50'][class*='to-indigo-100'] * { color:#FFFFFF !important; -webkit-text-fill-color:#FFFFFF !important; }
+/* END REWARD ACTIVITY WHITE TEXT */

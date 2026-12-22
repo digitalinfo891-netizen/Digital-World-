@@ -1,4 +1,4 @@
-﻿
+
 "use client";
 
 import { useState } from "react";
@@ -47,7 +47,7 @@ export default function AdminShell({ children, userName, userEmail, role }: Prop
   const navigation = (
     <div className="flex h-full flex-col">
       <div className="flex h-[76px] items-center gap-3 border-b border-slate-700 px-5">
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white">
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-600 text-white dark:bg-purple-600">
           <GraduationCap size={23} />
         </span>
         <span>
@@ -85,7 +85,7 @@ export default function AdminShell({ children, userName, userEmail, role }: Prop
               onClick={() => setMobileOpen(false)}
               aria-current={active ? "page" : undefined}
               className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold transition ${
-                active ? "bg-blue-600 text-white shadow-md" : "text-slate-200 hover:bg-slate-700 hover:text-white"
+                active ? "bg-orange-800 text-white shadow-md dark:bg-gradient-to-r dark:from-purple-700 dark:to-pink-600" : "text-slate-200 hover:bg-white/20 hover:text-white"
               }`}>
               <Icon size={19} />
               <span>{item.label}</span>

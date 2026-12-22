@@ -27,13 +27,13 @@ function Stat({
   detail?: string;
 }) {
   return (
-    <div className="min-w-0 rounded-xl border border-blue-200 bg-gradient-to-br from-blue-300 via-indigo-300 to-violet-400 p-4 text-blue-950 shadow-lg shadow-blue-900/10 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl dark:border-indigo-400/30 dark:from-slate-950 dark:via-blue-950 dark:to-violet-950 dark:text-white dark:shadow-black/30">
+    <div className="min-w-0 rounded-xl border border-orange-500 bg-gradient-to-br from-orange-900 via-orange-800 to-amber-700 p-4 !text-white shadow-lg shadow-orange-900/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl dark:border-fuchsia-400/40 dark:from-purple-950 dark:via-purple-900 dark:to-pink-900 dark:!text-white dark:shadow-black/30">
       {" "}
-      <p className="text-xs font-bold uppercase tracking-wide text-blue-900/80 dark:text-blue-200">
+      <p className="text-xs font-bold uppercase tracking-wide !text-white">
         {" "}
         {label}{" "}
       </p>{" "}
-      <p className="mt-2 break-words text-2xl font-extrabold text-blue-950 dark:text-white">
+      <p className="mt-2 break-words text-2xl font-extrabold !text-white">
         {" "}
         {value}{" "}
       </p>{" "}
@@ -59,11 +59,11 @@ function Section({
       {" "}
       <div className="mb-3">
         {" "}
-        <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
+        <h2 className="text-lg font-extrabold !text-slate-950 dark:!text-white">
           {title}
         </h2>{" "}
         {description && (
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+          <p className="mt-1 text-sm !text-slate-800 dark:!text-white/90">
             {description}
           </p>
         )}{" "}
@@ -327,17 +327,17 @@ export default async function DashboardPage() {
         <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
           {" "}
           {/* Welcome and account status */}{" "}
-          <section className="rounded-2xl bg-gradient-to-r from-blue-950 via-blue-800 to-indigo-700 p-5 !text-white shadow-lg sm:p-7">
+          <section className="rounded-2xl bg-gradient-to-r from-orange-950 via-orange-800 to-amber-700 p-4 !text-white shadow-lg sm:p-5 dark:from-purple-950 dark:via-purple-900 dark:to-pink-900">
             {" "}
             <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
   <div className="min-w-0 flex-1">
-    <p className="text-xs font-bold uppercase tracking-widest !text-blue-200">Digital World Dashboard</p>
+    <p className="text-xs font-bold uppercase tracking-widest !text-white">Digital World Dashboard</p>
     <h1 className="mt-2 break-words text-2xl font-extrabold !text-white sm:text-3xl">Welcome, {user.name}</h1>
-    <p className="mt-2 text-sm !text-blue-100">Your network, rewards, wallets and learning overview.</p>
-    <p className="mt-3 text-xs !text-blue-200">{user.email ?? "Email not available"} · {user.role.replaceAll("_", " ")}</p>
+    <p className="mt-2 text-sm !text-white">Your network, rewards, wallets and learning overview.</p>
+    <p className="mt-3 text-xs !text-white/90">{user.email ?? "Email not available"} · {user.role.replaceAll("_", " ")}</p>
     <div className="mt-4 flex flex-wrap gap-2">
       <Link href="/account" className="rounded-xl border border-white/50 bg-white/10 px-4 py-2 text-sm font-semibold !text-white transition hover:bg-white/20">My Account</Link>
-      <Link href="/payment" className="rounded-xl border border-amber-300 bg-gradient-to-r from-amber-300 to-yellow-400 px-4 py-2 text-sm font-extrabold !text-slate-950 shadow-md transition hover:from-amber-200 hover:to-yellow-300">Payment & Access</Link>
+      <Link href="/payment" className="rounded-xl border border-amber-300 bg-gradient-to-r from-orange-800 to-amber-700 px-4 py-2 text-sm font-extrabold !text-white shadow-md transition hover:from-orange-900 hover:to-amber-800 dark:from-purple-700 dark:to-pink-600">Payment & Access</Link>
     </div>
   </div>
   <div className="inline-flex w-full max-w-sm shrink-0 flex-col rounded-xl border border-white/25 bg-black/15 px-3 py-2 text-xs !text-white [&_*]:!text-white md:mt-1 md:w-[280px]">
@@ -393,21 +393,21 @@ export default async function DashboardPage() {
               {" "}
               <Link
                 href="/courses"
-                className="rounded-xl border border-blue-200 bg-gradient-to-r from-blue-50 to-indigo-100 px-4 py-2.5 text-sm font-bold text-blue-900 shadow-sm transition hover:from-blue-100 hover:to-indigo-200 dark:border-blue-400/30 dark:from-slate-900 dark:to-indigo-950 dark:text-blue-100 dark:hover:from-blue-950 dark:hover:to-indigo-900"
+                className="rounded-xl border border-orange-500 bg-gradient-to-r from-orange-900 to-amber-700 px-4 py-2.5 text-sm font-bold !text-white shadow-sm transition hover:from-orange-950 hover:to-amber-800 dark:border-fuchsia-400/30 dark:from-purple-800 dark:to-pink-800 dark:!text-white dark:hover:from-purple-700 dark:hover:to-pink-700"
               >
                 {" "}
                 My Courses{" "}
               </Link>{" "}
               <Link
                 href="/progress"
-                className="rounded-xl border border-blue-200 bg-gradient-to-r from-blue-50 to-indigo-100 px-4 py-2.5 text-sm font-bold text-blue-900 shadow-sm transition hover:from-blue-100 hover:to-indigo-200 dark:border-blue-400/30 dark:from-slate-900 dark:to-indigo-950 dark:text-blue-100 dark:hover:from-blue-950 dark:hover:to-indigo-900"
+                className="rounded-xl border border-orange-500 bg-gradient-to-r from-orange-900 to-amber-700 px-4 py-2.5 text-sm font-bold !text-white shadow-sm transition hover:from-orange-950 hover:to-amber-800 dark:border-fuchsia-400/30 dark:from-purple-800 dark:to-pink-800 dark:!text-white dark:hover:from-purple-700 dark:hover:to-pink-700"
               >
                 {" "}
                 Learning Progress{" "}
               </Link>{" "}
               <Link
                 href="/account"
-                className="rounded-xl border border-blue-200 bg-gradient-to-r from-blue-50 to-indigo-100 px-4 py-2.5 text-sm font-bold text-blue-900 shadow-sm transition hover:from-blue-100 hover:to-indigo-200 dark:border-blue-400/30 dark:from-slate-900 dark:to-indigo-950 dark:text-blue-100 dark:hover:from-blue-950 dark:hover:to-indigo-900"
+                className="rounded-xl border border-orange-500 bg-gradient-to-r from-orange-900 to-amber-700 px-4 py-2.5 text-sm font-bold !text-white shadow-sm transition hover:from-orange-950 hover:to-amber-800 dark:border-fuchsia-400/30 dark:from-purple-800 dark:to-pink-800 dark:!text-white dark:hover:from-purple-700 dark:hover:to-pink-700"
               >
                 {" "}
                 Account Details{" "}
@@ -729,3 +729,4 @@ export default async function DashboardPage() {
     </DashboardShell>
   );
 }
+

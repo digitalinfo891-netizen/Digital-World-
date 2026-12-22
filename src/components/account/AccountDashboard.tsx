@@ -50,7 +50,7 @@ type Props = {
 };
 
 const sectionClass =
-  "overflow-hidden rounded-2xl border border-amber-300/70 bg-gradient-to-br from-orange-200 via-amber-200 to-yellow-300 shadow-lg dark:border-fuchsia-500/40 dark:from-[#30134d] dark:via-[#35145a] dark:to-[#a13e86]";
+  "overflow-hidden rounded-2xl border border-orange-400/80 bg-gradient-to-br from-orange-400 via-orange-400 to-amber-300 shadow-lg shadow-orange-900/10 dark:border-fuchsia-400/50 dark:from-[#482064] dark:via-[#762b7d] dark:to-[#c04491]";
 
 const inputClass =
   "mt-2 w-full rounded-xl border border-slate-300 bg-white p-3 text-slate-900 outline-none focus:border-blue-500 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 dark:border-slate-600 dark:bg-slate-900 dark:text-white dark:disabled:bg-slate-800 dark:disabled:text-slate-400";
@@ -66,10 +66,10 @@ function SectionHeader({
 }) {
   return (
     <div className="min-w-0">
-      <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+      <h2 className="text-lg font-bold text-white">
         {title}
       </h2>
-      <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+      <p className="mt-1 text-sm text-white/90">
         {description}
       </p>
 
@@ -351,21 +351,21 @@ export default function AccountDashboard({
   const hasPendingBank = bankRequest?.status === "PENDING";
 
   return (
-    <main className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6">
-      <section className="space-y-4 rounded-2xl border border-amber-200 bg-gradient-to-br from-orange-50 via-amber-200 to-yellow-300 p-4 shadow-md dark:border-fuchsia-500/30 dark:from-[#28113f] dark:via-[#612477] dark:to-[#913878] sm:p-5">
+    <main className="mx-auto max-w-7xl space-y-4 p-2 sm:p-3">
+      <section className="space-y-3 rounded-2xl border border-orange-600 bg-gradient-to-br from-orange-600 via-orange-500 to-amber-500 p-3 shadow-lg shadow-orange-900/10 dark:border-fuchsia-500/30 dark:from-[#28113f] dark:via-[#612477] dark:to-[#913878] sm:p-5">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">My Account Overview</h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Your network and membership statistics.</p>
+          <h1 className="text-2xl font-extrabold text-white">My Account Overview</h1>
+          <p className="mt-1 text-sm text-white/90 dark:text-slate-400">Your network and membership statistics.</p>
         </div>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-xl border border-orange-300/70 bg-gradient-to-br from-orange-200 via-amber-200 to-yellow-300 p-4 shadow-sm dark:border-fuchsia-500/40 dark:from-[#42175f] dark:via-[#762b7d] dark:to-[#9d438f]"><p className="text-xs text-slate-500">Total Network</p><p className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">{totalMembers}</p></div>
-          <div className="rounded-xl border border-emerald-300/70 bg-gradient-to-br from-emerald-50 via-teal-50 to-amber-50 p-4 shadow-sm dark:border-fuchsia-500/40 dark:from-[#42175f] dark:via-[#762b7d] dark:to-[#9d438f]"><p className="text-xs text-slate-500">Active Members</p><p className="mt-1 text-2xl font-bold text-emerald-600">{activeMembers}</p></div>
-          <div className="rounded-xl border border-amber-300/70 bg-gradient-to-br from-amber-200 via-yellow-200 to-orange-300 p-4 shadow-sm dark:border-pink-500/40 dark:from-[#512064] dark:via-[#873078] dark:to-[#b04487]"><p className="text-xs text-slate-500">Non-Active Members</p><p className="mt-1 text-2xl font-bold text-amber-600">{nonActiveMembers}</p></div>
-          <div className="rounded-xl border border-orange-300/70 bg-gradient-to-br from-orange-200 via-amber-200 to-yellow-300 p-4 shadow-sm dark:border-fuchsia-500/40 dark:from-[#42175f] dark:via-[#762b7d] dark:to-[#9d438f]"><p className="text-xs text-slate-500">Direct Referrals</p><p className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">{totalReferrals}</p></div>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div className="rounded-xl border border-orange-400/80 bg-gradient-to-br from-orange-700 via-orange-600 to-amber-600 p-3 shadow-md dark:border-fuchsia-500/40 dark:from-[#42175f] dark:via-[#762b7d] dark:to-[#9d438f]"><p className="text-xs text-white/90">Total Network</p><p className="mt-1 text-2xl font-bold text-white">{totalMembers}</p></div>
+          <div className="rounded-xl border border-orange-400/80 bg-gradient-to-br from-orange-700 via-orange-600 to-amber-600 shadow-md dark:border-fuchsia-500/40 dark:from-[#512064] dark:via-[#873078] dark:to-[#b04487] p-4 shadow-sm dark:border-fuchsia-500/40 dark:from-[#42175f] dark:via-[#762b7d] dark:to-[#9d438f]"><p className="text-xs text-white/90">Active Members</p><p className="mt-1 text-2xl font-bold text-white">{activeMembers}</p></div>
+          <div className="rounded-xl border border-orange-400/80 bg-gradient-to-br from-orange-700 via-orange-600 to-amber-600 p-3 shadow-md dark:border-pink-500/40 dark:from-[#512064] dark:via-[#873078] dark:to-[#b04487]"><p className="text-xs text-white/90">Non-Active Members</p><p className="mt-1 text-2xl font-bold text-white">{nonActiveMembers}</p></div>
+          <div className="rounded-xl border border-orange-400/80 bg-gradient-to-br from-orange-700 via-orange-600 to-amber-600 p-3 shadow-md dark:border-fuchsia-500/40 dark:from-[#42175f] dark:via-[#762b7d] dark:to-[#9d438f]"><p className="text-xs text-white/90">Direct Referrals</p><p className="mt-1 text-2xl font-bold text-white">{totalReferrals}</p></div>
         </div>
-        <div className="grid gap-3 md:grid-cols-2">
-          <div className="rounded-xl border border-orange-300/70 bg-gradient-to-br from-orange-200 via-amber-200 to-yellow-300 p-4 shadow-sm dark:border-fuchsia-500/40 dark:from-[#42175f] dark:via-[#762b7d] dark:to-[#9d438f]"><div className="mb-3 flex justify-between"><h2 className="font-bold text-slate-900 dark:text-white">Left Team</h2><span className="text-xl font-extrabold text-slate-900 dark:text-white">{leftTotal}</span></div><div className="grid grid-cols-2 gap-3"><div className="rounded-lg border border-emerald-200 bg-gradient-to-br from-emerald-200 to-teal-100 p-3 dark:border-fuchsia-500/30 dark:from-[#512064] dark:to-[#87377f]"><p className="text-xs text-slate-500">Active</p><p className="text-xl font-bold text-emerald-600">{leftActive}</p></div><div className="rounded-lg border border-amber-200 bg-gradient-to-br from-amber-200 to-orange-50 p-3 dark:border-pink-500/30 dark:from-[#a33c7e] dark:to-[#a33c7e]"><p className="text-xs text-slate-500">Non-Active</p><p className="text-xl font-bold text-amber-600">{leftNonActive}</p></div></div></div>
-          <div className="rounded-xl border border-orange-300/70 bg-gradient-to-br from-orange-200 via-amber-200 to-yellow-300 p-4 shadow-sm dark:border-fuchsia-500/40 dark:from-[#42175f] dark:via-[#762b7d] dark:to-[#9d438f]"><div className="mb-3 flex justify-between"><h2 className="font-bold text-slate-900 dark:text-white">Right Team</h2><span className="text-xl font-extrabold text-slate-900 dark:text-white">{rightTotal}</span></div><div className="grid grid-cols-2 gap-3"><div className="rounded-lg border border-emerald-200 bg-gradient-to-br from-emerald-200 to-teal-100 p-3 dark:border-fuchsia-500/30 dark:from-[#512064] dark:to-[#87377f]"><p className="text-xs text-slate-500">Active</p><p className="text-xl font-bold text-emerald-600">{rightActive}</p></div><div className="rounded-lg border border-amber-200 bg-gradient-to-br from-amber-200 to-orange-50 p-3 dark:border-pink-500/30 dark:from-[#a33c7e] dark:to-[#a33c7e]"><p className="text-xs text-slate-500">Non-Active</p><p className="text-xl font-bold text-amber-600">{rightNonActive}</p></div></div></div>
+        <div className="grid gap-2 md:grid-cols-2">
+          <div className="rounded-xl border border-orange-400/80 bg-gradient-to-br from-orange-700 via-orange-600 to-amber-600 p-3 shadow-md dark:border-fuchsia-500/40 dark:from-[#42175f] dark:via-[#762b7d] dark:to-[#9d438f]"><div className="mb-3 flex justify-between"><h2 className="font-bold text-white">Left Team</h2><span className="text-xl font-extrabold text-white">{leftTotal}</span></div><div className="grid grid-cols-2 gap-3"><div className="rounded-lg border border-orange-300 bg-gradient-to-br from-orange-600 via-orange-500 to-amber-500 shadow-sm dark:border-fuchsia-500/40 dark:from-[#512064] dark:via-[#873078] dark:to-[#b04487] p-3 dark:border-fuchsia-500/30 dark:from-[#512064] dark:to-[#87377f]"><p className="text-xs text-white/90">Active</p><p className="text-xl font-bold text-white">{leftActive}</p></div><div className="rounded-lg border border-orange-300 bg-gradient-to-br from-orange-700 via-orange-600 to-amber-600 shadow-sm dark:border-pink-500/40 dark:from-[#68266f] dark:via-[#96377f] dark:to-[#b04487] p-3 dark:border-pink-500/30 dark:from-[#a33c7e] dark:to-[#a33c7e]"><p className="text-xs text-white/90">Non-Active</p><p className="text-xl font-bold text-white">{leftNonActive}</p></div></div></div>
+          <div className="rounded-xl border border-orange-400/80 bg-gradient-to-br from-orange-700 via-orange-600 to-amber-600 p-3 shadow-md dark:border-fuchsia-500/40 dark:from-[#42175f] dark:via-[#762b7d] dark:to-[#9d438f]"><div className="mb-3 flex justify-between"><h2 className="font-bold text-white">Right Team</h2><span className="text-xl font-extrabold text-white">{rightTotal}</span></div><div className="grid grid-cols-2 gap-3"><div className="rounded-lg border border-orange-300 bg-gradient-to-br from-orange-600 via-orange-500 to-amber-500 shadow-sm dark:border-fuchsia-500/40 dark:from-[#512064] dark:via-[#873078] dark:to-[#b04487] p-3 dark:border-fuchsia-500/30 dark:from-[#512064] dark:to-[#87377f]"><p className="text-xs text-white/90">Active</p><p className="text-xl font-bold text-white">{rightActive}</p></div><div className="rounded-lg border border-orange-300 bg-gradient-to-br from-orange-700 via-orange-600 to-amber-600 shadow-sm dark:border-pink-500/40 dark:from-[#68266f] dark:via-[#96377f] dark:to-[#b04487] p-3 dark:border-pink-500/30 dark:from-[#a33c7e] dark:to-[#a33c7e]"><p className="text-xs text-white/90">Non-Active</p><p className="text-xl font-bold text-white">{rightNonActive}</p></div></div></div>
         </div>
       </section>
 
@@ -382,17 +382,17 @@ export default function AccountDashboard({
         </div>
       )}
 
-      <div className="space-y-4 rounded-2xl border border-amber-200 bg-gradient-to-br from-orange-50 via-amber-200 to-yellow-300 p-4 shadow-md dark:border-fuchsia-500/30 dark:from-[#28113f] dark:via-[#612477] dark:to-[#913878] sm:p-5">
+      <div className="space-y-3 rounded-2xl border border-orange-600 bg-gradient-to-br from-orange-600 via-orange-500 to-amber-500 p-3 shadow-lg shadow-orange-900/10 dark:border-fuchsia-500/30 dark:from-[#28113f] dark:via-[#612477] dark:to-[#913878] sm:p-5">
         {/* PERSONAL PROFILE */}
 
         <details className={sectionClass}>
-          <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-4 p-5 sm:p-6 [&::-webkit-details-marker]:hidden">
+          <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 p-3 sm:p-4 [&::-webkit-details-marker]:hidden">
             <SectionHeader
               title="1. Personal Profile"
               description="View and request changes to your personal information."
               status={profileRequest}
             />
-            <span className="text-sm font-semibold text-blue-700 dark:text-blue-300">
+            <span className="text-sm font-semibold text-white">
               Expand +
             </span>
           </summary>
@@ -412,7 +412,7 @@ export default function AccountDashboard({
                     setError("");
                     setEditingProfile(true);
                   }}
-                  className="rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50"
+                  className="rounded-xl bg-orange-800 px-5 py-2.5 text-sm font-bold text-white hover:bg-orange-900 dark:bg-purple-700 dark:hover:bg-purple-600 disabled:opacity-50"
                 >
                   Edit Profile
                 </button>
@@ -474,7 +474,7 @@ export default function AccountDashboard({
                   <button
                     type="submit"
                     disabled={profileSaving}
-                    className="rounded-xl bg-blue-700 px-6 py-3 font-bold text-white disabled:opacity-50"
+                    className="rounded-xl bg-orange-800 px-6 py-3 font-bold text-white hover:bg-orange-900 dark:bg-purple-700 dark:hover:bg-purple-600 disabled:opacity-50"
                   >
                     {profileSaving ? "Submitting..." : "Submit for Approval"}
                   </button>
@@ -502,13 +502,13 @@ export default function AccountDashboard({
         {/* USDT WALLET */}
 
         <details className={sectionClass}>
-          <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-4 p-5 sm:p-6 [&::-webkit-details-marker]:hidden">
+          <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 p-3 sm:p-4 [&::-webkit-details-marker]:hidden">
             <SectionHeader
               title="2. USDT Wallet"
               description="View and request changes to your BEP20 wallet address."
               status={walletRequest}
             />
-            <span className="text-sm font-semibold text-blue-700 dark:text-blue-300">
+            <span className="text-sm font-semibold text-white">
               Expand +
             </span>
           </summary>
@@ -532,7 +532,7 @@ export default function AccountDashboard({
                     setError("");
                     setEditingWallet(true);
                   }}
-                  className="rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50"
+                  className="rounded-xl bg-orange-800 px-5 py-2.5 text-sm font-bold text-white hover:bg-orange-900 dark:bg-purple-700 dark:hover:bg-purple-600 disabled:opacity-50"
                 >
                   Edit Wallet
                 </button>
@@ -568,7 +568,7 @@ export default function AccountDashboard({
                       <button
                         type="submit"
                         disabled={walletSaving}
-                        className="rounded-xl bg-blue-700 px-6 py-3 font-bold text-white disabled:opacity-50"
+                        className="rounded-xl bg-orange-800 px-6 py-3 font-bold text-white hover:bg-orange-900 dark:bg-purple-700 dark:hover:bg-purple-600 disabled:opacity-50"
                       >
                         {walletSaving ? "Submitting..." : "Submit for Approval"}
                       </button>
@@ -598,13 +598,13 @@ export default function AccountDashboard({
         {/* BANK DETAILS */}
 
         <details className={sectionClass}>
-          <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-4 p-5 sm:p-6 [&::-webkit-details-marker]:hidden">
+          <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 p-3 sm:p-4 [&::-webkit-details-marker]:hidden">
             <SectionHeader
               title="3. Bank Details"
               description="View and request changes to your encrypted bank information."
               status={bankRequest}
             />
-            <span className="text-sm font-semibold text-blue-700 dark:text-blue-300">
+            <span className="text-sm font-semibold text-white">
               Expand +
             </span>
           </summary>
@@ -622,12 +622,12 @@ export default function AccountDashboard({
         {/* REFERRAL AND NETWORK */}
 
         <details className={sectionClass}>
-          <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-4 p-5 sm:p-6 [&::-webkit-details-marker]:hidden">
+          <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 p-3 sm:p-4 [&::-webkit-details-marker]:hidden">
             <SectionHeader
               title="4. Referral & Network"
               description="View your referral code, referrals and network statistics."
             />
-            <span className="text-sm font-semibold text-blue-700 dark:text-blue-300">
+            <span className="text-sm font-semibold text-white">
               Expand +
             </span>
           </summary>

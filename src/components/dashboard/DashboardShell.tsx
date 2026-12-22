@@ -118,8 +118,8 @@ export default function DashboardShell({
   function getNavClass(active: boolean) {
   return `flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold transition-colors duration-200 ${
     active
-      ? "!bg-blue-600 !text-white shadow-md shadow-blue-600/20"
-      : "!bg-transparent !text-slate-700 hover:!bg-blue-100 hover:!text-blue-800 dark:!text-slate-300 dark:hover:!bg-slate-800 dark:hover:!text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+      ? "!bg-gradient-to-r !from-orange-800 !to-amber-600 !text-white shadow-md shadow-orange-900/20 dark:!from-purple-700 dark:!to-pink-600"
+      : "!bg-transparent !text-white hover:!bg-white/20 hover:!text-white dark:!text-white dark:hover:!bg-pink-500/20 dark:hover:!text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
   }`;
 }
 
@@ -167,7 +167,7 @@ export default function DashboardShell({
           className="flex items-center gap-3"
           onClick={() => setMobileOpen(false)}
         >
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-700 text-white dark:bg-purple-600">
             <GraduationCap size={23} />
           </span>
 
@@ -288,19 +288,19 @@ export default function DashboardShell({
             {userEmail || "Digital World member"}
           </p>
 
-          <p className="mt-2 text-[10px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">
+          <p className="mt-2 text-[10px] font-bold uppercase tracking-wider text-orange-800 dark:text-pink-300">
             {role.replaceAll("_", " ")}
           </p>
         </div>
 
         <Link
           href="/"
-          className={getNavClass(false)}
+          className={`${getNavClass(false)} !text-white dark:!text-slate-300`}
         >
-          <Globe size={18} />
+          <Globe size={18} className="!text-white dark:!text-slate-300" />
           Visit Website</Link>
-        <Link href="/dashboard/messages" onClick={() => setMobileOpen(false)} className={getNavClass(isActive("/dashboard/messages"))}>
-          <MessageCircle size={18} />
+        <Link href="/dashboard/messages" onClick={() => setMobileOpen(false)} className={`${getNavClass(isActive("/dashboard/messages"))} !text-white dark:!text-slate-300`}>
+          <MessageCircle size={18} className="!text-white dark:!text-slate-300" />
           Customer Support
         </Link>
         <div className="mt-2">
@@ -339,7 +339,7 @@ export default function DashboardShell({
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="rounded-xl border border-slate-200 p-2 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-white dark:hover:bg-slate-800 lg:hidden"
+              className="rounded-xl border border-white/40 p-2 text-white hover:bg-white/20 dark:border-purple-400/40 dark:text-white dark:hover:bg-pink-500/20 lg:hidden"
               aria-label="Open navigation"
               aria-expanded={mobileOpen}
             >
@@ -347,11 +347,11 @@ export default function DashboardShell({
             </button>
 
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold text-slate-900 dark:text-white sm:text-base">
+              <p className="truncate text-sm font-bold text-white dark:text-white sm:text-base">
                 Welcome, {userName}
               </p>
 
-              <p className="hidden text-xs text-slate-500 dark:text-slate-400 sm:block">
+              <p className="hidden text-xs text-white/85 dark:text-purple-100 sm:block">
                 Your Digital World learning workspace
               </p>
             </div>
@@ -361,7 +361,7 @@ export default function DashboardShell({
             {isAdmin && (
               <Link
                 href="/admin/payments"
-                className="hidden rounded-lg border border-blue-200 px-3 py-2 text-xs font-bold text-blue-700 hover:bg-blue-50 dark:border-blue-900 dark:text-blue-300 dark:hover:bg-blue-950 sm:inline-flex"
+                className="hidden rounded-lg border border-white/40 px-3 py-2 text-xs font-bold text-white hover:bg-white/20 dark:border-pink-400/40 dark:text-white dark:hover:bg-pink-500/20 sm:inline-flex"
               >
                 Payment Verification
               </Link>

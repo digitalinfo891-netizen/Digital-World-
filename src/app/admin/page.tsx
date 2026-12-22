@@ -1,12 +1,15 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { UserRole } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
 import { ClipboardCheck, Wallet, ArrowUpRight, ShieldCheck, Users } from "lucide-react";
 
 export const instant = false;
 
 export default async function AdminPage() {
   const user = await requireRole([UserRole.ADMIN, UserRole.SUPER_ADMIN]);
+  const sponsor = await prisma.user.findUnique({ where: { id: user.id }, select: { referrer: { select: { name: true, username: true, email: true, phoneE164: true } } } });
+  const sponsorDetails = sponsor?.referrer;
 
   const cards = [
     {
@@ -46,6 +49,17 @@ export default async function AdminPage() {
             <p className="mt-3 text-sm leading-6 text-slate-200">
               Manage Digital World operations, payment verification and reward withdrawals from one place.
             </p>
+            <div className="mt-3 inline-flex max-w-full flex-col rounded-xl border border-white/20 bg-black/15 px-3 py-2 text-xs text-white sm:min-w-[280px]">
+              <span className="mb-1 font-bold text-purple-200">Sponsor Details</span>
+              {sponsorDetails ? (
+                <div className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+                  <span className="text-slate-300">Name</span><span className="truncate font-semibold">{sponsorDetails.name}</span>
+                  <span className="text-slate-300">ID</span><span className="truncate font-semibold">{sponsorDetails.username || "—"}</span>
+                  <span className="text-slate-300">Email</span><span className="truncate font-semibold">{sponsorDetails.email || "—"}</span>
+                  <span className="text-slate-300">Mobile</span><span className="truncate font-semibold">{sponsorDetails.phoneE164 || "—"}</span>
+                </div>
+              ) : <span className="text-slate-300">No sponsor assigned</span>}
+            </div>
           </div>
           <div className="rounded-2xl border border-white/20 bg-white/10 p-4">
             <ShieldCheck className="mb-3 text-blue-200" size={28} />

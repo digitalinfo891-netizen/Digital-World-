@@ -74,6 +74,8 @@ function Section({
 }
 export default async function DashboardPage() {
   const user = await requireUser();
+  const sponsor = await prisma.user.findUnique({ where: { id: user.id }, select: { referrer: { select: { name: true, username: true, email: true, phoneE164: true } } } });
+  const sponsorDetails = sponsor?.referrer;
   const isAdmin = user.role === "ADMIN" || user.role === "SUPER_ADMIN";
   const [entitlement, latestPayment] = await Promise.all([
     prisma.entitlement.findUnique({
@@ -327,46 +329,29 @@ export default async function DashboardPage() {
           {/* Welcome and account status */}{" "}
           <section className="rounded-2xl bg-gradient-to-r from-blue-950 via-blue-800 to-indigo-700 p-5 !text-white shadow-lg sm:p-7">
             {" "}
-            <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center">
-              {" "}
-              <div className="min-w-0">
-                {" "}
-                <p className="text-xs font-bold uppercase tracking-widest !text-blue-200">
-                  {" "}
-                  Digital World Dashboard{" "}
-                </p>{" "}
-                <h1 className="mt-2 break-words text-2xl font-extrabold !text-white sm:text-3xl">
-                  {" "}
-                  Welcome, {user.name}{" "}
-                </h1>{" "}
-                <p className="mt-2 text-sm !text-blue-100">
-                  {" "}
-                  Your network, rewards, wallets and learning overview.{" "}
-                </p>{" "}
-                <p className="mt-3 text-xs !text-blue-200">
-                  {" "}
-                  {user.email ?? "Email not available"} ·{" "}
-                  {user.role.replaceAll("_", " ")}{" "}
-                </p>{" "}
-              </div>{" "}
-              <div className="flex flex-wrap gap-2">
-                {" "}
-                <Link
-                  href="/account"
-                  className="rounded-xl border border-white/50 bg-white/10 px-4 py-2 text-sm font-semibold !text-white transition hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
-                >
-                  {" "}
-                  My Account{" "}
-                </Link>{" "}
-                <Link
-                  href="/payment"
-                  className="rounded-xl border border-amber-300 bg-gradient-to-r from-amber-300 to-yellow-400 px-4 py-2 text-sm font-extrabold !text-slate-950 shadow-md transition hover:from-amber-200 hover:to-yellow-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
-                >
-                  {" "}
-                  Payment & Access{" "}
-                </Link>{" "}
-              </div>{" "}
-            </div>{" "}
+            <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
+  <div className="min-w-0 flex-1">
+    <p className="text-xs font-bold uppercase tracking-widest !text-blue-200">Digital World Dashboard</p>
+    <h1 className="mt-2 break-words text-2xl font-extrabold !text-white sm:text-3xl">Welcome, {user.name}</h1>
+    <p className="mt-2 text-sm !text-blue-100">Your network, rewards, wallets and learning overview.</p>
+    <p className="mt-3 text-xs !text-blue-200">{user.email ?? "Email not available"} · {user.role.replaceAll("_", " ")}</p>
+    <div className="mt-4 flex flex-wrap gap-2">
+      <Link href="/account" className="rounded-xl border border-white/50 bg-white/10 px-4 py-2 text-sm font-semibold !text-white transition hover:bg-white/20">My Account</Link>
+      <Link href="/payment" className="rounded-xl border border-amber-300 bg-gradient-to-r from-amber-300 to-yellow-400 px-4 py-2 text-sm font-extrabold !text-slate-950 shadow-md transition hover:from-amber-200 hover:to-yellow-300">Payment & Access</Link>
+    </div>
+  </div>
+  <div className="inline-flex w-full max-w-sm shrink-0 flex-col rounded-xl border border-white/25 bg-black/15 px-3 py-2 text-xs !text-white [&_*]:!text-white md:mt-1 md:w-[280px]">
+    <span className="mb-1 font-bold">Sponsor Details</span>
+    {sponsorDetails ? (
+      <div className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+        <span>Name</span><span className="truncate font-semibold">{sponsorDetails.name || "-"}</span>
+        <span>ID</span><span className="truncate font-semibold">{sponsorDetails.username || "-"}</span>
+        <span>Email</span><span className="truncate font-semibold">{sponsorDetails.email || "-"}</span>
+        <span>Mobile</span><span className="truncate font-semibold">{sponsorDetails.phoneE164 || "-"}</span>
+      </div>
+    ) : <span>No sponsor assigned</span>}
+  </div>
+</div>
           </section>{" "}
           {/* Membership and learning */}{" "}
           <Section title="Membership & Learning">

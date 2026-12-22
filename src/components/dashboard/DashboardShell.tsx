@@ -26,7 +26,6 @@ import {
   ArrowUpCircle,
   Bot,
   ClipboardList,
-  HandCoins,
   CheckCircle,
   MessageCircle,
 } from "lucide-react";
@@ -62,13 +61,12 @@ const learnerItems: NavItem[] = [
 ];
 
 const walletItems: NavItem[] = [
-  { label: "My Wallets", href: "/dashboard/wallets", icon: Coins },
+  { label: "Credit", href: "/dashboard/loan", icon: Coins },
   { label: "Reward", href: "/dashboard/rewards", icon: Gift },
   { label: "Tour", href: "/dashboard/tour", icon: Map },
   { label: "Upgrade", href: "/dashboard/upgrade", icon: ArrowUpCircle },
-  { label: "School", href: "/dashboard/ai-community", icon: Bot },
   { label: "Spill Entry", href: "/dashboard/spil-entry", icon: ClipboardList },
-  { label: "Credit", href: "/dashboard/loan", icon: HandCoins },
+
   { label: "Activation", href: "/dashboard/activation", icon: CheckCircle },
 ];
 
@@ -231,6 +229,12 @@ export default function DashboardShell({
           </div>
         )}
 
+        {renderNavItem({
+          label: "School",
+          href: "/dashboard/school",
+          icon: Bot,
+        })}
+
         {/* FRANCHISE PARENT MENU */}
         <button
           type="button"
@@ -376,6 +380,3 @@ export default function DashboardShell({
     </div>
   );
 }
-
-
-

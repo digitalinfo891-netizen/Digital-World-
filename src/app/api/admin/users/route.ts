@@ -1,13 +1,14 @@
+
 import { connection, NextResponse } from "next/server";
 import { UserRole, Prisma } from "@prisma/client";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
-
 const PAGE_SIZE = 25;
 
 export async function GET(request: Request) {
   await connection();
+
   try {
     const admin = await getCurrentUser();
 
@@ -55,6 +56,7 @@ export async function GET(request: Request) {
         { status: 400 },
       );
     }
+
     if (!["ALL", "ACTIVE", "INACTIVE"].includes(statusParam)) {
       return NextResponse.json(
         { error: "Invalid account status filter." },
@@ -84,7 +86,8 @@ export async function GET(request: Request) {
     } else if (demoParam === "GENUINE") {
       conditions.push({ isDemo: false });
     }
-        if (statusParam === "ACTIVE") {
+
+    if (statusParam === "ACTIVE") {
       conditions.push({ isActive: true });
     } else if (statusParam === "INACTIVE") {
       conditions.push({ isActive: false });
@@ -116,6 +119,7 @@ export async function GET(request: Request) {
           referredById: true,
           createdAt: true,
           updatedAt: true,
+
           referrer: {
             select: {
               id: true,
@@ -123,6 +127,31 @@ export async function GET(request: Request) {
               referralCode: true,
             },
           },
+
+          creditActivation: {
+            select: {
+              id: true,
+              feeAmount: true,
+              currency: true,
+              activatedAt: true,
+              activatedBy: {
+                select: {
+                  id: true,
+                  name: true,
+                  username: true,
+                },
+              },
+            },
+          },
+
+          creditWallet: {
+            select: {
+              id: true,
+              balance: true,
+              updatedAt: true,
+            },
+          },
+
           entitlement: {
             select: {
               id: true,
@@ -131,6 +160,7 @@ export async function GET(request: Request) {
               reason: true,
             },
           },
+
           _count: {
             select: {
               payments: true,
@@ -139,19 +169,41 @@ export async function GET(request: Request) {
           },
         },
       }),
+
       prisma.user.count({ where }),
       prisma.user.count({ where: { isActive: true } }),
       prisma.user.count({ where: { isActive: false } }),
     ]);
 
+    // Return Decimal values as strings for consistent JSON handling.
+    const formattedUsers = users.map((user) => ({
+      ...user,
+
+      creditActivation: user.creditActivation
+        ? {
+            ...user.creditActivation,
+            feeAmount: user.creditActivation.feeAmount.toString(),
+          }
+        : null,
+
+      creditWallet: user.creditWallet
+        ? {
+            ...user.creditWallet,
+            balance: user.creditWallet.balance.toString(),
+          }
+        : null,
+    }));
+
     return NextResponse.json({
-      users,
+      users: formattedUsers,
+
       pagination: {
         page,
         pageSize: PAGE_SIZE,
         total,
         totalPages: Math.max(1, Math.ceil(total / PAGE_SIZE)),
       },
+
       counts: {
         total: active + inactive,
         active,

@@ -136,7 +136,7 @@ export default async function RewardsPage() {
   const currentUsdtBalance = Number(usdtLedgerBalance._sum.amount ?? 0);
   function formatUsdt(value: number) { return value.toFixed(8).replace(/0+$/, "").replace(/\.$/, ""); }
 
-  const levelPoints: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0 };
+  const levelPoints: Record<number, number> = Object.fromEntries(Array.from({ length: 111 }, (_, index) => [index + 1, 0]));
   let levels5To111Points = 0;
   let legacyReferralPoints = 0;
   for (const item of ledgerHistory) {
@@ -146,10 +146,10 @@ export default async function RewardsPage() {
     } else if (item.referralLevel >= 1 && item.referralLevel <= 4) {
       levelPoints[item.referralLevel] += item.points;
     } else if (item.referralLevel >= 5 && item.referralLevel <= 111) {
-      levels5To111Points += item.points;
+      levelPoints[item.referralLevel] += item.points;
     }
   }
-  const levelWiseReferralTotal = Object.values(levelPoints).reduce((sum, points) => sum + points, 0) + levels5To111Points + legacyReferralPoints;
+  const levelWiseReferralTotal = Object.values(levelPoints).reduce((sum, points) => sum + points, 0) + legacyReferralPoints;
 
   return (
     <main className="dw-rewards-wallet min-h-screen w-full px-4 py-6 sm:px-6 lg:px-8">
@@ -209,16 +209,12 @@ export default async function RewardsPage() {
           <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">Referral Rewards by Level</h2>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Referral reward values shown in USDT equivalents by level. These are not necessarily credited USDT. Legacy rewards are listed separately because their original level was not recorded.</p>
           <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {[1, 2, 3, 4].map((level) => (
+            {Array.from({ length: 111 }, (_, index) => index + 1).map((level) => (
               <article key={level} className="rounded-xl border border-indigo-200 bg-indigo-50 p-4 dark:border-indigo-800 dark:bg-indigo-950/40">
                 <p className="text-sm font-semibold text-indigo-800 dark:text-indigo-200">Level {level}</p>
                 <p className="mt-2 text-2xl font-extrabold text-indigo-950 dark:text-white">{formatUsdt(levelPoints[level] / 100)} USDT</p>
               </article>
             ))}
-            <article className="rounded-xl border border-violet-200 bg-violet-50 p-4 dark:border-violet-800 dark:bg-violet-950/40">
-              <p className="text-sm font-semibold text-violet-800 dark:text-violet-200">Levels 5–111 combined</p>
-              <p className="mt-2 text-2xl font-extrabold text-violet-950 dark:text-white">{formatUsdt(levels5To111Points / 100)} USDT</p>
-            </article>
             <article className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800">
               <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">Legacy referral rewards</p>
               <p className="mt-2 text-2xl font-extrabold text-slate-950 dark:text-white">{formatUsdt(legacyReferralPoints / 100)} USDT</p>

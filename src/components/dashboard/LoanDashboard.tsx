@@ -86,6 +86,28 @@ type OverviewResponse = {
   transactions: Transaction[];
 };
 
+type CreditTransaction = {
+  id: string;
+  type: string;
+  amount: string;
+  balanceBefore: string;
+  balanceAfter: string;
+  description: string;
+  createdAt: string;
+};
+
+type CreditWalletData = {
+  id: string | null;
+  balance: string;
+  updatedAt: string | null;
+  transactions: CreditTransaction[];
+  activation: {
+    id: string;
+    feeAmount: string;
+    activatedAt: string;
+  } | null;
+};
+
 type RateResponse = {
   usdtInr: string;
   tokens: Record<
@@ -104,10 +126,10 @@ const EMPTY_DESTINATIONS: DestinationResponse = {
 };
 
 const inputClass =
-  "w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:focus:ring-blue-950";
+  "w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-orange-500 dark:focus:border-purple-500 focus:ring-2 focus:ring-orange-100 dark:ring-purple-950 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:focus:ring-purple-950";
 
 const buttonClass =
-  "rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50";
+  "rounded-xl bg-orange-600 dark:bg-purple-700 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-orange-700 dark:hover:bg-purple-600 disabled:cursor-not-allowed disabled:opacity-50";
 
 function money(value: string | number | null | undefined, asset = "") {
   const amount = Number(value ?? 0);
@@ -170,6 +192,14 @@ function SectionTitle({
 
 export default function LoanDashboard() {
   const [overview, setOverview] = useState<OverviewResponse | null>(null);
+  const [creditWallet, setCreditWallet] = useState<CreditWalletData>({
+    id: null,
+    balance: "0",
+    updatedAt: null,
+    transactions: [],
+    activation: null,
+  });
+  const [creditWalletError, setCreditWalletError] = useState("");
   const [destinations, setDestinations] =
     useState<DestinationResponse>(EMPTY_DESTINATIONS);
   const [rates, setRates] = useState<RateResponse>({
@@ -221,16 +251,19 @@ export default function LoanDashboard() {
     setError("");
 
     try {
-      const [overviewResponse, destinationResponse] = await Promise.all([
-        fetch("/api/loans/me", { cache: "no-store" }),
-        fetch("/api/loans/payment-destinations", { cache: "no-store" }),
-      ]);
+      const [overviewResponse, destinationResponse, creditResponse] =
+        await Promise.all([
+          fetch("/api/loans/me", { cache: "no-store" }),
+          fetch("/api/loans/payment-destinations", { cache: "no-store" }),
+          fetch("/api/dashboard/credit-wallet", { cache: "no-store" }),
+        ]);
 
       const overviewData = await overviewResponse.json();
       const destinationData = await destinationResponse.json();
+      const creditData = await creditResponse.json();
 
       if (!overviewResponse.ok) {
-        throw new Error(overviewData.error ?? "Unable to load loan information.");
+        throw new Error(overviewData.error ?? "Unable to load credit information.");
       }
 
       if (!destinationResponse.ok) {
@@ -240,6 +273,19 @@ export default function LoanDashboard() {
       }
 
       setOverview(overviewData);
+
+      if (creditResponse.ok && creditData.wallet) {
+        setCreditWallet({
+          ...(creditData.wallet as Omit<CreditWalletData, "activation">),
+          activation: creditData.activation ?? null,
+        });
+        setCreditWalletError("");
+      } else {
+        setCreditWalletError(
+          creditData.error ?? "Unable to load your credit wallet.",
+        );
+      }
+
       setDestinations(destinationData.destinations ?? EMPTY_DESTINATIONS);
       setRates(destinationData.rates ?? { usdtInr: "100", tokens: {} });
 
@@ -258,7 +304,7 @@ export default function LoanDashboard() {
       });
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Unable to load loan information.",
+        err instanceof Error ? err.message : "Unable to load credit information.",
       );
     } finally {
       setLoading(false);
@@ -280,7 +326,7 @@ export default function LoanDashboard() {
     setError("");
 
     if (!selectedLoan) {
-      setError("Select an active loan.");
+      setError("Select an active credit account.");
       return;
     }
 
@@ -294,7 +340,7 @@ export default function LoanDashboard() {
     }
 
     if (Number(internalAmount) > Number(selectedLoan.outstanding)) {
-      setError("Repayment cannot exceed the outstanding loan balance.");
+      setError("Repayment cannot exceed the outstanding credit balance.");
       return;
     }
 
@@ -303,13 +349,13 @@ export default function LoanDashboard() {
     );
 
     if (!wallet || Number(internalAmount) > Number(wallet.balance)) {
-      setError("Insufficient balance in your loan wallet.");
+      setError("Insufficient balance in your available wallet.");
       return;
     }
 
     if (
       !window.confirm(
-        `Confirm repayment of ${internalAmount} ${selectedLoan.asset} from your loan wallet?`,
+        `Confirm repayment of ${internalAmount} ${selectedLoan.asset} from your available wallet?`,
       )
     ) {
       return;
@@ -351,7 +397,7 @@ export default function LoanDashboard() {
     setError("");
 
     if (!selectedLoan || selectedLoan.status !== "ACTIVE") {
-      setError("Select an active loan.");
+      setError("Select an active credit account.");
       return;
     }
 
@@ -431,7 +477,7 @@ export default function LoanDashboard() {
 
       setNotice(
         data.message ??
-          "Repayment submitted. Your loan balance will update after admin verification.",
+          "Repayment submitted. Your credit balance will update after admin verification.",
       );
 
       setPaymentAmount("");
@@ -467,6 +513,16 @@ export default function LoanDashboard() {
     );
   }
 
+  // An administrator-approved CreditActivation is a credit account even
+  // when no separate loan record exists for the member.
+  const activatedCreditAccountCount = creditWallet.activation ? 1 : 0;
+
+  const totalCreditAccounts =
+    (overview?.summary.totalLoans ?? 0) + activatedCreditAccountCount;
+  const activeCreditAccounts =
+    (overview?.summary.activeLoans ?? 0) + activatedCreditAccountCount;
+  const closedCreditAccounts = overview?.summary.closedLoans ?? 0;
+
   const totalOutstanding = overview
     ? ASSETS.map((asset) => ({
         asset,
@@ -477,21 +533,21 @@ export default function LoanDashboard() {
   return (
     <main className="loan-workspace min-h-screen px-4 py-6 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-7">
-        <header className="loan-hero rounded-3xl bg-gradient-to-br from-slate-950 via-indigo-950 to-blue-900 p-7 text-white shadow-xl sm:p-9">
+        <header className="loan-hero rounded-3xl bg-gradient-to-br from-orange-700 via-orange-600 to-amber-400 dark:from-purple-950 dark:via-purple-900 dark:to-fuchsia-950 p-7 text-white shadow-xl sm:p-9">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="text-xs font-bold tracking-[0.2em] text-blue-200">
-                DIGITAL WORLD FINANCE
+              <p className="text-xs font-bold tracking-[0.2em] text-orange-100 dark:text-purple-200">
+                DIGITAL WORLD CREDIT
               </p>
               <h1 className="mt-3 text-3xl font-extrabold sm:text-4xl">
-                My Loans
+                My Credit
               </h1>
-              <p className="mt-3 max-w-2xl text-sm leading-6 text-blue-100">
-                View your loan balances, make repayments and track repayment
-                verification.
+              <p className="mt-3 max-w-2xl text-sm leading-6 text-orange-50 dark:text-purple-100">
+                Manage your credit account, view outstanding balances, make repayments
+                and follow payment verification.
               </p>
               {overview?.member.name && (
-                <p className="mt-4 text-sm font-semibold text-blue-200">
+                <p className="mt-4 text-sm font-semibold text-orange-100 dark:text-purple-200">
                   Member: {overview.member.name}
                 </p>
               )}
@@ -529,24 +585,19 @@ export default function LoanDashboard() {
         <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {[
             {
-              label: "Total Loans",
-              value: overview?.summary.totalLoans ?? 0,
-              detail: "All allotted loans",
+              label: "Total Credit Accounts",
+              value: totalCreditAccounts,
+              detail: "All allotted credit accounts",
             },
             {
-              label: "Active Loans",
-              value: overview?.summary.activeLoans ?? 0,
+              label: "Active Credit Accounts",
+              value: activeCreditAccounts,
               detail: "Currently open",
             },
             {
-              label: "Closed Loans",
-              value: overview?.summary.closedLoans ?? 0,
+              label: "Closed Credit Accounts",
+              value: closedCreditAccounts,
               detail: "Fully repaid",
-            },
-            {
-              label: "Loan Wallets",
-              value: overview?.wallets.length ?? 0,
-              detail: "Separate asset balances",
             },
           ].map((item) => (
             <article
@@ -568,22 +619,129 @@ export default function LoanDashboard() {
 
         <section>
           <SectionTitle
-            title="Outstanding Loan Balances"
-            description="Outstanding principal grouped by loan asset."
+            title="My Credit Wallet"
+            description="Your administrator-managed credit balance and activation fee history. This wallet is separate from other reward and payment balances."
+          />
+
+          {creditWalletError && (
+            <div
+              role="alert"
+              className="mb-4 rounded-xl border border-rose-300 bg-rose-50 p-3 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300"
+            >
+              {creditWalletError}
+            </div>
+          )}
+
+          <article className="rounded-2xl border border-orange-200 bg-gradient-to-br from-orange-50 to-amber-50 p-6 shadow-sm dark:border-purple-900 dark:from-purple-950/50 dark:to-slate-900">
+            <p className="text-sm font-bold text-slate-600 dark:text-slate-300">
+              Available Credit Balance
+            </p>
+            <p
+              className={`mt-3 break-all text-3xl font-extrabold sm:text-4xl ${
+                Number(creditWallet.balance) < 0
+                  ? "text-rose-600 dark:text-rose-400"
+                  : "text-slate-950 dark:text-white"
+              }`}
+            >
+              ₹{money(creditWallet.balance)}
+            </p>
+            <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">
+              {creditWallet.updatedAt
+                ? `Last updated ${dateLabel(creditWallet.updatedAt)}`
+                : "No credit wallet activity yet."}
+            </p>
+            {Number(creditWallet.balance) < 0 && (
+              <p className="mt-4 rounded-xl border border-rose-200 bg-rose-100/70 p-3 text-sm font-semibold text-rose-800 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300">
+                Your credit wallet has a negative balance. This reflects the
+                membership activation fee charged by the administrator.
+              </p>
+            )}
+          </article>
+
+          <div className="mt-5">
+            <SectionTitle
+              title="Credit Wallet Transaction History"
+              description="View credit wallet deductions and balance changes."
+            />
+
+            {creditWallet.transactions.length === 0 ? (
+              <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
+                No credit wallet transactions recorded yet.
+              </div>
+            ) : (
+              <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+                <table className="min-w-[850px] w-full text-left text-sm">
+                  <thead className="bg-orange-50 text-xs uppercase text-slate-600 dark:bg-purple-950/50 dark:text-slate-300">
+                    <tr>
+                      <th className="px-4 py-3">Date</th>
+                      <th className="px-4 py-3">Transaction</th>
+                      <th className="px-4 py-3">Amount</th>
+                      <th className="px-4 py-3">Balance Before</th>
+                      <th className="px-4 py-3">Balance After</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    {creditWallet.transactions.map((transaction) => (
+                      <tr key={transaction.id}>
+                        <td className="whitespace-nowrap px-4 py-3 text-slate-600 dark:text-slate-300">
+                          {dateLabel(transaction.createdAt)}
+                        </td>
+                        <td className="max-w-64 px-4 py-3">
+                          <p className="font-bold text-slate-900 dark:text-white">
+                            {transaction.type.replaceAll("_", " ")}
+                          </p>
+                          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                            {transaction.description}
+                          </p>
+                        </td>
+                        <td
+                          className={`whitespace-nowrap px-4 py-3 font-bold ${
+                            Number(transaction.amount) < 0
+                              ? "text-rose-600 dark:text-rose-400"
+                              : "text-emerald-700 dark:text-emerald-400"
+                          }`}
+                        >
+                          ₹{money(transaction.amount)}
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3 text-slate-600 dark:text-slate-300">
+                          ₹{money(transaction.balanceBefore)}
+                        </td>
+                        <td
+                          className={`whitespace-nowrap px-4 py-3 font-bold ${
+                            Number(transaction.balanceAfter) < 0
+                              ? "text-rose-600 dark:text-rose-400"
+                              : "text-slate-900 dark:text-white"
+                          }`}
+                        >
+                          ₹{money(transaction.balanceAfter)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section>
+          <SectionTitle
+            title="Outstanding Credit Balances"
+            description="Outstanding amount grouped by credit asset."
           />
 
           {totalOutstanding.length === 0 ? (
             <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
-              You currently have no outstanding loan balance.
+              You currently have no outstanding credit balance.
             </div>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {totalOutstanding.map((item) => (
                 <article
                   key={item.asset}
-                  className="rounded-2xl border border-blue-200 bg-blue-50 p-5 dark:border-blue-900 dark:bg-blue-950/30"
+                  className="rounded-2xl border border-orange-200 dark:border-purple-900 bg-orange-50 dark:bg-purple-950/30 p-5 dark:border-purple-900 dark:bg-purple-950/30"
                 >
-                  <p className="text-sm font-bold text-blue-800 dark:text-blue-300">
+                  <p className="text-sm font-bold text-orange-800 dark:text-purple-200 dark:text-orange-700 dark:text-purple-300">
                     {item.asset} Outstanding
                   </p>
                   <p className="mt-2 break-all text-2xl font-extrabold text-slate-950 dark:text-white">
@@ -597,57 +755,18 @@ export default function LoanDashboard() {
 
         <section>
           <SectionTitle
-            title="My Loan Wallets"
-            description="These balances are reserved for loan-related operations and are separate from reward balances."
-          />
-
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {ASSETS.map((asset) => {
-              const wallet = overview?.wallets.find(
-                (item) => item.asset === asset,
-              );
-
-              return (
-                <article
-                  key={asset}
-                  className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <h3 className="font-extrabold text-slate-900 dark:text-white">
-                      {asset} Loan Wallet
-                    </h3>
-                    <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                      {asset}
-                    </span>
-                  </div>
-                  <p className="mt-4 break-all text-2xl font-extrabold text-slate-950 dark:text-white">
-                    {money(wallet?.balance ?? "0", asset)}
-                  </p>
-                  <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-                    {wallet
-                      ? `Updated ${dateLabel(wallet.updatedAt)}`
-                      : "No wallet balance available"}
-                  </p>
-                </article>
-              );
-            })}
-          </div>
-        </section>
-
-        <section>
-          <SectionTitle
-            title="My Loan Accounts"
-            description="Select an active loan to make a repayment."
+            title="My Credit Accounts"
+            description="Select an active credit account to make a repayment."
           />
 
           {!overview?.loans.length ? (
             <div className="rounded-2xl border border-slate-200 bg-white p-7 text-center dark:border-slate-800 dark:bg-slate-900">
               <h3 className="font-bold text-slate-900 dark:text-white">
-                No loans allotted yet
+                No credit allotted yet
               </h3>
               <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-                Your loan details will appear here when an administrator
-                allots a loan to your account.
+                Your credit details will appear here when an administrator
+                allots credit to your account.
               </p>
             </div>
           ) : (
@@ -657,14 +776,14 @@ export default function LoanDashboard() {
                   key={loan.id}
                   className={`rounded-2xl border bg-white p-5 shadow-sm dark:bg-slate-900 ${
                     selectedLoanId === loan.id
-                      ? "border-blue-400 ring-2 ring-blue-100 dark:border-blue-700 dark:ring-blue-950"
+                      ? "border-orange-400 dark:border-purple-700 ring-2 ring-orange-100 dark:ring-purple-950 dark:border-purple-700 dark:ring-purple-950"
                       : "border-slate-200 dark:border-slate-800"
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <h3 className="text-lg font-extrabold text-slate-900 dark:text-white">
-                        {loan.asset} Loan
+                        {loan.asset} Credit
                       </h3>
                       <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                         Allotted {dateLabel(loan.createdAt)}
@@ -686,7 +805,7 @@ export default function LoanDashboard() {
                       <p className="text-xs text-slate-500 dark:text-slate-400">
                         Outstanding Principal
                       </p>
-                      <p className="mt-1 break-all font-extrabold text-blue-700 dark:text-blue-300">
+                      <p className="mt-1 break-all font-extrabold text-orange-700 dark:text-purple-300 dark:text-orange-700 dark:text-purple-300">
                         {money(loan.outstanding, loan.asset)}
                       </p>
                     </div>
@@ -716,8 +835,8 @@ export default function LoanDashboard() {
                         }}
                         className={`mt-4 rounded-xl px-4 py-2 text-sm font-bold ${
                           selectedLoanId === loan.id
-                            ? "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300"
-                            : "bg-blue-700 text-white hover:bg-blue-800"
+                            ? "bg-orange-100 text-orange-800 dark:bg-purple-950 dark:text-purple-300"
+                            : "bg-orange-600 dark:bg-purple-700 text-white hover:bg-orange-700 dark:hover:bg-purple-600"
                         }`}
                       >
                         {selectedLoanId === loan.id
@@ -736,12 +855,12 @@ export default function LoanDashboard() {
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
               <SectionTitle
                 title="Internal Wallet Repayment"
-                description="Repay principal directly from your matching asset loan wallet."
+                description="Repay principal directly from your matching asset wallet."
               />
 
               <div className="mb-5 rounded-xl bg-slate-50 p-4 dark:bg-slate-800">
                 <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                  Selected loan
+                  Selected credit account
                 </p>
                 <p className="mt-1 font-extrabold text-slate-900 dark:text-white">
                   {selectedLoan.asset} —{" "}
@@ -761,7 +880,7 @@ export default function LoanDashboard() {
               <form onSubmit={handleInternalRepayment} className="space-y-4">
                 <label className="block">
                   <span className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300">
-                    Repayment Amount ({selectedLoan.asset})
+                    Credit Repayment Amount ({selectedLoan.asset})
                   </span>
                   <input
                     className={inputClass}
@@ -778,7 +897,7 @@ export default function LoanDashboard() {
                   disabled={internalBusy}
                   className={`${buttonClass} w-full`}
                 >
-                  {internalBusy ? "Processing..." : "Repay from Loan Wallet"}
+                  {internalBusy ? "Processing..." : "Repay Credit"}
                 </button>
               </form>
             </div>
@@ -789,7 +908,7 @@ export default function LoanDashboard() {
                 description="Pay using QR, UPI or USDT and submit the transaction proof for administrator verification."
               />
 
-              <div className="mb-5 rounded-xl bg-blue-50 p-4 text-sm text-blue-900 dark:bg-blue-950/40 dark:text-blue-200">
+              <div className="mb-5 rounded-xl bg-orange-50 p-4 text-sm text-orange-900 dark:bg-purple-950/40 dark:text-purple-200">
                 <p className="font-bold">Current conversion rates</p>
                 <p className="mt-1">
                   1 USDT = ₹{rates.usdtInr}
@@ -804,7 +923,7 @@ export default function LoanDashboard() {
                   </p>
                 ))}
                 <p className="mt-2 text-xs">
-                  Your final loan credit is calculated and rate snapshots are
+                  Your final credit amount is calculated and rate snapshots are
                   saved by the server when you submit.
                 </p>
               </div>
@@ -1007,7 +1126,7 @@ export default function LoanDashboard() {
                     id="loan-proof-file"
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
-                    className={`${inputClass} file:mr-3 file:rounded-lg file:border-0 file:bg-blue-100 file:px-3 file:py-2 file:text-xs file:font-bold dark:file:bg-blue-950 dark:file:text-blue-200`}
+                    className={`${inputClass} file:mr-3 file:rounded-lg file:border-0 file:bg-orange-100 file:px-3 file:py-2 file:text-xs file:font-bold dark:file:bg-purple-950 dark:file:text-purple-200 dark:text-purple-200`}
                     onChange={(event) =>
                       setProofFile(event.target.files?.[0] ?? null)
                     }
@@ -1058,7 +1177,7 @@ export default function LoanDashboard() {
                     <th className="px-4 py-3">Date</th>
                     <th className="px-4 py-3">Method</th>
                     <th className="px-4 py-3">Payment</th>
-                    <th className="px-4 py-3">Loan Credit</th>
+                    <th className="px-4 py-3">Credit Amount</th>
                     <th className="px-4 py-3">Reference</th>
                     <th className="px-4 py-3">Status</th>
                     <th className="px-4 py-3">Admin Note</th>
@@ -1110,13 +1229,13 @@ export default function LoanDashboard() {
 
         <section>
           <SectionTitle
-            title="Loan Transaction History"
-            description="A record of loan wallet credits and principal repayments."
+            title="Credit Transaction History"
+            description="A record of credit allocations and repayments."
           />
 
           {!overview?.transactions.length ? (
             <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
-              No loan transactions recorded yet.
+              No credit transactions recorded yet.
             </div>
           ) : (
             <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
@@ -1178,15 +1297,15 @@ export default function LoanDashboard() {
 
         <section className="rounded-2xl border border-amber-300 bg-amber-50 p-5 dark:border-amber-900 dark:bg-amber-950/30">
           <h2 className="font-bold text-amber-950 dark:text-amber-200">
-            Important Loan Account Rules
+            Important Credit Account Rules
           </h2>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-amber-900 dark:text-amber-300">
             <li>
-              Loan balances are separate from earned rewards and other wallet
+              Credit balances are separate from earned rewards and other wallet
               balances.
             </li>
             <li>
-              Internal repayments debit the matching loan wallet immediately
+              Internal repayments debit the matching wallet immediately
               after server verification.
             </li>
             <li>
@@ -1194,7 +1313,7 @@ export default function LoanDashboard() {
               administrator approval.
             </li>
             <li>
-              Loan withdrawals and member-initiated external disbursements are
+              Credit withdrawals and member-initiated external disbursements are
               not available.
             </li>
           </ul>

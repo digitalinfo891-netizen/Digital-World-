@@ -30,10 +30,12 @@ const items: Item[] = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
   { label: "Payment Verification", href: "/admin/payments", icon: ClipboardCheck },
   { label: "Loan Management", href: "/admin/loans", icon: HandCoins },
+
   { label: "Profile Changes", href: "/admin/profile-change-requests", icon: UserRoundCog },
   { label: "Rewards & USDT", href: "/admin/rewards/usdt", icon: Wallet },
   { label: "Users", href: "/admin/users", icon: Users },
   { label: "Courses", href: "/admin/courses", icon: BookOpen },
+  { label: "School Management", href: "/admin/schools", icon: GraduationCap },
   { label: "Referrals", href: "/admin/referrals", icon: Gift },
   { label: "Settings", href: "/admin/settings", icon: Settings },
 ];

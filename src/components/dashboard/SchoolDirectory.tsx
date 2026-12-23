@@ -28,6 +28,7 @@ type SchoolRequest = {
 
 type SchoolData = {
   postalCode: string | null;
+  profilePostalCode?: string | null;
   school: School | null;
   requests: SchoolRequest[];
   message?: string;
@@ -50,6 +51,18 @@ const initialForm: SchoolForm = {
   contactEmail: "",
   requestNote: "",
 };
+
+function normalizePinCode(value: string) {
+  return value.trim().toUpperCase().replace(/\s+/g, " ");
+}
+
+function isValidPinCode(value: string) {
+  return (
+    value.length >= 2 &&
+    value.length <= 20 &&
+    /^[A-Z0-9](?:[A-Z0-9 -]*[A-Z0-9])$/.test(value)
+  );
+}
 
 function formatDate(value: string) {
   return new Date(value).toLocaleDateString("en-IN", {
@@ -74,17 +87,28 @@ function statusClasses(status: SchoolRequest["status"]) {
 export default function SchoolDirectory() {
   const [data, setData] = useState<SchoolData | null>(null);
   const [form, setForm] = useState<SchoolForm>(initialForm);
+  const [pinCode, setPinCode] = useState("");
+  const [checkedPinCode, setCheckedPinCode] = useState("");
   const [loading, setLoading] = useState(true);
+  const [checking, setChecking] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  const loadSchoolData = useCallback(async () => {
+  const loadSchoolData = useCallback(async (selectedPinCode?: string) => {
     setLoading(true);
     setError("");
 
     try {
-      const response = await fetch("/api/dashboard/school", {
+      const normalizedCode = selectedPinCode
+        ? normalizePinCode(selectedPinCode)
+        : "";
+
+      const url = normalizedCode
+        ? `/api/dashboard/school?pinCode=${encodeURIComponent(normalizedCode)}`
+        : "/api/dashboard/school";
+
+      const response = await fetch(url, {
         method: "GET",
         cache: "no-store",
       });
@@ -92,10 +116,24 @@ export default function SchoolDirectory() {
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.error || result.message || "Unable to load school information.");
+        throw new Error(
+          result.error ||
+            result.message ||
+            "Unable to load school information."
+        );
       }
 
-      setData(result as SchoolData);
+      const schoolData = result as SchoolData;
+      setData(schoolData);
+
+      // Initialize the selected code from the profile only on initial load.
+      if (selectedPinCode === undefined) {
+        const initialCode = schoolData.postalCode || "";
+        setPinCode(initialCode);
+        setCheckedPinCode(initialCode);
+      } else {
+        setCheckedPinCode(schoolData.postalCode || normalizedCode);
+      }
     } catch (err) {
       setError(
         err instanceof Error
@@ -104,6 +142,7 @@ export default function SchoolDirectory() {
       );
     } finally {
       setLoading(false);
+      setChecking(false);
     }
   }, []);
 
@@ -118,10 +157,39 @@ export default function SchoolDirectory() {
     }));
   }
 
+  async function checkAvailability() {
+    setError("");
+    setSuccess("");
+
+    const selectedCode = normalizePinCode(pinCode);
+
+    if (!isValidPinCode(selectedCode)) {
+      setError(
+        "Please enter a valid postal code (2-20 letters, numbers, spaces or hyphens)."
+      );
+      return;
+    }
+
+    setChecking(true);
+    await loadSchoolData(selectedCode);
+  }
+
   async function submitRequest(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     setSuccess("");
+
+    const selectedCode = normalizePinCode(pinCode);
+
+    if (!isValidPinCode(selectedCode)) {
+      setError("Please enter a valid postal code.");
+      return;
+    }
+
+    if (selectedCode !== checkedPinCode) {
+      setError("Please check availability for your selected postal code first.");
+      return;
+    }
 
     if (!form.schoolName.trim()) {
       setError("Please enter the school name.");
@@ -137,6 +205,7 @@ export default function SchoolDirectory() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
+          pinCode: selectedCode,
           schoolName: form.schoolName.trim(),
           schoolAddress: form.schoolAddress.trim(),
           contactName: form.contactName.trim(),
@@ -150,16 +219,20 @@ export default function SchoolDirectory() {
 
       if (!response.ok) {
         throw new Error(
-          result.error || result.message || "Unable to submit school request."
+          result.error ||
+            result.message ||
+            "Unable to submit school request."
         );
       }
 
       setForm(initialForm);
       setSuccess(
-        result.message || "Your school request has been submitted successfully."
+        result.message ||
+          "Your school request has been submitted successfully."
       );
 
-      await loadSchoolData();
+      // Refresh the same selected postal code after submission.
+      await loadSchoolData(selectedCode);
     } catch (err) {
       setError(
         err instanceof Error
@@ -174,7 +247,18 @@ export default function SchoolDirectory() {
   const hasPendingRequest =
     data?.requests.some((request) => request.status === "PENDING") ?? false;
 
-  if (loading) {
+  const normalizedInputCode = normalizePinCode(pinCode);
+  const isCurrentCodeChecked =
+    Boolean(normalizedInputCode) &&
+    normalizedInputCode === checkedPinCode;
+
+  const hasApprovedSchool =
+    isCurrentCodeChecked && Boolean(data?.school);
+
+  const hasCurrentPendingRequest =
+    isCurrentCodeChecked && hasPendingRequest;
+
+  if (loading && !data) {
     return (
       <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm dark:border-slate-700 dark:bg-slate-800">
         <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-orange-500 border-t-transparent" />
@@ -192,8 +276,8 @@ export default function SchoolDirectory() {
           School Directory
         </h1>
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
-          Find your registered school or request that a school be added for
-          your postal code.
+          Find an approved school using any postal code, or request that a
+          school be added for your selected postal code.
         </p>
       </header>
 
@@ -215,34 +299,94 @@ export default function SchoolDirectory() {
         </div>
       )}
 
+      {/* Registered profile postal code */}
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800">
         <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
           Your Registered Postal Code
         </h2>
 
-        {data?.postalCode ? (
+        {data?.profilePostalCode || data?.postalCode ? (
           <div className="mt-3 inline-flex items-center rounded-lg bg-orange-50 px-4 py-2 text-lg font-bold tracking-wider text-orange-700 dark:bg-purple-950/40 dark:text-purple-300">
-            {data.postalCode}
+            {data.profilePostalCode || data.postalCode}
           </div>
         ) : (
-          <div className="mt-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-800 dark:bg-amber-950/30 dark:text-amber-300">
-            Your postal code is not available in your profile. Please update
-            your postal code in your account profile before requesting a
-            school.
-          </div>
+          <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
+            No postal code is saved in your account profile.
+          </p>
         )}
 
         <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-          School availability is determined using the postal code saved in
-          your account profile.
+          This is your registered profile postal code. You can independently
+          choose a different postal code below without changing your profile.
         </p>
       </section>
 
-      {data?.school && (
+      {/* Select postal code */}
+      <section className="rounded-2xl border border-orange-200 bg-white p-6 shadow-sm dark:border-purple-800 dark:bg-slate-800">
+        <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+          Select Postal Code
+        </h2>
+
+        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+          Enter any valid postal code to check whether an approved school is
+          available in that area. International postal codes are supported.
+        </p>
+
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+          <input
+            id="selectedPinCode"
+            type="text"
+            value={pinCode}
+            onChange={(event) => {
+              setPinCode(event.target.value);
+              setError("");
+              setSuccess("");
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                event.preventDefault();
+                void checkAvailability();
+              }
+            }}
+            placeholder="Enter postal code (e.g. 364001 or SW1A 1AA)"
+            maxLength={20}
+            autoComplete="postal-code"
+            className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold uppercase tracking-wide text-slate-900 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200 dark:border-slate-600 dark:bg-slate-900 dark:text-white dark:focus:border-purple-500 dark:focus:ring-purple-900"
+          />
+
+          <button
+            type="button"
+            onClick={() => void checkAvailability()}
+            disabled={loading || checking}
+            className="rounded-xl bg-orange-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-purple-600 dark:hover:bg-purple-700"
+          >
+            {checking ? "Checking..." : "Check Availability"}
+          </button>
+        </div>
+
+        <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+          Examples: India 364001 | UK SW1A 1AA | USA 10001 | Canada K1A 0B1
+        </p>
+
+        {loading && data && (
+          <p className="mt-3 text-sm text-orange-600 dark:text-purple-300">
+            Updating school information...
+          </p>
+        )}
+
+        {isCurrentCodeChecked && data?.message && (
+          <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
+            {data.message}
+          </p>
+        )}
+      </section>
+
+      {/* Approved school */}
+      {hasApprovedSchool && data?.school && (
         <section className="rounded-2xl border border-green-200 bg-green-50 p-6 dark:border-green-800 dark:bg-green-950/20">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
-              Your Available School
+              Available School
             </h2>
             <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800 dark:bg-green-900/40 dark:text-green-300">
               Approved
@@ -289,28 +433,33 @@ export default function SchoolDirectory() {
         </section>
       )}
 
-      {!data?.school && hasPendingRequest && (
+      {/* Pending request */}
+      {!hasApprovedSchool && hasCurrentPendingRequest && (
         <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5 dark:border-amber-800 dark:bg-amber-950/20">
           <h2 className="font-semibold text-amber-900 dark:text-amber-300">
             School Request Under Review
           </h2>
           <p className="mt-2 text-sm text-amber-800 dark:text-amber-200">
-            You already have a pending school request for this postal code.
-            Please wait for the administrator to review it.
+            You already have a pending school request for postal code{" "}
+            <strong>{checkedPinCode}</strong>. Please wait for the
+            administrator to review it.
           </p>
         </section>
       )}
 
-      {!data?.school &&
-        !hasPendingRequest &&
-        data?.postalCode && (
+      {/* Request a school */}
+      {isCurrentCodeChecked &&
+        data?.postalCode &&
+        !data.school &&
+        !hasPendingRequest && (
           <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800">
             <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
               Request a School
             </h2>
 
             <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
-              If your school is not listed, submit its details for
+              No approved school is currently available for postal code{" "}
+              <strong>{checkedPinCode}</strong>. Submit its details for
               administrator approval.
             </p>
 
@@ -341,7 +490,7 @@ export default function SchoolDirectory() {
                   htmlFor="schoolAddress"
                   className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200"
                 >
-                  School Address
+                  School Address *
                 </label>
                 <textarea
                   id="schoolAddress"
@@ -363,11 +512,11 @@ export default function SchoolDirectory() {
                     htmlFor="contactName"
                     className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200"
                   >
-                    Contact Person
+                    Contact Person *
                   </label>
                   <input
                     id="contactName"
-                  required
+                    required
                     type="text"
                     maxLength={100}
                     value={form.contactName}
@@ -388,7 +537,6 @@ export default function SchoolDirectory() {
                   </label>
                   <input
                     id="contactPhone"
-                  required
                     type="tel"
                     maxLength={30}
                     value={form.contactPhone}
@@ -410,7 +558,6 @@ export default function SchoolDirectory() {
                 </label>
                 <input
                   id="contactEmail"
-                  required
                   type="email"
                   maxLength={254}
                   value={form.contactEmail}
@@ -431,7 +578,6 @@ export default function SchoolDirectory() {
                 </label>
                 <textarea
                   id="requestNote"
-                  required
                   rows={3}
                   maxLength={1000}
                   value={form.requestNote}
@@ -445,13 +591,13 @@ export default function SchoolDirectory() {
 
               <div className="rounded-xl bg-slate-50 p-3 text-xs text-slate-600 dark:bg-slate-900 dark:text-slate-400">
                 Your request will be submitted for postal code{" "}
-                <strong>{data.postalCode}</strong>. You cannot change the
-                postal code from this form.
+                <strong>{checkedPinCode}</strong>. Your registered profile
+                postal code will not be changed.
               </div>
 
               <button
                 type="submit"
-                disabled={submitting}
+                disabled={submitting || loading}
                 className="w-full rounded-xl bg-orange-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-purple-600 dark:hover:bg-purple-700 sm:w-auto"
               >
                 {submitting ? "Submitting Request..." : "Submit School Request"}
@@ -460,73 +606,84 @@ export default function SchoolDirectory() {
           </section>
         )}
 
-      {data?.requests && data.requests.length > 0 && (
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800">
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
-            Your School Request History
-          </h2>
+      {/* Request history for selected postal code */}
+      {isCurrentCodeChecked &&
+        data?.requests &&
+        data.requests.length > 0 && (
+          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800">
+            <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+              School Request History
+            </h2>
 
-          <div className="mt-4 space-y-4">
-            {data.requests.map((request) => (
-              <article
-                key={request.id}
-                className="rounded-xl border border-slate-200 p-4 dark:border-slate-700"
-              >
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <h3 className="font-semibold text-slate-900 dark:text-white">
-                      {request.schoolName}
-                    </h3>
-                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                      PIN: {request.pinCode} · Submitted{" "}
-                      {formatDate(request.createdAt)}
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              Requests submitted by you for postal code {checkedPinCode}.
+            </p>
+
+            <div className="mt-4 space-y-4">
+              {data.requests.map((request) => (
+                <article
+                  key={request.id}
+                  className="rounded-xl border border-slate-200 p-4 dark:border-slate-700"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <h3 className="font-semibold text-slate-900 dark:text-white">
+                        {request.schoolName}
+                      </h3>
+                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                        PIN: {request.pinCode} | Submitted{" "}
+                        {formatDate(request.createdAt)}
+                      </p>
+                    </div>
+
+                    <span
+                      className={`rounded-full px-3 py-1 text-xs font-semibold ${statusClasses(
+                        request.status
+                      )}`}
+                    >
+                      {request.status}
+                    </span>
+                  </div>
+
+                  {request.schoolAddress && (
+                    <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
+                      {request.schoolAddress}
                     </p>
-                  </div>
+                  )}
 
-                  <span
-                    className={`rounded-full px-3 py-1 text-xs font-semibold ${statusClasses(
-                      request.status
-                    )}`}
-                  >
-                    {request.status}
-                  </span>
-                </div>
+                  {request.requestNote && (
+                    <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+                      <strong>Your note:</strong> {request.requestNote}
+                    </p>
+                  )}
 
-                {request.schoolAddress && (
-                  <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
-                    {request.schoolAddress}
-                  </p>
-                )}
+                  {request.adminNote && (
+                    <div className="mt-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-700 dark:bg-slate-900 dark:text-slate-300">
+                      <strong>Administrator response:</strong>{" "}
+                      {request.adminNote}
+                    </div>
+                  )}
 
-                {request.requestNote && (
-                  <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
-                    <strong>Your note:</strong> {request.requestNote}
-                  </p>
-                )}
-
-                {request.adminNote && (
-                  <div className="mt-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-700 dark:bg-slate-900 dark:text-slate-300">
-                    <strong>Administrator response:</strong>{" "}
-                    {request.adminNote}
-                  </div>
-                )}
-
-                {request.reviewedAt && (
-                  <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-                    Reviewed on {formatDate(request.reviewedAt)}
-                  </p>
-                )}
-              </article>
-            ))}
-          </div>
-        </section>
-      )}
+                  {request.reviewedAt && (
+                    <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                      Reviewed on {formatDate(request.reviewedAt)}
+                    </p>
+                  )}
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
 
       <div className="flex justify-end">
         <button
           type="button"
-          onClick={() => void loadSchoolData()}
-          disabled={loading}
+          onClick={() =>
+            void loadSchoolData(
+              checkedPinCode || undefined
+            )
+          }
+          disabled={loading || checking}
           className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700"
         >
           Refresh School Information

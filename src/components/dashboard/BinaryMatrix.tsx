@@ -154,7 +154,7 @@ function MatrixLevel({ data }: { data: BinaryMatrixLevel }) {
           </span>
         </span>
 
-        <span className="rounded-full border border-blue-200 bg-blue-100 px-3 py-1 text-xs font-bold text-blue-900 dark:border-blue-700 dark:bg-blue-900/60 dark:text-blue-100">
+        <span className="binary-matrix-occupied-count rounded-full border px-3 py-1 text-xs font-extrabold">
           {data.members.length} / {data.capacity} occupied
         </span>
 

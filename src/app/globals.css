@@ -11520,3 +11520,25 @@ html:not(.dark) body .dw-dashboard-shell main.dw-dashboard-main section.rounded-
 html:not(.dark) body .dw-dashboard-shell main.dw-dashboard-main [class*='from-white'][class*='via-blue-50'][class*='to-indigo-100'] { color:#FFFFFF !important; }
 html:not(.dark) body .dw-dashboard-shell main.dw-dashboard-main [class*='from-white'][class*='via-blue-50'][class*='to-indigo-100'] * { color:#FFFFFF !important; -webkit-text-fill-color:#FFFFFF !important; }
 /* END REWARD ACTIVITY WHITE TEXT */
+
+/* BINARY MATRIX OCCUPIED COUNT VISIBILITY FIX */
+html:not(.dark) body .dw-dashboard-shell .dw-dashboard-content .binary-matrix-occupied-count { background:#9A3412 !important; border-color:#7C2D12 !important; color:#FFFFFF !important; -webkit-text-fill-color:#FFFFFF !important; opacity:1 !important; }
+html.dark body .dw-dashboard-shell .dw-dashboard-content .binary-matrix-occupied-count { background:#3B1B5A !important; border-color:#C084FC !important; color:#FFFFFF !important; -webkit-text-fill-color:#FFFFFF !important; opacity:1 !important; }
+/* END BINARY MATRIX OCCUPIED COUNT VISIBILITY FIX */
+
+/* ADMIN USERS STATISTICS CARD VISIBILITY FIX */
+html:not(.dark) body .users-management-page .users-stats-card { background:linear-gradient(135deg,#9A3412,#C2410C 55%,#F59E0B) !important; border-color:#F59E0B !important; color:#FFFFFF !important; }
+html:not(.dark) body .users-management-page .users-stats-label, html:not(.dark) body .users-management-page .users-stats-value, html:not(.dark) body .users-management-page .users-stats-icon { color:#FFFFFF !important; -webkit-text-fill-color:#FFFFFF !important; }
+html.dark body .users-management-page .users-stats-card { background:linear-gradient(135deg,#2E124D,#542078 55%,#812B78) !important; border-color:rgba(244,114,182,.4) !important; color:#FFFFFF !important; }
+html.dark body .users-management-page .users-stats-label, html.dark body .users-management-page .users-stats-value, html.dark body .users-management-page .users-stats-icon { color:#FFFFFF !important; -webkit-text-fill-color:#FFFFFF !important; }
+/* END ADMIN USERS STATISTICS CARD VISIBILITY FIX */
+
+/* ADMIN DASHBOARD - FIX VISIBILITY OF ALL THREE MODULE CARDS */
+html:not(.dark) body .digital-admin-shell .digital-admin-content .admin-dashboard a.group.rounded-2xl[href='/admin/payments'],html:not(.dark) body .digital-admin-shell .digital-admin-content .admin-dashboard a.group.rounded-2xl[href='/admin/rewards/usdt'],html:not(.dark) body .digital-admin-shell .digital-admin-content .admin-dashboard a.group.rounded-2xl[href='/admin/users']{background:linear-gradient(145deg,#FFFBEB,#FFF7ED 60%,#FFEDD5)!important;border:1px solid #FDBA74!important;color:#7C2D12!important;box-shadow:0 10px 28px rgba(124,45,18,.12)!important}
+html:not(.dark) body .digital-admin-shell .digital-admin-content .admin-dashboard a.group.rounded-2xl:is([href='/admin/payments'],[href='/admin/rewards/usdt'],[href='/admin/users']) h3{color:#7C2D12!important;-webkit-text-fill-color:#7C2D12!important;opacity:1!important}
+html:not(.dark) body .digital-admin-shell .digital-admin-content .admin-dashboard a.group.rounded-2xl:is([href='/admin/payments'],[href='/admin/rewards/usdt'],[href='/admin/users']) p{color:#78350F!important;-webkit-text-fill-color:#78350F!important;opacity:1!important}
+html:not(.dark) body .digital-admin-shell .digital-admin-content .admin-dashboard a.group.rounded-2xl:is([href='/admin/payments'],[href='/admin/rewards/usdt'],[href='/admin/users']) p:last-child{color:#C2410C!important;-webkit-text-fill-color:#C2410C!important;font-weight:800!important}
+html:not(.dark) body .digital-admin-shell .digital-admin-content .admin-dashboard a.group.rounded-2xl:is([href='/admin/payments'],[href='/admin/rewards/usdt'],[href='/admin/users']) span{background:linear-gradient(135deg,#C2410C,#F59E0B)!important;color:#FFFFFF!important}
+html:not(.dark) body .digital-admin-shell .digital-admin-content .admin-dashboard a.group.rounded-2xl:is([href='/admin/payments'],[href='/admin/rewards/usdt'],[href='/admin/users']) svg{color:#FFFFFF!important;stroke:#FFFFFF!important;opacity:1!important}
+html:not(.dark) body .digital-admin-shell .digital-admin-content .admin-dashboard a.group.rounded-2xl:is([href='/admin/payments'],[href='/admin/rewards/usdt'],[href='/admin/users']):hover{border-color:#EA580C!important;box-shadow:0 14px 32px rgba(194,65,12,.2)!important}
+/* END ADMIN MODULE CARD VISIBILITY FIX */

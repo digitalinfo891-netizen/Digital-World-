@@ -130,7 +130,7 @@ export default async function RewardsPage() {
     }),
   ]);
 
-  const activeMemberIds = new Set(activeEntitlements.map((item) => item.userId));
+  const creditActivations = downlineUserIds.length ? await prisma.creditActivation.findMany({ where: { userId: { in: downlineUserIds } }, select: { userId: true } }) : []; const activeMemberIds = new Set([...activeEntitlements.map((item) => item.userId), ...creditActivations.map((item) => item.userId)]);
   const paymentTotalsByLevel = new Map<number, Map<string, Prisma.Decimal>>();
 
   for (const item of membershipPaymentGroups) {

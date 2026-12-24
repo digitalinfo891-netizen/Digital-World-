@@ -1,7 +1,6 @@
 
 import {
   BinaryPosition,
-  LoanAsset,
   PaymentPurpose,
   PaymentStatus,
   Prisma,
@@ -23,7 +22,7 @@ type ProcessorSummary = {
   processedUsers: number;
   rewardsCreated: number;
   usdtCredited: string;
-  loanWalletCredited: string;
+  rewardWalletCredited: string;
   upgradeWalletCredited: string;
 };
 
@@ -67,7 +66,7 @@ export async function processBinaryMilestoneRewards(
     processedUsers: 0,
     rewardsCreated: 0,
     usdtCredited: "0",
-    loanWalletCredited: "0",
+    rewardWalletCredited: "0",
     upgradeWalletCredited: "0",
   };
 
@@ -405,47 +404,19 @@ export async function processBinaryMilestoneRewards(
             Number(summary.usdtCredited) + Number(component.amount)
           ).toString();
         } else if (component.destination === "LOAN_WALLET") {
-          // This is a non-repayable reward credit, not a loan allotment.
-          const wallet = await tx.loanWallet.upsert({
-            where: {
-              userId_asset: {
-                userId: recipient.userId,
-                asset: LoanAsset.USDT,
-              },
-            },
-            create: {
-              userId: recipient.userId,
-              asset: LoanAsset.USDT,
-              balance: "0",
-            },
-            update: {},
-            select: {
-              id: true,
-            },
-          });
-
-          await tx.loanWallet.update({
-            where: { id: wallet.id },
-            data: {
-              balance: {
-                increment: new Prisma.Decimal(component.amount),
-              },
-            },
-          });
-
-          await tx.loanWalletRewardCredit.create({
+          // Legacy LOAN_WALLET milestone components now credit the Reward Wallet.
+          await tx.usdtLedger.create({
             data: {
               userId: recipient.userId,
-              walletId: wallet.id,
-              milestoneRewardId: reward.id,
               amount: component.amount,
-              description:
-                `${milestone.milestone} milestone - non-repayable loan wallet reward`,
+              type: "MILESTONE_LOAN_REWARD",
+              description: `${milestone.milestone} milestone - Reward Wallet USDT reward`,
+              milestoneRewardId: reward.id,
             },
           });
 
-          summary.loanWalletCredited = (
-            Number(summary.loanWalletCredited) + Number(component.amount)
+          summary.rewardWalletCredited = (
+            Number(summary.rewardWalletCredited) + Number(component.amount)
           ).toString();
         } else {
           const wallet = await tx.upgradeWallet.upsert({

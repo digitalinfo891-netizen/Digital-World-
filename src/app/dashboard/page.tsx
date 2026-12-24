@@ -237,13 +237,7 @@ export default async function DashboardPage() {
     : latestPayment
       ? latestPayment.status.replaceAll("_", " ")
       : "No payment started";
-  const statusColor = hasAccess
-    ? "border-emerald-400 bg-gradient-to-br from-emerald-300 via-teal-300 to-cyan-400 text-emerald-950 shadow-lg shadow-emerald-900/15 ring-1 ring-emerald-300/60 dark:border-emerald-400/50 dark:from-emerald-950 dark:via-green-950 dark:to-teal-900 dark:text-emerald-100 dark:ring-emerald-400/20"
-    : latestPayment?.status === "UNDER_REVIEW"
-      ? "border-amber-300 bg-gradient-to-br from-amber-50 via-yellow-50 to-orange-100 text-amber-950 dark:border-amber-400/40 dark:from-amber-950 dark:via-yellow-950 dark:to-orange-900 dark:text-amber-100"
-      : latestPayment?.status === "CONFIRMED"
-        ? "border-blue-300 bg-gradient-to-br from-blue-50 via-sky-50 to-indigo-100 text-blue-950 dark:border-blue-400/40 dark:from-blue-950 dark:via-sky-950 dark:to-indigo-900 dark:text-blue-100"
-        : "border-slate-300 bg-gradient-to-br from-slate-50 via-gray-50 to-slate-100 text-slate-900 dark:border-slate-500/40 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 dark:text-slate-100"; // Binary network calculation: same placement-tree method as /account.
+  const statusColor = "min-w-0 rounded-xl border border-orange-500 bg-gradient-to-br from-orange-900 via-orange-800 to-amber-700 shadow-lg shadow-orange-900/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl dark:border-fuchsia-400/40 dark:from-purple-950 dark:via-purple-900 dark:to-pink-900 dark:shadow-black/30"; // Binary network calculation: same placement-tree method as /account.
   const root = await prisma.binaryPlacement.findUnique({
     where: { userId: user.id },
     select: { id: true },
@@ -290,13 +284,24 @@ export default async function DashboardPage() {
     frontier = next;
   }
   const downlineUserIds = [...branchByUser.keys()];
-  const activeEntitlements = downlineUserIds.length
-    ? await prisma.entitlement.findMany({
-        where: { userId: { in: downlineUserIds }, revokedAt: null },
-        select: { userId: true },
-      })
-    : [];
-  const activeIds = new Set(activeEntitlements.map((item) => item.userId));
+  const [activeEntitlements, creditActivations] = downlineUserIds.length
+    ? await Promise.all([
+        prisma.entitlement.findMany({
+          where: { userId: { in: downlineUserIds }, revokedAt: null },
+          select: { userId: true },
+        }),
+        prisma.creditActivation.findMany({
+          where: { userId: { in: downlineUserIds } },
+          select: { userId: true },
+        }),
+      ])
+    : [[], []];
+  // Network-active means either an active entitlement or a Credit Activation.
+  // This classification does not grant course access or create an entitlement.
+  const activeIds = new Set([
+    ...activeEntitlements.map((item) => item.userId),
+    ...creditActivations.map((item) => item.userId),
+  ]);
   const activeMembers = activeIds.size;
   const nonActiveMembers = totalMembers - activeMembers;
   const leftActive = downlineUserIds.filter(
@@ -360,11 +365,11 @@ export default async function DashboardPage() {
               {" "}
               <div className={`rounded-xl border p-4 ${statusColor}`}>
                 {" "}
-                <p className="text-xs font-bold uppercase tracking-wide">
+                <p className="text-xs font-bold uppercase tracking-wide" style={{color: hasAccess ? "#39FF14" : "#FF1744", textShadow: hasAccess ? "0 0 8px rgba(57,255,20,0.7)" : "0 0 8px rgba(255,23,68,0.7)"}}>
                   {" "}
                   Membership Status{" "}
                 </p>{" "}
-                <p className="mt-2 text-lg font-extrabold">
+                <p className="mt-2 text-lg font-extrabold" style={{color: hasAccess ? "#39FF14" : "#FF1744", textShadow: hasAccess ? "0 0 10px rgba(57,255,20,0.8)" : "0 0 10px rgba(255,23,68,0.8)"}}>
                   {paymentStatus}
                 </p>{" "}
                 <Link
@@ -429,12 +434,12 @@ export default async function DashboardPage() {
               <Stat
                 label="Active Students"
                 value={formatNumber(activeMembers)}
-                detail="Students with active entitlement"
+                detail="Active entitlement or Credit Activation"
               />{" "}
               <Stat
                 label="Non-Active Students"
                 value={formatNumber(nonActiveMembers)}
-                detail="Students without active entitlement"
+                detail="No active entitlement or Credit Activation"
               />{" "}
             </div>{" "}
             <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -651,7 +656,7 @@ export default async function DashboardPage() {
                       </p>{" "}
                     </div>{" "}
                     <span
-                      className={`shrink-0 text-sm font-extrabold ${reward.points >= 0 ? "text-emerald-700" : "text-rose-700"}`}
+                      className={`shrink-0 text-sm font-extrabold text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.85)]`}
                     >
                       {" "}
                       {reward.points > 0 ? "+" : ""}{" "}
@@ -680,7 +685,7 @@ export default async function DashboardPage() {
                         {redemption.createdAt.toLocaleDateString("en-IN")}{" "}
                       </p>{" "}
                     </div>{" "}
-                    <span className="shrink-0 text-sm font-bold text-slate-800 dark:text-slate-100">
+                    <span className="shrink-0 text-sm font-bold text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.85)]">
                       {" "}
                       {formatAmount(redemption.points / 100)} USDT equivalent{" "}
                     </span>{" "}
@@ -729,4 +734,3 @@ export default async function DashboardPage() {
     </DashboardShell>
   );
 }
-

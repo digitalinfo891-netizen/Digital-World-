@@ -10,6 +10,7 @@ const links = [
   { label: "Learn Skills", href: "/learn-skills" },
   { label: "Courses", href: "/courses" },
   { label: "About Us", href: "/about" },
+  { label: "Contact Us", href: "/request-support" },
 ];
 
 export default function MobileNav() {

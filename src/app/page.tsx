@@ -1,4 +1,5 @@
-﻿import Image from "next/image";
+﻿
+import Image from "next/image";
 import Link from "next/link";
 import ThemeToggle from "@/components/theme/ThemeToggle";
 import AuthNavLink from "@/components/auth/AuthNavLink";
@@ -111,6 +112,7 @@ export default function HomePage() {
             <Link className="nav-link" href="/learn-skills">Learn Skills</Link>
             <Link className="nav-link" href="/courses">Courses</Link>
             <Link className="nav-link" href="/about">About Us</Link>
+            <Link className="nav-link" href="/request-support">Contact Us</Link>
           </div>
 
           <div className="nav-actions">
@@ -329,7 +331,7 @@ export default function HomePage() {
           <div className="footer-column">
             <h3>Digital World</h3>
             <Link href="/about">About Us</Link>
-            <Link href="/contact">Contact</Link>
+            <Link href="/request-support">Contact Us</Link>
             <Link href="/register">Create Account</Link>
             <Link href="/login">Login</Link>
           </div>
@@ -342,7 +344,7 @@ export default function HomePage() {
           </div>
         </div>
         <div className="container footer-bottom">
-          <span>Â© {2026} Digital World. All rights reserved.</span>
+          <span>© {2026} Digital World. All rights reserved.</span>
           <span className="footer-bottom-links">
             <Link href="/privacy">Privacy Policy</Link>
             <Link href="/terms">Terms of Use</Link>
@@ -352,6 +354,3 @@ export default function HomePage() {
     </main>
   );
 }
-
-
-

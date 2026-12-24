@@ -1,9 +1,6 @@
-﻿
+
 import Image from "next/image";
 import Link from "next/link";
-import ThemeToggle from "@/components/theme/ThemeToggle";
-import AuthNavLink from "@/components/auth/AuthNavLink";
-import MobileNav from "@/components/MobileNav";
 import {
   ArrowRight,
   BookOpen,
@@ -83,49 +80,7 @@ const benefits = [
 export default function HomePage() {
   return (
     <main className="site-shell dw-home-page">
-      <div className="top-strip">
-        <div className="container top-strip-inner">
-          <span>Knowledge is your power. Skills are your future.</span>
-          <span className="top-strip-right">
-            <ShieldCheck size={15} />
-            Learn. Practise. Grow.
-          </span>
-        </div>
-      </div>
-
-      <header className="site-header">
-        <nav className="container navbar" aria-label="Main navigation">
-          <Link href="/" className="brand" aria-label="Digital World home">
-            <span className="brand-mark">
-              <GraduationCap size={25} strokeWidth={2.2} />
-            </span>
-            <span className="brand-copy">
-              <span className="brand-name">Digital <span>World</span></span>
-              <span className="brand-caption">LEARN. SKILL. GROW. EARN.</span>
-            </span>
-          </Link>
-
-          <MobileNav />
-
-          <div className="nav-links">
-            <Link className="nav-link nav-active" href="/">Home</Link>
-            <Link className="nav-link" href="/learn-skills">Learn Skills</Link>
-            <Link className="nav-link" href="/courses">Courses</Link>
-            <Link className="nav-link" href="/about">About Us</Link>
-            <Link className="nav-link" href="/request-support">Contact Us</Link>
-          </div>
-
-          <div className="nav-actions">
-            <ThemeToggle />
-            <AuthNavLink className="login-link" />
-            <Link className="button button-primary nav-register" href="/register">
-              Get Started <ArrowRight size={16} />
-            </Link>
-          </div>
-        </nav>
-      </header>
-
-      <section className="dw-announcement" aria-label="Digital World announcement">
+<section className="dw-announcement" aria-label="Digital World announcement">
         <div className="dw-marquee">
           <span>Welcome to the Digital World. This digital platform has been launched with the objective of educating the global community and is managed from Dubai. All rewards associated with this platform are managed by the proprietor of 'Swadeshi A to Z Store' across India.</span>
           <span aria-hidden="true">Welcome to the Digital World. This digital platform has been launched with the objective of educating the global community and is managed from Dubai. All rewards associated with this platform are managed by the proprietor of 'Swadeshi A to Z Store' across India.</span>

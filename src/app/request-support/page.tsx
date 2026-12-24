@@ -11,6 +11,7 @@ export const metadata = {
 
 export default function RequestSupportPage() {
   return (
+    <>
     <main className="dw-auth-page min-h-screen px-4 py-10 sm:py-14">
       <div className="mx-auto w-full max-w-2xl">
         <Link
@@ -65,5 +66,6 @@ export default function RequestSupportPage() {
         </section>
       </div>
     </main>
+    </>
   );
 }

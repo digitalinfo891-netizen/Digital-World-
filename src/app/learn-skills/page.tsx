@@ -1,13 +1,10 @@
-﻿"use client";
+"use client";
 
 import Image from "next/image";
 import { useTheme } from "next-themes";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import ThemeToggle from "@/components/theme/ThemeToggle";
-import AuthNavLink from "@/components/auth/AuthNavLink";
-import MobileNav from "@/components/MobileNav";
 import {
   ArrowRight,
   BookOpen,
@@ -164,7 +161,7 @@ const benefits = [
 
 export default function LearnSkillsPage() {
   const { resolvedTheme } = useTheme();
-  const heroImage = resolvedTheme === "dark" ? "/digital-world-learn-skills-hero.png" : "/digital-world-learn-skills-hero-light.png";
+  const heroImage = resolvedTheme === "dark" ? "/digital-world-learn-skills-hero.png" : "/digital-world-learn-skills-banner-light-orange.png";
   const [activeCategory, setActiveCategory] = useState("All Skills");
   const [search, setSearch] = useState("");
   const [activeLevel, setActiveLevel] = useState("All Levels");
@@ -197,48 +194,7 @@ export default function LearnSkillsPage() {
   return (
     <main className="learn-skills-page site-shell min-h-screen overflow-hidden transition-colors">
       {/* Homepage-style top information bar */}
-      <div className="top-strip">
-        <div className="container top-strip-inner">
-          <span>Knowledge is your power. Skills are your future.</span>
-          <span className="top-strip-right">Learn. Practise. Grow.</span>
-        </div>
-      </div>
-
-      {/* Shared homepage navigation */}
-      <header className="site-header">
-        <nav className="container navbar" aria-label="Main navigation">
-
-          <Link href="/" className="brand" aria-label="Digital World home">
-            <span className="brand-mark">
-              <GraduationCap size={25} strokeWidth={2.2} />
-            </span>
-            <span className="brand-copy">
-              <span className="brand-name">
-                Digital <span>World</span>
-              </span>
-              <span className="brand-caption">LEARN. SKILL. GROW. EARN.</span>
-            </span>
-          </Link>
-
-          <MobileNav />
-
-          <div className="nav-links">
-            <Link href="/" className="nav-link">Home</Link>
-            <Link href="/learn-skills" className="nav-link nav-active">Learn Skills</Link>
-            <Link href="/courses" className="nav-link">Courses</Link>
-            <Link href="/about" className="nav-link">About Us</Link>
-          </div>
-
-          <div className="nav-actions">
-            <ThemeToggle />
-            <AuthNavLink className="login-link" />
-            <Link href="/register" className="button button-primary nav-register">
-              Get Started <ArrowRight size={16} />
-            </Link>
-          </div>
-
-        </nav>
-      </header>
+{/* Shared homepage navigation */}
 
       {/* Full-width homepage hero banner */}
       <section className="hero-section hero-image-section">

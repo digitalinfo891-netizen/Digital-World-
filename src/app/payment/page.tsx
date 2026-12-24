@@ -93,12 +93,21 @@ export default async function PaymentPage() {
         where: {
           userId: user.id,
           revokedAt: null,
-          payment: {
-            is: {
-              status: "CONFIRMED",
-              purpose: "LIFETIME_MEMBERSHIP",
+          OR: [
+          {
+            source: "ADMIN",
+            grantedById: { not: null },
+          },
+          {
+            source: "PAYMENT",
+            payment: {
+              is: {
+                status: "CONFIRMED",
+                purpose: "LIFETIME_MEMBERSHIP",
+              },
             },
           },
+        ],
         },
         select: { id: true },
       }),

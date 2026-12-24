@@ -155,6 +155,8 @@ export async function GET(request: Request) {
           entitlement: {
             select: {
               id: true,
+              source: true,
+              grantedById: true,
               grantedAt: true,
               revokedAt: true,
               reason: true,

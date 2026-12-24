@@ -1,6 +1,6 @@
 
 import { NextResponse } from "next/server";
-import {
+import {EntitlementSource,
   PaymentMethod,
   PaymentPurpose,
   PaymentStatus,
@@ -180,12 +180,21 @@ export async function POST(request: Request) {
       where: {
         userId: user.id,
         revokedAt: null,
-        payment: {
-          is: {
-            status: PaymentStatus.CONFIRMED,
-            purpose: PaymentPurpose.LIFETIME_MEMBERSHIP,
+        OR: [
+          {
+            source: EntitlementSource.ADMIN,
+            grantedById: { not: null },
           },
-        },
+          {
+            source: EntitlementSource.PAYMENT,
+            payment: {
+              is: {
+                status: PaymentStatus.CONFIRMED,
+                purpose: PaymentPurpose.LIFETIME_MEMBERSHIP,
+              },
+            },
+          },
+        ],
       },
       select: { id: true },
     });

@@ -31,7 +31,7 @@ type Profile = {
   demoConvertedAt?: string | null;
   referrer: { id: string; name: string; referralCode: string | null } | null;
   referrals: Referral[];
-  entitlement: { id: string; paymentId: string; grantedAt: string; revokedAt: string | null; reason: string | null } | null;
+  entitlement: { id: string; paymentId: string | null; source: "PAYMENT" | "ADMIN"; grantedById: string | null; grantedAt: string; revokedAt: string | null; reason: string | null } | null;
   payments: Payment[]; confirmedPaymentsCount: number; _count: { payments: number; referrals: number };
   walletSummary?: {
     reward: string;
@@ -206,7 +206,7 @@ export default function UserProfilePage() {
 
     <Section title="Access Entitlement" icon={ShieldCheck}>{profile.entitlement ? <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
       <InfoItem icon={CheckCircle} label="Granted On" value={formatDate(profile.entitlement.grantedAt)} /><InfoItem icon={profile.entitlement.revokedAt ? XCircle : CheckCircle} label="Entitlement Status" value={profile.entitlement.revokedAt ? "Revoked" : "Active"} />
-      <InfoItem icon={CreditCard} label="Payment ID" value={profile.entitlement.paymentId} /><InfoItem icon={Clock} label="Revoked On" value={formatDate(profile.entitlement.revokedAt)} /><InfoItem icon={AlertCircle} label="Reason" value={profile.entitlement.reason || "—"} />
+      <InfoItem icon={ShieldCheck} label="Grant Type" value={profile.entitlement.source === "ADMIN" ? "Admin Grant" : "Payment Grant"} /><InfoItem icon={CreditCard} label="Payment ID" value={profile.entitlement.paymentId || "Not applicable — Admin Grant"} /><InfoItem icon={Clock} label="Revoked On" value={formatDate(profile.entitlement.revokedAt)} /><InfoItem icon={AlertCircle} label="Reason" value={profile.entitlement.reason || "—"} />
     </div> : <Empty>No entitlement has been assigned to this user.</Empty>}</Section>
 
     <Section title="USDT Payment Permission" icon={CreditCard} subtitle="Individual permission applies only when the global USDT payment setting is enabled.">

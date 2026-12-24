@@ -5,7 +5,10 @@ import UsersManager from "@/components/admin/UsersManager";
 export const instant = false;
 
 export default async function AdminUsersPage() {
-  await requireRole([UserRole.ADMIN, UserRole.SUPER_ADMIN]);
+  const admin = await requireRole([
+    UserRole.ADMIN,
+    UserRole.SUPER_ADMIN,
+  ]);
 
-  return <UsersManager />;
+  return <UsersManager isSuperAdmin={admin.role === UserRole.SUPER_ADMIN} />;
 }

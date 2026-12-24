@@ -37,6 +37,11 @@ enum PaymentMethod {
   USDT
 }
 
+enum EntitlementSource {
+  PAYMENT
+  ADMIN
+}
+
 enum PaymentStatus {
   PENDING
   UNDER_REVIEW
@@ -160,6 +165,7 @@ model User {
 
   payments                       Payment[]
   entitlement                    Entitlement?
+  entitlementsGranted            Entitlement[] @relation("EntitlementGrantedBy")
   progress                       LessonProgress[]
   quizAttempts                   QuizAttempt[]
   submissions                    ProjectSubmission[]
@@ -364,15 +370,18 @@ model Payment {
 }
 
 model Entitlement {
-  id        String    @id @default(cuid())
-  userId    String    @unique
-  paymentId String    @unique
-  grantedAt DateTime  @default(now())
-  revokedAt DateTime?
-  reason    String?
+  id          String            @id @default(cuid())
+  userId      String            @unique
+  paymentId   String?           @unique
+  source      EntitlementSource @default(PAYMENT)
+  grantedById String?
+  grantedAt   DateTime          @default(now())
+  revokedAt   DateTime?
+  reason      String?
 
-  user    User    @relation(fields: [userId], references: [id])
-  payment Payment @relation(fields: [paymentId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
+  payment   Payment? @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  grantedBy User?    @relation("EntitlementGrantedBy", fields: [grantedById], references: [id], onDelete: Restrict)
 }
 
 model RewardLedger {

@@ -164,6 +164,10 @@ export async function POST(request: Request) {
         }
       }
 
+      if (action === "DEBIT" && enteredAmount.gt(before)) {
+        throw new Error("INSUFFICIENT_CREDIT_BALANCE");
+      }
+
       const after = before.plus(signedAmount);
       const type = action === "DEBIT" ? "ADMIN_DEBIT" : "REPAYMENT";
       const transaction = await tx.creditTransaction.create({
@@ -230,6 +234,9 @@ export async function POST(request: Request) {
     if (error instanceof Error) {
       if (error.message === "USER_NOT_FOUND") {
         return NextResponse.json({ error: "User not found." }, { status: 404 });
+      }
+      if (error.message === "INSUFFICIENT_CREDIT_BALANCE") {
+        return NextResponse.json({ error: "Insufficient Credit Wallet balance. Debit cannot exceed the available balance." }, { status: 409 });
       }
       if (error.message === "NO_OUTSTANDING_DEBIT") {
         return NextResponse.json({ error: "This user has no outstanding debit to repay." }, { status: 400 });

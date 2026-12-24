@@ -6,6 +6,7 @@ import {
   CourseEnrollmentStatus,
   PaymentMethod,
   PaymentPurpose,
+  EntitlementSource,
   PaymentStatus,
   UserRole,
 } from "@prisma/client";
@@ -421,6 +422,8 @@ export async function POST(request: Request) {
             where: { userId: payment.userId },
             data: {
               paymentId: payment.id,
+              source: EntitlementSource.PAYMENT,
+              grantedById: null,
               grantedAt: payment.createdAt,
               revokedAt: null,
               reason: `Lifetime access granted after verified ${payment.amount.toString()} ${payment.currency} payment.`,
@@ -431,6 +434,8 @@ export async function POST(request: Request) {
             data: {
               userId: payment.userId,
               paymentId: payment.id,
+              source: EntitlementSource.PAYMENT,
+              grantedById: null,
               grantedAt: payment.createdAt,
               reason: `Lifetime access granted after verified ${payment.amount.toString()} ${payment.currency} payment.`,
             },
@@ -565,7 +570,7 @@ export async function POST(request: Request) {
             "DIGITAL WORLD - USDT WALLET CREDIT SUMMARY",
             "",
             `Spill Entry USDT credited: ${Number(milestoneSummary?.usdtCredited ?? 0).toFixed(8)} USDT`,
-            `Credit Wallet USDT credited: ${Number(milestoneSummary?.loanWalletCredited ?? 0).toFixed(8)} USDT`,
+            `Reward Wallet USDT credited: ${Number(milestoneSummary?.rewardWalletCredited ?? 0).toFixed(8)} USDT`,
             `Upgrade Wallet USDT credited: ${Number(milestoneSummary?.upgradeWalletCredited ?? 0).toFixed(8)} USDT`,
             `Payment ID: ${notification.paymentId}`,
             `Time: ${telegramTimestamp()}`,

@@ -97,6 +97,8 @@ export async function GET(
           select: {
             id: true,
             paymentId: true,
+            source: true,
+            grantedById: true,
             grantedAt: true,
             revokedAt: true,
             reason: true,

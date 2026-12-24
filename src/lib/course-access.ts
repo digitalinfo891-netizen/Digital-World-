@@ -1,4 +1,4 @@
-import { PaymentStatus, UserRole } from "@prisma/client";
+import { EntitlementSource, PaymentStatus, UserRole } from "@prisma/client";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
@@ -20,11 +20,20 @@ export async function getLearningAccess() {
     where: {
       userId: user.id,
       revokedAt: null,
-      payment: {
-        is: {
-          status: PaymentStatus.CONFIRMED,
+      OR: [
+        {
+          source: EntitlementSource.ADMIN,
+          grantedById: { not: null },
         },
-      },
+        {
+          source: EntitlementSource.PAYMENT,
+          payment: {
+            is: {
+              status: PaymentStatus.CONFIRMED,
+            },
+          },
+        },
+      ],
     },
     select: { id: true },
   });

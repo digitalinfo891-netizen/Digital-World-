@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from 'react';
 import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import PublicHeaderGate from "@/components/PublicHeaderGate";
@@ -45,7 +46,9 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <ThemeProvider>
-          <PublicHeaderGate />
+          <Suspense fallback={null}>
+            <PublicHeaderGate />
+          </Suspense>
           {children}
         </ThemeProvider>
       </body>

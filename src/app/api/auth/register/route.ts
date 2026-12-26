@@ -274,7 +274,7 @@ export async function POST(request: NextRequest) {
             referredById: referrer.id,
             termsAccepted: parsed.data.termsAccepted,
             termsAcceptedAt: new Date(),
-            termsVersion: "2026-12-04-v1",
+            termsVersion: "2026-11-25-v1",
           },
           select: {
             id: true,

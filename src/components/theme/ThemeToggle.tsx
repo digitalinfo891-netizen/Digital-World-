@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
-import { Monitor, Moon, Sun } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 
 export default function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
@@ -12,32 +12,26 @@ export default function ThemeToggle() {
     setMounted(true);
   }, []);
 
-  if (!mounted) {
-    return (
-      <button
-        type="button"
-        className="theme-toggle dw-theme-toggle"
-        disabled
-        aria-label="Loading theme preference"
-        title="Loading theme preference"
-      >
-        <Monitor size={17} />
-      </button>
-    );
+  function toggleTheme() {
+    setTheme(resolvedTheme === "dark" ? "light" : "dark");
   }
-
-  const isDark = resolvedTheme === "dark";
 
   return (
     <button
       type="button"
       className="theme-toggle dw-theme-toggle"
-      onClick={() => setTheme(isDark ? "light" : "dark")}
-      aria-label={`Switch to ${isDark ? "light" : "dark"} mode`}
-      aria-pressed={isDark}
-      title={`Switch to ${isDark ? "light" : "dark"} mode`}
+      onClick={toggleTheme}
+      disabled={!mounted}
+      aria-label="Toggle light and dark mode"
+      title="Toggle light and dark mode"
     >
-      {isDark ? <Sun size={17} /> : <Moon size={17} />}
+      {!mounted ? (
+        <Moon size={17} />
+      ) : resolvedTheme === "dark" ? (
+        <Sun size={17} />
+      ) : (
+        <Moon size={17} />
+      )}
     </button>
   );
 }

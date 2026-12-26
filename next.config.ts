@@ -1,4 +1,5 @@
-import type { NextConfig } from "next";
+﻿import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -7,4 +8,6 @@ const nextConfig: NextConfig = {
   images: { remotePatterns: [{ protocol: "https", hostname: "ujahs.com" }, { protocol: "https", hostname: "www.ujahs.com" }] },
 };
 
-export default nextConfig;
+const withNextIntl = createNextIntlPlugin();
+
+export default withNextIntl(nextConfig);

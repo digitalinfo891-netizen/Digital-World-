@@ -1,0 +1,223 @@
+{
+  "Home": {
+    "announcement": "Welcome to the Digital World. This digital platform has been launched with the objective of educating the global community and is managed from Dubai. All rewards associated with this platform are managed by the proprietor of 'Swadeshi A to Z Store' across India.",
+    "trust": {
+      "headline": "One platform. More possibilities.",
+      "subtitle": "Your journey from knowledge to practical skills.",
+      "learn": "Learn",
+      "learnDescription": "Build knowledge",
+      "practise": "Practise",
+      "practiseDescription": "Apply your skills",
+      "grow": "Grow",
+      "growDescription": "Explore opportunities"
+    },
+    "categories": {
+      "kicker": "EXPLORE DIGITAL KNOWLEDGE",
+      "title": "Discover skills that",
+      "titleHighlight": "move you forward.",
+      "description": "Choose an area of interest and begin building your digital knowledge.",
+      "allCategories": "All categories",
+      "items": [
+        {
+          "name": "Artificial Intelligence",
+          "description": "Explore AI tools and applications"
+        },
+        {
+          "name": "Web Development",
+          "description": "Build websites and digital products"
+        },
+        {
+          "name": "Digital Marketing",
+          "description": "Learn online marketing strategies"
+        },
+        {
+          "name": "Business & Entrepreneurship",
+          "description": "Turn ideas into business value"
+        },
+        {
+          "name": "Creative Design",
+          "description": "Develop creative digital skills"
+        },
+        {
+          "name": "Finance & Technology",
+          "description": "Understand the digital economy"
+        }
+      ]
+    },
+    "learningPaths": {
+      "kicker": "START YOUR LEARNING JOURNEY",
+      "title": "Explore featured",
+      "titleHighlight": "learning paths.",
+      "description": "Illustrative learning topics to help you discover where to begin.",
+      "explore": "Explore learning",
+      "learningLabel": "Learning path",
+      "duration": "Self-paced learning",
+      "demoNote": "These are illustrative learning paths, not a list of verified or currently available courses.",
+      "items": [
+        {
+          "title": "Web Development Fundamentals",
+          "category": "Technology",
+          "level": "Beginner",
+          "description": "Understand how websites work and start building your digital projects."
+        },
+        {
+          "title": "Digital Marketing Essentials",
+          "category": "Marketing",
+          "level": "Beginner",
+          "description": "Explore SEO, social media, content strategy and online promotion."
+        },
+        {
+          "title": "AI Tools & Productivity",
+          "category": "Artificial Intelligence",
+          "level": "Beginner",
+          "description": "Discover practical ways to use AI tools for learning and productivity."
+        }
+      ],
+      "exploreItem": "Explore {title}"
+    },
+    "benefits": {
+      "kicker": "KNOWLEDGE INTO ACTION",
+      "title": "Learn today. Build skills.",
+      "titleHighlight": "Create opportunities.",
+      "description": "Digital World encourages continuous learning and practical digital knowledge to help you take confident steps toward your goals.",
+      "start": "Start your journey",
+      "items": [
+        {
+          "title": "Learn digital knowledge",
+          "description": "Explore useful topics and build a strong foundation in digital skills."
+        },
+        {
+          "title": "Practise with purpose",
+          "description": "Apply what you learn through practical activities and personal projects."
+        },
+        {
+          "title": "Create earning opportunities",
+          "description": "Use your knowledge and skills to explore freelancing, services and business ideas."
+        }
+      ]
+    },
+    "sharing": {
+      "kicker": "SHARE KNOWLEDGE",
+      "title": "Have knowledge worth sharing?",
+      "description": "Help others discover useful skills, learn new ideas and grow their digital knowledge.",
+      "join": "Join Digital World"
+    },
+    "cta": {
+      "kicker": "YOUR LEARNING JOURNEY STARTS TODAY",
+      "title": "Ready to learn and grow?",
+      "description": "Create your account and begin exploring digital knowledge.",
+      "start": "Start Learning",
+      "alreadyRegistered": "Already registered? Log in"
+    },
+    "footer": {
+      "description": "Helping people learn digital knowledge, develop practical skills and explore new possibilities.",
+      "explore": "Explore",
+      "learnSkills": "Learn Skills",
+      "categories": "Learning Categories",
+      "aboutDigitalWorld": "About Digital World",
+      "digitalWorld": "Digital World",
+      "aboutUs": "About Us",
+      "contactUs": "Contact Us",
+      "createAccount": "Create Account",
+      "login": "Login",
+      "getStarted": "Get started",
+      "getStartedDescription": "Take the first step toward learning something new.",
+      "join": "Join Digital World",
+      "copyright": "© {year} Digital World. All rights reserved.",
+      "privacy": "Privacy Policy",
+      "terms": "Terms of Use",
+      "brandCaption": "LEARN. SKILL. GROW. EARN."
+    },
+    "heroDarkAlt": "Digital World - Dark mode banner",
+    "heroLightAlt": "Digital World - Light mode banner",
+    "announcementLabel": "Digital World announcement"
+  },
+  "Navigation": {
+    "topMessage": "Knowledge is your power. Skills are your future.",
+    "topTagline": "Learn. Practise. Grow.",
+    "home": "Home",
+    "learnSkills": "Learn Skills",
+    "courses": "Courses",
+    "aboutUs": "About Us",
+    "contactUs": "Contact Us",
+    "login": "Login",
+    "dashboard": "Dashboard",
+    "getStarted": "Get Started",
+    "mainNavigation": "Main navigation",
+    "mobileNavigation": "Mobile navigation",
+    "toggleMenu": "Toggle navigation menu",
+    "selectLanguage": "Select language",
+    "brandCaption": "LEARN. SKILL. GROW. EARN."
+  },
+  "About": {
+    "eyebrow": "ABOUT DIGITAL WORLD",
+    "title": "Learn today. Build skills.",
+    "titleHighlight": "Shape tomorrow.",
+    "intro": "Digital World is a place to explore digital knowledge, discover practical skill areas and take confident steps towards personal and professional growth.",
+    "exploreSkills": "Explore Skills",
+    "viewCourses": "View Courses",
+    "journeyLabel": "OUR LEARNING JOURNEY",
+    "journeyTitle": "Learn. Practise. Grow. Earn.",
+    "journeyDescription": "Discover knowledge, strengthen your skills and keep moving forward.",
+    "tags": [
+      "AI & Technology",
+      "Creative Skills",
+      "Business"
+    ],
+    "highlights": [
+      {
+        "title": "Explore",
+        "detail": "Discover areas that match your interests."
+      },
+      {
+        "title": "Understand",
+        "detail": "Build knowledge one concept at a time."
+      },
+      {
+        "title": "Grow",
+        "detail": "Turn learning into new possibilities."
+      }
+    ],
+    "whoWeAre": "WHO WE ARE",
+    "storyTitle": "A learning space for a digital future",
+    "storyParagraph1": "Digital World is designed to help people explore the fast-changing world of digital skills. Whether you are beginning your learning journey or looking to expand what you already know, the platform brings different learning areas together in one place.",
+    "storyParagraph2": "From artificial intelligence and web development to digital marketing, business, creative design and finance technology, our aim is to make exploration simple and encourage practical, continuous learning.",
+    "storyEmphasis": "Our focus is simple: make learning approachable, useful and connected to real-world opportunities.",
+    "valuesEyebrow": "WHAT GUIDES US",
+    "valuesTitle": "Our approach to learning",
+    "valuesIntro": "A clear, encouraging path from curiosity to capability.",
+    "values": [
+      {
+        "title": "Learning for everyone",
+        "description": "Make useful digital knowledge easier to discover and understand."
+      },
+      {
+        "title": "Practical by design",
+        "description": "Focus on skills and ideas that learners can apply in real situations."
+      },
+      {
+        "title": "Progress with purpose",
+        "description": "Encourage steady improvement, curiosity and lifelong learning."
+      }
+    ],
+    "ctaEyebrow": "YOUR NEXT STEP STARTS HERE",
+    "ctaTitle": "Ready to explore what you can learn?",
+    "ctaDescription": "Choose an area that interests you and start building your digital knowledge.",
+    "ctaButton": "Explore Learning Areas",
+    "footerDescription": "Helping people learn digital knowledge, develop practical skills and explore new possibilities.",
+    "footerExplore": "Explore",
+    "footerDigitalWorld": "Digital World",
+    "footerKeepGrowing": "Keep Growing",
+    "footerLearnSkills": "Learn Skills",
+    "footerCourses": "Courses",
+    "footerAbout": "About Us",
+    "footerCreateAccount": "Create Account",
+    "footerLogin": "Login",
+    "footerMyAccount": "My Account",
+    "footerNextStep": "Take the next step towards learning something new.",
+    "footerExploreSkills": "Explore Skills",
+    "copyright": "© {year} Digital World. All rights reserved.",
+    "footerTagline": "Learn. Practise. Grow.",
+    "imageAlt": "About Digital World - Empowering People with Digital Skills"
+  }
+}

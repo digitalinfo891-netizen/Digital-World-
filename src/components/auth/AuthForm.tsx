@@ -405,8 +405,7 @@ export default function AuthForm({
           <div className="flex items-start gap-3 text-sm leading-6">
             <input id="termsAccepted" name="termsAccepted" type="checkbox" required checked={termsAccepted} onChange={(e) => setTermsAccepted(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-emerald-700" />
             <div>
-              <Link href="/terms" target="_blank" rel="noopener noreferrer" className="mb-1 block font-bold text-emerald-700 underline hover:text-emerald-800 dark:text-emerald-400">Terms &amp; Conditions</Link>
-              <p>I am joining this platform of my own free will to learn digital skills, and I accept all rules and will follow all rules.</p>
+              <p>I have read and understood the <Link href="/terms" target="_blank" rel="noopener noreferrer" className="font-bold text-emerald-700 underline hover:text-emerald-800 dark:text-emerald-400">Terms &amp; Conditions</Link> and agree to follow them.</p>
               <p className="mt-1 font-semibold text-red-600">* Mandatory acceptance</p>
             </div>
           </div>

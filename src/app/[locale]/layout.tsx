@@ -1,4 +1,4 @@
-﻿
+﻿import { Suspense } from "react";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -30,7 +30,9 @@ export default async function LocaleLayout({
   return (
     <div lang={locale} dir="ltr">
       <NextIntlClientProvider>
-        <LocalePublicHeaderGate />
+        <Suspense fallback={null}>
+          <LocalePublicHeaderGate />
+        </Suspense>
         {children}
       </NextIntlClientProvider>
     </div>

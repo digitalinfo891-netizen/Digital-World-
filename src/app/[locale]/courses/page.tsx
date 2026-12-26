@@ -1,5 +1,5 @@
-import CoursesPage from "@/app/courses/page";
+import LocalizedCoursesPage from "@/components/LocalizedCoursesPage";
 
-export default function LocalizedCoursesPage() {
-  return <CoursesPage />;
+export default function CoursesPage() {
+  return <LocalizedCoursesPage />;
 }

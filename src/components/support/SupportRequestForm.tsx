@@ -2,21 +2,24 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 
 const topics = [
-  { value: "ACCOUNT_LOGIN", label: "Account / Login Assistance" },
-  { value: "CREDIT_ACTIVATION", label: "Credit Activation / Lifetime Access" },
-  { value: "WALLET_PAYMENT_REWARDS", label: "Wallet / Payment / Rewards" },
-  { value: "COURSE_LEARNING", label: "Course / Learning Support" },
-  { value: "SCHOOL_INSTITUTE", label: "School / Institute Support" },
-  { value: "OTHER", label: "Others" },
+  { value: "ACCOUNT_LOGIN", key: "account" },
+  { value: "CREDIT_ACTIVATION", key: "credit" },
+  { value: "WALLET_PAYMENT_REWARDS", key: "wallet" },
+  { value: "COURSE_LEARNING", key: "course" },
+  { value: "SCHOOL_INSTITUTE", key: "school" },
+  { value: "OTHER", key: "other" },
 ] as const;
 
 const inputClass =
   "w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-orange-500 focus:ring-4 focus:ring-orange-100 dark:border-slate-600 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-400 dark:focus:border-purple-400 dark:focus:ring-purple-900";
 
 export default function SupportRequestForm() {
+  const t = useTranslations("SupportForm");
+
   const [fullName, setFullName] = useState("");
   const [mobile, setMobile] = useState("");
   const [username, setUsername] = useState("");
@@ -33,12 +36,12 @@ export default function SupportRequestForm() {
     setSuccess("");
 
     if (!topic) {
-      setError("Please select a support topic.");
+      setError(t("selectTopicError"));
       return;
     }
 
     if (mobile.replace(/\D/g, "").length < 7) {
-      setError("Please enter a valid mobile number.");
+      setError(t("mobileError"));
       return;
     }
 
@@ -61,11 +64,11 @@ export default function SupportRequestForm() {
       const data = await response.json();
 
       if (!response.ok || !data.success) {
-        setError(data.message || "Unable to submit your request. Please try again.");
+        setError(data.message || t("submitError"));
         return;
       }
 
-      setSuccess(data.message || "Your support request has been submitted successfully.");
+      setSuccess(data.message || t("successMessage"));
       setFullName("");
       setMobile("");
       setUsername("");
@@ -73,7 +76,7 @@ export default function SupportRequestForm() {
       setMessage("");
       setWebsite("");
     } catch {
-      setError("Unable to connect to the server. Please try again.");
+      setError(t("connectionError"));
     } finally {
       setBusy(false);
     }
@@ -82,8 +85,11 @@ export default function SupportRequestForm() {
   return (
     <form onSubmit={submit} className="space-y-5">
       <div>
-        <label htmlFor="supportFullName" className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">
-          Full Name <span className="text-red-600">*</span>
+        <label
+          htmlFor="supportFullName"
+          className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200"
+        >
+          {t("fullName")} <span className="text-red-600">*</span>
         </label>
         <input
           id="supportFullName"
@@ -96,13 +102,16 @@ export default function SupportRequestForm() {
           value={fullName}
           onChange={(e) => setFullName(e.target.value)}
           className={inputClass}
-          placeholder="Enter your full name"
+          placeholder={t("fullNamePlaceholder")}
         />
       </div>
 
       <div>
-        <label htmlFor="supportMobile" className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">
-          Mobile Number <span className="text-red-600">*</span>
+        <label
+          htmlFor="supportMobile"
+          className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200"
+        >
+          {t("mobile")} <span className="text-red-600">*</span>
         </label>
         <input
           id="supportMobile"
@@ -115,13 +124,19 @@ export default function SupportRequestForm() {
           value={mobile}
           onChange={(e) => setMobile(e.target.value)}
           className={inputClass}
-          placeholder="Enter your mobile number with country code"
+          placeholder={t("mobilePlaceholder")}
         />
       </div>
 
       <div>
-        <label htmlFor="supportUsername" className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">
-          DIGITAL WORD Username <span className="font-normal text-slate-500">(Optional)</span>
+        <label
+          htmlFor="supportUsername"
+          className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200"
+        >
+          {t("username")}{" "}
+          <span className="font-normal text-slate-500">
+            ({t("optional")})
+          </span>
         </label>
         <input
           id="supportUsername"
@@ -132,13 +147,16 @@ export default function SupportRequestForm() {
           value={username}
           onChange={(e) => setUsername(e.target.value)}
           className={inputClass}
-          placeholder="Enter your username if registered"
+          placeholder={t("usernamePlaceholder")}
         />
       </div>
 
       <div>
-        <label htmlFor="supportTopic" className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">
-          Support Topic <span className="text-red-600">*</span>
+        <label
+          htmlFor="supportTopic"
+          className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200"
+        >
+          {t("topic")} <span className="text-red-600">*</span>
         </label>
         <select
           id="supportTopic"
@@ -148,18 +166,21 @@ export default function SupportRequestForm() {
           onChange={(e) => setTopic(e.target.value)}
           className={inputClass}
         >
-          <option value="">Select a support topic</option>
+          <option value="">{t("selectTopic")}</option>
           {topics.map((item) => (
             <option key={item.value} value={item.value}>
-              {item.label}
+              {t(`topics.${item.key}`)}
             </option>
           ))}
         </select>
       </div>
 
       <div>
-        <label htmlFor="supportMessage" className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">
-          Describe Your Issue <span className="text-red-600">*</span>
+        <label
+          htmlFor="supportMessage"
+          className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200"
+        >
+          {t("issue")} <span className="text-red-600">*</span>
         </label>
         <textarea
           id="supportMessage"
@@ -171,10 +192,10 @@ export default function SupportRequestForm() {
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           className={`${inputClass} resize-y`}
-          placeholder="Please explain how our support team can help you..."
+          placeholder={t("issuePlaceholder")}
         />
         <p className="mt-1 text-right text-xs text-slate-500 dark:text-slate-400">
-          {message.length}/2000 characters
+          {t("characterCount", { count: message.length })}
         </p>
       </div>
 
@@ -182,7 +203,7 @@ export default function SupportRequestForm() {
         aria-hidden="true"
         className="absolute -left-[10000px] h-px w-px overflow-hidden"
       >
-        <label htmlFor="supportWebsite">Leave this field empty</label>
+        <label htmlFor="supportWebsite">{t("honeypot")}</label>
         <input
           id="supportWebsite"
           name="website"
@@ -195,15 +216,23 @@ export default function SupportRequestForm() {
       </div>
 
       {error && (
-        <div role="alert" aria-live="assertive" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200">
-          <p className="font-bold">Unable to submit request</p>
+        <div
+          role="alert"
+          aria-live="assertive"
+          className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200"
+        >
+          <p className="font-bold">{t("unableTitle")}</p>
           <p className="mt-1">{error}</p>
         </div>
       )}
 
       {success && (
-        <div role="status" aria-live="polite" className="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800 dark:border-green-900 dark:bg-green-950 dark:text-green-200">
-          <p className="font-bold">Request submitted successfully</p>
+        <div
+          role="status"
+          aria-live="polite"
+          className="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800 dark:border-green-900 dark:bg-green-950 dark:text-green-200"
+        >
+          <p className="font-bold">{t("successTitle")}</p>
           <p className="mt-1">{success}</p>
         </div>
       )}
@@ -213,13 +242,16 @@ export default function SupportRequestForm() {
         disabled={busy}
         className="w-full rounded-xl bg-gradient-to-r from-orange-500 to-yellow-500 px-4 py-3.5 font-semibold text-white shadow-sm transition hover:brightness-105 focus:outline-none focus:ring-4 focus:ring-orange-200 disabled:cursor-not-allowed disabled:opacity-60 dark:from-purple-600 dark:to-pink-600 dark:focus:ring-purple-900"
       >
-        {busy ? "Submitting..." : "Submit Support Request"}
+        {busy ? t("submitting") : t("submit")}
       </button>
 
       <p className="text-center text-sm text-slate-600 dark:text-slate-300">
-        Already have an account?{" "}
-        <Link href="/login" className="font-semibold text-orange-700 hover:underline dark:text-purple-300">
-          Sign in
+        {t("accountQuestion")}{" "}
+        <Link
+          href="/login"
+          className="font-semibold text-orange-700 hover:underline dark:text-purple-300"
+        >
+          {t("signIn")}
         </Link>
       </p>
     </form>

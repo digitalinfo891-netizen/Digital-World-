@@ -1,5 +1,5 @@
-import LearnSkillsPage from "@/app/learn-skills/page";
+import LocalizedLearnSkillsPage from "@/components/LocalizedLearnSkillsPage";
 
-export default function LocalizedLearnSkillsPage() {
-  return <LearnSkillsPage />;
+export default function LearnSkillsPage() {
+  return <LocalizedLearnSkillsPage />;
 }

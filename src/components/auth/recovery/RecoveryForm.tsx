@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -7,6 +6,8 @@ import {
   getCountryCallingCode,
   type CountryCode,
 } from "libphonenumber-js";
+import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 
 const countries = getCountries()
   .map((country) => ({
@@ -21,6 +22,7 @@ const inputClass =
   "w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100 dark:border-slate-600 dark:bg-slate-800 dark:text-white";
 
 export default function RecoveryForm() {
+  const t = useTranslations("Recovery");
   const [country, setCountry] = useState<CountryCode>("IN");
   const [phone, setPhone] = useState("");
   const [username, setUsername] = useState("");
@@ -32,6 +34,7 @@ export default function RecoveryForm() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [resetComplete, setResetComplete] = useState(false);
 
   const code = `+${getCountryCallingCode(country)}`;
 
@@ -50,17 +53,18 @@ export default function RecoveryForm() {
     setBusy(true);
     setError("");
     setMessage("");
+    setResetComplete(false);
 
     try {
       const phoneE164 = getPhoneE164();
 
       if (!/^\+[1-9]\d{7,14}$/.test(phoneE164)) {
-        setError("Enter a valid mobile number.");
+        setError(t("invalidMobile"));
         return;
       }
 
       if (!/^[a-z0-9]{1,9}$/.test(username)) {
-        setError("Enter your account username.");
+        setError(t("usernameRequired"));
         return;
       }
 
@@ -77,16 +81,16 @@ export default function RecoveryForm() {
       const data = await response.json();
 
       if (!response.ok) {
-        setError(data.error || "Unable to send OTP.");
+        setError(data.error || t("unableSendOtp"));
         return;
       }
 
       setSent(true);
       setVerified(false);
       setOtp("");
-      setMessage(data.message || "If the account is eligible, an OTP has been sent.");
+      setMessage(data.message || t("eligibleOtpSent"));
     } catch {
-      setError("Unable to send OTP. Please try again.");
+      setError(t("sendOtpFailed"));
     } finally {
       setBusy(false);
     }
@@ -96,6 +100,7 @@ export default function RecoveryForm() {
     setBusy(true);
     setError("");
     setMessage("");
+    setResetComplete(false);
 
     try {
       const response = await fetch("/api/auth/otp/verify", {
@@ -112,15 +117,15 @@ export default function RecoveryForm() {
       const data = await response.json();
 
       if (!response.ok) {
-        setError(data.error || "OTP verification failed.");
+        setError(data.error || t("otpVerificationFailed"));
         return;
       }
 
       setVerified(true);
       setSent(false);
-      setMessage("Mobile number verified. Set your new password below.");
+      setMessage(t("mobileVerified"));
     } catch {
-      setError("Unable to verify OTP. Please try again.");
+      setError(t("verifyOtpFailed"));
     } finally {
       setBusy(false);
     }
@@ -129,14 +134,15 @@ export default function RecoveryForm() {
   async function resetPassword() {
     setError("");
     setMessage("");
+    setResetComplete(false);
 
     if (password.length < 8 || password.length > 128) {
-      setError("Password must be between 8 and 128 characters.");
+      setError(t("passwordLength"));
       return;
     }
 
     if (password !== confirmPassword) {
-      setError("Passwords do not match.");
+      setError(t("passwordsMismatch"));
       return;
     }
 
@@ -156,17 +162,18 @@ export default function RecoveryForm() {
       const data = await response.json();
 
       if (!response.ok) {
-        setError(data.error || "Password reset failed.");
+        setError(data.error || t("resetFailed"));
         return;
       }
 
-      setMessage(data.message || "Password reset successfully.");
+      setMessage(data.message || t("resetSuccess"));
+      setResetComplete(true);
       setVerified(false);
       setPassword("");
       setConfirmPassword("");
       setOtp("");
     } catch {
-      setError("Unable to reset password. Please try again.");
+      setError(t("resetTryAgain"));
     } finally {
       setBusy(false);
     }
@@ -176,7 +183,7 @@ export default function RecoveryForm() {
     <div className="space-y-5">
       <div>
         <label className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">
-          Country / Region
+          {t("countryRegion")}
         </label>
         <select
           value={country}
@@ -189,6 +196,7 @@ export default function RecoveryForm() {
             setVerified(false);
             setMessage("");
             setError("");
+            setResetComplete(false);
           }}
           className={inputClass}
         >
@@ -202,7 +210,7 @@ export default function RecoveryForm() {
 
       <div>
         <label htmlFor="recoveryPhone" className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">
-          Registered mobile number
+          {t("registeredMobile")}
         </label>
         <input
           id="recoveryPhone"
@@ -212,15 +220,15 @@ export default function RecoveryForm() {
           value={phone}
           disabled={verified || sent}
           onChange={(e) => setPhone(e.target.value)}
-          placeholder="Enter registered mobile number"
+          placeholder={t("enterRegisteredMobile")}
           className={inputClass}
         />
-        <p className="mt-1 text-xs text-slate-500">Country code: {code}</p>
+        <p className="mt-1 text-xs text-slate-500">{t("countryCode")}: {code}</p>
       </div>
 
       <div>
         <label htmlFor="recoveryUsername" className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">
-          Account username
+          {t("accountUsername")}
         </label>
         <input
           id="recoveryUsername"
@@ -234,7 +242,7 @@ export default function RecoveryForm() {
               e.target.value.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 9)
             )
           }
-          placeholder="Enter account username"
+          placeholder={t("enterAccountUsername")}
           className={inputClass}
         />
       </div>
@@ -246,20 +254,20 @@ export default function RecoveryForm() {
           disabled={busy}
           className="w-full rounded-xl bg-emerald-700 px-4 py-3 font-semibold text-white disabled:opacity-50"
         >
-          {busy ? "Please wait..." : sent ? "Resend OTP" : "Send OTP"}
+          {busy ? t("pleaseWait") : sent ? t("resendOtp") : t("sendOtp")}
         </button>
       )}
 
       {sent && !verified && (
         <div className="space-y-3">
           <input
-            aria-label="OTP"
+            aria-label={t("otp")}
             inputMode="numeric"
             autoComplete="one-time-code"
             maxLength={9}
             value={otp}
             onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 9))}
-            placeholder="Enter OTP"
+            placeholder={t("enterOtp")}
             className={inputClass}
           />
           <button
@@ -268,7 +276,7 @@ export default function RecoveryForm() {
             disabled={busy || otp.length < 4}
             className="w-full rounded-xl bg-blue-700 px-4 py-3 font-semibold text-white disabled:opacity-50"
           >
-            {busy ? "Verifying..." : "Verify OTP"}
+            {busy ? t("verifying") : t("verifyOtp")}
           </button>
         </div>
       )}
@@ -277,7 +285,7 @@ export default function RecoveryForm() {
         <div className="space-y-3">
           <div>
             <label htmlFor="newPassword" className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">
-              New password
+              {t("newPassword")}
             </label>
             <input
               id="newPassword"
@@ -287,14 +295,14 @@ export default function RecoveryForm() {
               maxLength={128}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="At least 8 characters"
+              placeholder={t("passwordMin")}
               className={inputClass}
             />
           </div>
 
           <div>
             <label htmlFor="confirmPassword" className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">
-              Confirm new password
+              {t("confirmNewPassword")}
             </label>
             <input
               id="confirmPassword"
@@ -303,7 +311,7 @@ export default function RecoveryForm() {
               maxLength={128}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              placeholder="Re-enter new password"
+              placeholder={t("reenterPassword")}
               className={inputClass}
             />
           </div>
@@ -314,7 +322,7 @@ export default function RecoveryForm() {
             disabled={busy}
             className="w-full rounded-xl bg-emerald-700 px-4 py-3 font-semibold text-white disabled:opacity-50"
           >
-            {busy ? "Resetting..." : "Reset Password"}
+            {busy ? t("resetting") : t("resetPassword")}
           </button>
         </div>
       )}
@@ -331,10 +339,10 @@ export default function RecoveryForm() {
         </p>
       )}
 
-      {message.includes("Password reset successfully") && (
-        <a href="/login" className="block text-center font-semibold text-emerald-700 underline">
-          Return to Sign in
-        </a>
+      {resetComplete && (
+        <Link href="/login" className="block text-center font-semibold text-emerald-700 underline">
+          {t("returnToSignIn")}
+        </Link>
       )}
     </div>
   );

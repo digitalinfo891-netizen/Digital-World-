@@ -1,5 +1,5 @@
-import RequestSupportPage from "@/app/request-support/page";
+import LocalizedRequestSupportPage from "@/components/LocalizedRequestSupportPage";
 
-export default function LocalizedRequestSupportPage() {
-  return <RequestSupportPage />;
+export default function RequestSupportPage() {
+  return <LocalizedRequestSupportPage />;
 }

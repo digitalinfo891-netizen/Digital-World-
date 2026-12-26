@@ -11655,3 +11655,31 @@ html:not(.dark) body main.about-page .hero-image-light { filter: sepia(.28) satu
 /* ABOUT US IMAGE - LIGHT MODE ORANGE SHADE */
 html:not(.dark) body main.about-page > section.hero-image-section .hero-single-image { filter: sepia(.28) saturate(1.35) hue-rotate(350deg) !important; }
 html.dark body main.about-page > section.hero-image-section .hero-single-image { filter: none !important; }
+
+/* MOBILE MENU - FULL WIDTH LANGUAGE SELECTOR */
+@media (max-width: 820px) {
+  .mobile-menu-actions {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+
+  .mobile-menu-actions .mobile-menu-login {
+    flex: 1 1 35% !important;
+  }
+
+  .mobile-menu-actions .mobile-menu-register {
+    flex: 1 1 45% !important;
+  }
+
+  .mobile-menu-actions > select {
+    display: block !important;
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    min-height: 44px;
+    margin-top: 4px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+}

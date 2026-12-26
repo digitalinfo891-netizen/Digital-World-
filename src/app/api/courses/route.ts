@@ -19,6 +19,7 @@ export async function GET() {
         slug: true,
         description: true,
         thumbnail: true,
+        category: true,
         accessType: true,
         price: true,
         certificateEnabled: true,

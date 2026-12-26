@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import RootLanguageSwitcher from "@/components/RootLanguageSwitcher";
 import { usePathname } from "next/navigation";
 import { GraduationCap, ArrowRight } from "lucide-react";
 import ThemeToggle from "@/components/theme/ThemeToggle";
@@ -58,6 +59,7 @@ export default function PublicNavbar() {
           </div>
 
           <div className="nav-actions">
+<RootLanguageSwitcher />
             <ThemeToggle />
             <AuthNavLink className="login-link" />
             <Link href="/register" className="button button-primary nav-register">

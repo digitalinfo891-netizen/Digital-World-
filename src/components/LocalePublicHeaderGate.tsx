@@ -10,7 +10,6 @@ const hiddenPrefixes = [
   "/account",
   "/payment",
   "/progress",
-  "/courses",
 ];
 
 export default function LocalePublicHeaderGate() {

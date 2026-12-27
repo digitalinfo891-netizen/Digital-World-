@@ -1,8 +1,11 @@
+
 import type { Metadata } from "next";
-import { Suspense } from 'react';
+import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import PublicHeaderGate from "@/components/PublicHeaderGate";
+import { NextIntlClientProvider } from "next-intl";
+import { getMessages } from "next-intl/server";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -33,11 +36,15 @@ export const metadata: Metadata = {
   ],
 };
 
-export default function RootLayout({
+export const instant = false;
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const messages = await getMessages();
+
   return (
     <html
       lang="en"
@@ -46,10 +53,12 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <ThemeProvider>
-          <Suspense fallback={null}>
-            <PublicHeaderGate />
-          </Suspense>
-          {children}
+          <NextIntlClientProvider messages={messages}>
+            <Suspense fallback={null}>
+              <PublicHeaderGate />
+            </Suspense>
+            {children}
+          </NextIntlClientProvider>
         </ThemeProvider>
       </body>
     </html>

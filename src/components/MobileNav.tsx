@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Menu, X, ArrowRight } from "lucide-react";
 import ThemeToggle from "@/components/theme/ThemeToggle";
 import AuthNavLink from "@/components/auth/AuthNavLink";
+import RootLanguageSwitcher from "@/components/RootLanguageSwitcher";
 
 const links = [
   { label: "Home", href: "/" },
@@ -46,6 +47,7 @@ export default function MobileNav() {
             >
               Get Started <ArrowRight size={16} />
             </Link>
+            <RootLanguageSwitcher />
           </div>
         </div>
       </details>

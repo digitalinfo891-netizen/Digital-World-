@@ -17,15 +17,20 @@ export async function GET() {
       );
     }
 
-    let frontier = [currentUser.id];
-    const visited = new Set<string>(frontier);
-    const levels: { level: number; count: number }[] = [];
+    const rootPlacement = await prisma.binaryPlacement.findUnique({
+      where: { userId: currentUser.id },
+      select: { id: true },
+    });
 
-    for (
-      let level = 1;
-     level <= MAX_LEVELS;
-      level++
-    ) {
+    const levels: { level: number; count: number }[] = [];
+    const visited = new Set<string>();
+    let frontier = rootPlacement ? [rootPlacement.id] : [];
+
+    if (rootPlacement) {
+      visited.add(rootPlacement.id);
+    }
+
+    for (let level = 1; level <= MAX_LEVELS; level++) {
       const nextFrontier: string[] = [];
 
       for (
@@ -38,9 +43,9 @@ export async function GET() {
           start + PARENT_BATCH_SIZE,
         );
 
-        const children = await prisma.user.findMany({
+        const children = await prisma.binaryPlacement.findMany({
           where: {
-            referredById: { in: parentIds },
+            parentId: { in: parentIds },
           },
           select: { id: true },
         });
@@ -59,6 +64,13 @@ export async function GET() {
       });
 
       frontier = nextFrontier;
+
+      if (frontier.length === 0) {
+        for (let remaining = level + 1; remaining <= MAX_LEVELS; remaining++) {
+          levels.push({ level: remaining, count: 0 });
+        }
+        break;
+      }
     }
 
     return NextResponse.json(
@@ -78,10 +90,10 @@ export async function GET() {
       },
     );
   } catch (error) {
-    console.error("Referral downline summary API error:", error);
+    console.error("Binary downline summary API error:", error);
 
     return NextResponse.json(
-      { error: "Unable to load your referral network." },
+      { error: "Unable to load binary network." },
       { status: 500 },
     );
   }

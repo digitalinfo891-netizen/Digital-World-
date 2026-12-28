@@ -207,23 +207,23 @@ export default function MyReferralNetwork() {
                   type="button"
                   onClick={() => toggleLevel(item.level)}
                   aria-expanded={expanded}
-                  className="flex w-full items-center justify-between gap-3 bg-slate-50 px-4 py-4 text-left transition hover:bg-orange-100 dark:hover:bg-[#302044] dark:bg-[#202a40]"
+                  className="flex w-full items-center justify-between gap-3 bg-slate-50 px-4 py-4 text-left transition hover:bg-orange-100 dark:bg-[#202a40] dark:hover:bg-[#302044]"
                 >
                   <span>
                     <span className="block font-bold text-slate-900 dark:text-white">
                       Level {item.level}
                     </span>
-                    <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">
+                    <span className="mt-1 block text-xs font-medium text-slate-600 dark:text-slate-200">
                       {item.count.toLocaleString("en-IN")} members
                     </span>
                   </span>
 
                   <span className="flex items-center gap-3">
-                    <span className="rounded-full bg-orange-100 px-3 py-1 text-sm font-bold text-orange-800 dark:text-pink-200">
+                    <span className="rounded-full bg-orange-100 px-3 py-1 text-sm font-extrabold text-orange-800 dark:bg-[#51245f] dark:text-[#FFD1F2]">
                       {item.count.toLocaleString("en-IN")}
                     </span>
-                    <span className="text-lg text-slate-500 dark:text-slate-400">
-                      {expanded ? "−" : "+"}
+                    <span className="text-lg font-bold text-slate-600 dark:text-white">
+                      {expanded ? "\u2212" : "+"}
                     </span>
                   </span>
                 </button>

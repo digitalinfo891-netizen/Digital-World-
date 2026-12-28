@@ -3,9 +3,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
-
 const MAX_LEVELS = 111;
 const PAGE_SIZE = 50;
+const PARENT_BATCH_SIZE = 1000;
 
 export async function GET(request: NextRequest) {
   try {
@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
       level > MAX_LEVELS
     ) {
       return NextResponse.json(
-        { error: "Invalid referral level." },
+        { error: "Invalid binary level." },
         { status: 400 },
       );
     }
@@ -40,19 +40,34 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // Build the referral hierarchy from the authenticated user.
-    let frontier = [currentUser.id];
-    const visited = new Set<string>(frontier);
+    const rootPlacement = await prisma.binaryPlacement.findUnique({
+      where: { userId: currentUser.id },
+      select: { id: true },
+    });
+
+    let frontier = rootPlacement ? [rootPlacement.id] : [];
+    const visited = new Set<string>();
+
+    if (rootPlacement) {
+      visited.add(rootPlacement.id);
+    }
 
     for (let currentLevel = 1; currentLevel <= level; currentLevel++) {
       const nextFrontier: string[] = [];
 
-      for (let start = 0; start < frontier.length; start += 1000) {
-        const parentIds = frontier.slice(start, start + 1000);
+      for (
+        let start = 0;
+        start < frontier.length;
+        start += PARENT_BATCH_SIZE
+      ) {
+        const parentIds = frontier.slice(
+          start,
+          start + PARENT_BATCH_SIZE,
+        );
 
-        const children = await prisma.user.findMany({
+        const children = await prisma.binaryPlacement.findMany({
           where: {
-            referredById: { in: parentIds },
+            parentId: { in: parentIds },
           },
           select: { id: true },
         });
@@ -76,16 +91,20 @@ export async function GET(request: NextRequest) {
     const totalPages = Math.ceil(total / PAGE_SIZE);
     const skip = (page - 1) * PAGE_SIZE;
 
-    const members =
+    const placements =
       total > 0 && skip < total
-        ? await prisma.user.findMany({
+        ? await prisma.binaryPlacement.findMany({
             where: {
               id: { in: frontier },
             },
             select: {
-              id: true,
-              name: true,
-              createdAt: true,
+              user: {
+                select: {
+                  id: true,
+                  name: true,
+                  createdAt: true,
+                },
+              },
             },
             orderBy: [
               { createdAt: "desc" },
@@ -103,9 +122,10 @@ export async function GET(request: NextRequest) {
         pageSize: PAGE_SIZE,
         total,
         totalPages,
-        members: members.map((member) => ({
-          ...member,
-          createdAt: member.createdAt.toISOString(),
+        members: placements.map(({ user }) => ({
+          id: user.id,
+          name: user.name,
+          createdAt: user.createdAt.toISOString(),
           level,
         })),
       },
@@ -117,10 +137,10 @@ export async function GET(request: NextRequest) {
       },
     );
   } catch (error) {
-    console.error("Referral downline members API error:", error);
+    console.error("Binary downline members API error:", error);
 
     return NextResponse.json(
-      { error: "Unable to load referral members." },
+      { error: "Unable to load binary members." },
       { status: 500 },
     );
   }

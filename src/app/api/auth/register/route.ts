@@ -3,7 +3,7 @@ import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
-import { Prisma } from "@prisma/client";
+import { EntitlementSource, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { sendTelegramAlert, telegramTimestamp } from "@/lib/telegram";
 import {
@@ -14,6 +14,8 @@ import {
 import { processRegistrationBaseRewards } from "@/lib/referral-rewards";
 
 const REGISTRATION_LOCK_ID = BigInt("7319042712345");
+const ROOT_USER_ID = "cmvg4l4o50000llokf68mavnx";
+const REGISTRATION_CREDIT_ACTIVATION_FEE_INR = 200;
 
 const schema = z.object({
   name: z.string().trim().min(2).max(80),
@@ -303,6 +305,75 @@ export async function POST(request: NextRequest) {
           },
         });
 
+        // Automatically activate every newly registered learner in this transaction.
+        const activationActor = await tx.user.findUnique({
+          where: { id: ROOT_USER_ID },
+          select: { id: true, role: true, isDemo: true, isActive: true },
+        });
+
+        if (!activationActor || activationActor.role !== "SUPER_ADMIN" || activationActor.isDemo || !activationActor.isActive) {
+          throw new Error("REGISTRATION_ACTIVATION_ACTOR_UNAVAILABLE");
+        }
+
+        const wallet = await tx.creditWallet.upsert({
+          where: { userId: user.id },
+          create: { userId: user.id, balance: new Prisma.Decimal(0) },
+          update: {},
+          select: { id: true },
+        });
+
+        await tx.$queryRaw`SELECT "id" FROM "CreditWallet" WHERE "id" = ${wallet.id} FOR UPDATE`;
+        const currentWallet = await tx.creditWallet.findUniqueOrThrow({
+          where: { id: wallet.id },
+          select: { balance: true },
+        });
+
+        const fee = new Prisma.Decimal(REGISTRATION_CREDIT_ACTIVATION_FEE_INR);
+        const balanceBefore = currentWallet.balance;
+        const balanceAfter = balanceBefore.minus(fee);
+
+        const activation = await tx.creditActivation.create({
+          data: { userId: user.id, activatedById: activationActor.id, feeAmount: fee, currency: "INR" },
+          select: { id: true },
+        });
+
+        const creditTransaction = await tx.creditTransaction.create({
+          data: {
+            userId: user.id, walletId: wallet.id, activationId: activation.id,
+            type: "ADMIN_DEBIT", amount: fee.negated(), balanceBefore, balanceAfter,
+            description: "Credit Activation membership fee - automatic registration activation",
+          },
+          select: { id: true },
+        });
+
+        await tx.creditWallet.update({ where: { id: wallet.id }, data: { balance: balanceAfter } });
+
+        const existingEntitlement = await tx.entitlement.findUnique({ where: { userId: user.id }, select: { id: true } });
+        let entitlementId = existingEntitlement?.id ?? null;
+        if (!entitlementId) {
+          const entitlement = await tx.entitlement.create({
+            data: {
+              userId: user.id, paymentId: null, source: EntitlementSource.ADMIN,
+              grantedById: activationActor.id,
+              reason: "Lifetime access granted with automatic Credit Activation during registration.",
+            },
+            select: { id: true },
+          });
+          entitlementId = entitlement.id;
+        }
+
+        await tx.auditLog.create({
+          data: {
+            actorId: activationActor.id, action: "CREDIT_ACTIVATION_CREATED",
+            entityType: "CreditActivation", entityId: activation.id,
+            metadata: {
+              userId: user.id, transactionId: creditTransaction.id, entitlementId,
+              amountInr: REGISTRATION_CREDIT_ACTIVATION_FEE_INR,
+              balanceBefore: balanceBefore.toString(), balanceAfter: balanceAfter.toString(),
+              activationType: "AUTOMATIC_REGISTRATION_CREDIT_ACTIVATION",
+            },
+          },
+        });
         const baseRewards = await processRegistrationBaseRewards(tx, user.id);
 
         return { user, referrer, placement, baseRewards };
@@ -383,6 +454,7 @@ INVALID_REFERRAL: {
         status: 400,
       },
       MAX_DIRECT_REFERRALS: { message: "This referral sponsor already has the maximum of 2 direct referrals.", status: 409 },
+      REGISTRATION_ACTIVATION_ACTOR_UNAVAILABLE: { message: "Registration is temporarily unavailable. Please try again later.", status: 503 },
       SPONSOR_PLACEMENT_MISSING: {
         message: "This sponsor is not eligible for binary placement.",
         status: 400,

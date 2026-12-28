@@ -11683,3 +11683,55 @@ html.dark body main.about-page > section.hero-image-section .hero-single-image {
     font-size: 14px;
   }
 }
+
+/* BINARY MATRIX - LIGHT MODE TEXT AND NUMBER VISIBILITY */
+html:not(.dark) body .dw-dashboard-shell .dw-dashboard-content details.group > summary {
+  background: linear-gradient(100deg, #FFF7ED 0%, #FFEDD5 55%, #FEF3C7 100%) !important;
+  color: #7C2D12 !important;
+  border-color: #FDBA74 !important;
+}
+
+html:not(.dark) body .dw-dashboard-shell .dw-dashboard-content details.group > summary > span {
+  opacity: 1 !important;
+}
+
+html:not(.dark) body .dw-dashboard-shell .dw-dashboard-content details.group > summary > span:nth-child(2) {
+  color: #7C2D12 !important;
+  -webkit-text-fill-color: #7C2D12 !important;
+}
+
+html:not(.dark) body .dw-dashboard-shell .dw-dashboard-content details.group > summary > span.text-xs,
+html:not(.dark) body .dw-dashboard-shell .dw-dashboard-content details.group > summary > span.text-sm {
+  font-weight: 800 !important;
+}
+
+html:not(.dark) body .dw-dashboard-shell .dw-dashboard-content details.group > summary .binary-matrix-status-active {
+  color: #166534 !important;
+  -webkit-text-fill-color: #166534 !important;
+}
+
+html:not(.dark) body .dw-dashboard-shell .dw-dashboard-content details.group > summary .binary-matrix-status-inactive {
+  color: #B91C1C !important;
+  -webkit-text-fill-color: #B91C1C !important;
+}
+
+html:not(.dark) body .dw-dashboard-shell .dw-dashboard-content details.group > summary .binary-matrix-status-payment {
+  color: #6B21A8 !important;
+  -webkit-text-fill-color: #6B21A8 !important;
+}
+
+html:not(.dark) body .dw-dashboard-shell .dw-dashboard-content details.group > summary .binary-matrix-occupied-count {
+  background: #7C2D12 !important;
+  border-color: #7C2D12 !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  opacity: 1 !important;
+}
+
+html:not(.dark) body .dw-dashboard-shell .dw-dashboard-content details.group > summary > span:first-child {
+  background: #C2410C !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+
+/* END BINARY MATRIX LIGHT MODE FIX */

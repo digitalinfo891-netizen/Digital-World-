@@ -69,13 +69,13 @@ export default async function BinaryDownlineSection() {
     totals.set(item.currency, previous.plus(item._sum.amount ?? new Prisma.Decimal(0)));
   }
 
-  const downlineLevels = Array.from(new Set(downlineMembers.map((member) => member.level))).sort((a, b) => a - b);
+  const downlineLevels = Array.from(new Set([...downlineMembers.map((member) => member.level), 12, 13])).sort((a, b) => a - b);
   const matrixLevels: BinaryMatrixLevel[] = downlineLevels.map((level) => {
     const levelMembers = downlineMembers.filter((member) => member.level === level);
     const members = levelMembers.map((member) => ({ id: member.id, name: member.name, createdAt: member.createdAt, matrixIndex: member.matrixIndex, path: member.path, isActive: activeMemberIds.has(member.id) }));
     const activeMembers = levelMembers.filter((member) => activeMemberIds.has(member.id)).length;
     const paymentReceived = Array.from(paymentTotalsByLevel.get(level)?.entries() ?? []).map(([currency, amount]) => ({ currency, amount: amount.toString() }));
-    return { level, capacity: 2 ** level, members, activeMembers, inactiveMembers: levelMembers.length - activeMembers, paymentReceived };
+    return { level, capacity: 2 ** level, simulationTarget: level === 12 ? 4050 : level === 13 ? 8160 : 0, members, activeMembers, inactiveMembers: levelMembers.length - activeMembers, paymentReceived };
   });
 
   return (

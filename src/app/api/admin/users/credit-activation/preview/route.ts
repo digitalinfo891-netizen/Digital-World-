@@ -5,7 +5,7 @@ import {
   classifyCreditActivationBatchMember,
   createCreditActivationBatchSnapshotHash,
   CREDIT_ACTIVATION_BATCH_FEE_INR,
-  CREDIT_ACTIVATION_BATCH_MAX_LEVEL,
+  CREDIT_ACTIVATION_BATCH_EXECUTION_MAX_LEVEL,
   CREDIT_ACTIVATION_BATCH_ROOT_USER_ID,
   type CreditActivationBatchClassification,
   type CreditActivationBatchMemberState,
@@ -36,17 +36,18 @@ function signingSecret(): string {
   return value;
 }
 
-function createPreviewToken(adminId: string, snapshotHash: string, expiresAt: number): string {
+function createPreviewToken(adminId: string, snapshotHash: string, expiresAt: number, maximumLevel: number): string {
   const signature = createHmac("sha256", signingSecret())
-    .update(`${adminId}.${snapshotHash}.${expiresAt}`)
+    .update(`${adminId}.${snapshotHash}.${maximumLevel}.${expiresAt}`)
     .digest("hex");
-  return Buffer.from(JSON.stringify({ adminId, snapshotHash, expiresAt, signature })).toString("base64url");
+  return Buffer.from(JSON.stringify({ adminId, snapshotHash, maximumLevel, expiresAt, signature })).toString("base64url");
 }
 
 const CLASSIFICATION_KEYS: CreditActivationBatchClassification[] = [
   "ALREADY_HAS_LIFETIME_ACCESS",
   "CREDIT_ACTIVATION_NEEDS_LIFETIME_GRANT",
   "NEW_CREDIT_ACTIVATION_ELIGIBLE",
+  "PAYMENT_BACKED_ACTIVATION_REPAIR",
   "PENDING_PAYMENT_PROTECTED",
   "REVOKED_ENTITLEMENT_REVIEW",
   "INVALID_ENTITLEMENT_REVIEW",
@@ -107,7 +108,7 @@ export async function GET() {
         FROM "BinaryPlacement" child
         JOIN downline parent
           ON child."parentId" = parent.placement_id
-        WHERE parent."networkLevel" < ${CREDIT_ACTIVATION_BATCH_MAX_LEVEL}
+        WHERE parent."networkLevel" < ${CREDIT_ACTIVATION_BATCH_EXECUTION_MAX_LEVEL}
           AND NOT (child.id = ANY(parent.visited))
       )
       SELECT
@@ -132,10 +133,10 @@ export async function GET() {
         dryRun: true,
         databaseWrites: false,
         eligibleForExecution: false,
-        snapshotHash: createCreditActivationBatchSnapshotHash([]),
+        snapshotHash: createCreditActivationBatchSnapshotHash([], CREDIT_ACTIVATION_BATCH_EXECUTION_MAX_LEVEL),
         network: {
           rootUserId: CREDIT_ACTIVATION_BATCH_ROOT_USER_ID,
-          maximumLevel: CREDIT_ACTIVATION_BATCH_MAX_LEVEL,
+          maximumLevel: CREDIT_ACTIVATION_BATCH_EXECUTION_MAX_LEVEL,
           totalDownlinePlacements: networkRows.length,
           eligibleLearnersIncludingDemo: 0,
           includedDemoLearners: 0,
@@ -254,7 +255,7 @@ export async function GET() {
       );
 
     const levels = Array.from(
-      { length: CREDIT_ACTIVATION_BATCH_MAX_LEVEL },
+      { length: CREDIT_ACTIVATION_BATCH_EXECUTION_MAX_LEVEL },
       (_, index) => {
         const networkLevel = index + 1;
         const levelMembers = members.filter((member) => member.networkLevel === networkLevel);
@@ -281,11 +282,11 @@ export async function GET() {
       classificationCounts.REVOKED_ENTITLEMENT_REVIEW +
       classificationCounts.INVALID_ENTITLEMENT_REVIEW;
 
-    const snapshotHash = createCreditActivationBatchSnapshotHash(members);
+    const snapshotHash = createCreditActivationBatchSnapshotHash(members, CREDIT_ACTIVATION_BATCH_EXECUTION_MAX_LEVEL);
     const eligibleForExecution = members.length > 0 && manualReviewCount === 0;
     const tokenExpiresAt = Date.now() + 15 * 60 * 1000;
     const previewToken = eligibleForExecution
-      ? createPreviewToken(admin.id, snapshotHash, tokenExpiresAt)
+      ? createPreviewToken(admin.id, snapshotHash, tokenExpiresAt, CREDIT_ACTIVATION_BATCH_EXECUTION_MAX_LEVEL)
       : null;
 
     return NextResponse.json({
@@ -298,7 +299,7 @@ export async function GET() {
       snapshotHash,
       network: {
         rootUserId: CREDIT_ACTIVATION_BATCH_ROOT_USER_ID,
-        maximumLevel: CREDIT_ACTIVATION_BATCH_MAX_LEVEL,
+        maximumLevel: CREDIT_ACTIVATION_BATCH_EXECUTION_MAX_LEVEL,
         totalDownlinePlacements: networkRows.length,
         eligibleLearnersIncludingDemo: members.length,
         includedDemoLearners,

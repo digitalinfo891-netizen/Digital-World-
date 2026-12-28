@@ -11,7 +11,7 @@ import {
   classifyCreditActivationBatchMember,
   createCreditActivationBatchSnapshotHash,
   CREDIT_ACTIVATION_BATCH_FEE_INR,
-  CREDIT_ACTIVATION_BATCH_MAX_LEVEL,
+  CREDIT_ACTIVATION_BATCH_EXECUTION_MAX_LEVEL,
   CREDIT_ACTIVATION_BATCH_ROOT_USER_ID,
   type CreditActivationBatchClassification,
   type CreditActivationBatchMemberState,
@@ -22,12 +22,6 @@ import { prisma } from "@/lib/prisma";
 export const maxDuration = 60;
 
 const CHUNK_SIZE = 50;
-const APPROVED_TOTAL_LEARNERS = 5781;
-const APPROVED_NEW_ACTIVATIONS = 4129;
-const APPROVED_EXISTING_GRANTS = 1652;
-const APPROVED_TOTAL_DEBIT_INR = 825800;
-const APPROVED_DEMO_CONVERSIONS = 4041;
-const APPROVED_NETWORK_PLACEMENTS = 5782;
 
 type NetworkRow = {
   userId: string;
@@ -41,6 +35,7 @@ type NetworkRow = {
 type TokenPayload = {
   adminId: string;
   snapshotHash: string;
+  maximumLevel: number;
   expiresAt: number;
   signature: string;
 };
@@ -73,6 +68,7 @@ type BatchManifest = {
   totalMembers: number;
   expected: {
     newActivationCount: number;
+    paymentBackedActivationRepairCount: number;
     existingActivationGrantCount: number;
     newActivationEntitlementGrantCount: number;
     lifetimeGrantCount: number;
@@ -83,6 +79,7 @@ type BatchManifest = {
   progress: {
     processedMembers: number;
     newActivationCount: number;
+    paymentBackedActivationRepairCount: number;
     lifetimeGrantCount: number;
     debitTotalInr: number;
     demoConversionCount: number;
@@ -107,13 +104,14 @@ function verifyToken(token: string): TokenPayload | null {
       !payload ||
       typeof payload.adminId !== "string" ||
       typeof payload.snapshotHash !== "string" ||
+      payload.maximumLevel !== CREDIT_ACTIVATION_BATCH_EXECUTION_MAX_LEVEL ||
       typeof payload.expiresAt !== "number" ||
       typeof payload.signature !== "string" ||
       payload.expiresAt <= Date.now()
     ) return null;
 
     const expected = createHmac("sha256", signingSecret())
-      .update(`${payload.adminId}.${payload.snapshotHash}.${payload.expiresAt}`)
+      .update(`${payload.adminId}.${payload.snapshotHash}.${payload.maximumLevel}.${payload.expiresAt}`)
       .digest();
     const supplied = Buffer.from(payload.signature, "hex");
     if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) return null;
@@ -155,7 +153,7 @@ async function readSnapshot(tx: Prisma.TransactionClient): Promise<{
              parent.visited || child.id AS visited
       FROM "BinaryPlacement" child
       JOIN downline parent ON child."parentId" = parent.placement_id
-      WHERE parent."networkLevel" < ${CREDIT_ACTIVATION_BATCH_MAX_LEVEL}
+      WHERE parent."networkLevel" < ${CREDIT_ACTIVATION_BATCH_EXECUTION_MAX_LEVEL}
         AND NOT (child.id = ANY(parent.visited))
     )
     SELECT member.id AS "userId", member.name, member.username,
@@ -170,7 +168,7 @@ async function readSnapshot(tx: Prisma.TransactionClient): Promise<{
   if (!userIds.length) {
     return {
       members: [],
-      snapshotHash: createCreditActivationBatchSnapshotHash([]),
+      snapshotHash: createCreditActivationBatchSnapshotHash([], CREDIT_ACTIVATION_BATCH_EXECUTION_MAX_LEVEL),
       networkCount: networkRows.length,
     };
   }
@@ -252,7 +250,7 @@ async function readSnapshot(tx: Prisma.TransactionClient): Promise<{
 
   return {
     members,
-    snapshotHash: createCreditActivationBatchSnapshotHash(members),
+    snapshotHash: createCreditActivationBatchSnapshotHash(members, CREDIT_ACTIVATION_BATCH_EXECUTION_MAX_LEVEL),
     networkCount: networkRows.length,
   };
 }
@@ -360,6 +358,8 @@ function getManifest(metadata: Prisma.JsonValue | null): BatchManifest {
   if (
     manifest.version !== 1 ||
     !Array.isArray(manifest.members) ||
+    manifest.maximumLevel !== CREDIT_ACTIVATION_BATCH_EXECUTION_MAX_LEVEL ||
+    manifest.members.some((member) => !member?.state || !Number.isInteger(member.state.networkLevel) || member.state.networkLevel < 1 || member.state.networkLevel > CREDIT_ACTIVATION_BATCH_EXECUTION_MAX_LEVEL) ||
     !manifest.progress ||
     typeof manifest.nextIndex !== "number"
   ) throw new Error("BATCH_MANIFEST_INVALID");
@@ -372,7 +372,7 @@ function jsonMetadata(value: BatchManifest): Prisma.InputJsonValue {
 
 async function startBatch(adminId: string, previewToken: string) {
   const token = verifyToken(previewToken);
-  if (!token || token.adminId !== adminId) {
+  if (!token || token.adminId !== adminId || token.maximumLevel !== CREDIT_ACTIVATION_BATCH_EXECUTION_MAX_LEVEL) {
     throw new Error("PREVIEW_TOKEN_INVALID");
   }
 
@@ -419,6 +419,7 @@ async function startBatch(adminId: string, previewToken: string) {
     const newActivationCount = snapshot.members.filter(
       (member) => member.classification === "NEW_CREDIT_ACTIVATION_ELIGIBLE",
     ).length;
+    const paymentBackedActivationRepairCount = snapshot.members.filter((member) => member.classification === "PAYMENT_BACKED_ACTIVATION_REPAIR").length;
     const existingActivationGrantCount = snapshot.members.filter(
       (member) => member.classification === "CREDIT_ACTIVATION_NEEDS_LIFETIME_GRANT",
     ).length;
@@ -437,14 +438,10 @@ async function startBatch(adminId: string, previewToken: string) {
       (member) => member.classification === "PENDING_PAYMENT_PROTECTED",
     ).length;
 
-    if (
-      snapshot.networkCount !== APPROVED_NETWORK_PLACEMENTS ||
-      snapshot.members.length !== APPROVED_TOTAL_LEARNERS ||
-      newActivationCount !== APPROVED_NEW_ACTIVATIONS ||
-      existingActivationGrantCount !== APPROVED_EXISTING_GRANTS ||
-      debitTotalInr !== APPROVED_TOTAL_DEBIT_INR ||
-      demoConversionCount !== APPROVED_DEMO_CONVERSIONS
-    ) throw new Error("APPROVED_COHORT_TOTALS_MISMATCH");
+
+
+    const repairUsernames = snapshot.members.filter((member) => member.classification === "PAYMENT_BACKED_ACTIVATION_REPAIR").map((member) => member.username?.trim().toLowerCase() ?? "").sort();
+    if (CREDIT_ACTIVATION_BATCH_EXECUTION_MAX_LEVEL !== 21 || snapshot.networkCount !== 5550 || snapshot.members.length !== 5549 || newActivationCount !== 535 || paymentBackedActivationRepairCount !== 2 || JSON.stringify(repairUsernames) !== JSON.stringify(["fatmunish", "vahid0787"]) || existingActivationGrantCount !== 0 || newActivationEntitlementGrantCount !== 535 || lifetimeGrantCount !== 535 || debitTotalInr !== 107000 || demoConversionCount !== 0 || pendingPaymentProtectedCount !== 0 || manualReviewCount !== 0) throw new Error("COHORT_SNAPSHOT_CHANGED");
 
     const now = new Date().toISOString();
     const manifest: BatchManifest = {
@@ -452,7 +449,7 @@ async function startBatch(adminId: string, previewToken: string) {
       status: "RUNNING",
       adminId,
       rootUserId: CREDIT_ACTIVATION_BATCH_ROOT_USER_ID,
-      maximumLevel: CREDIT_ACTIVATION_BATCH_MAX_LEVEL,
+      maximumLevel: CREDIT_ACTIVATION_BATCH_EXECUTION_MAX_LEVEL,
       snapshotHash: snapshot.snapshotHash,
       createdAt: now,
       updatedAt: now,
@@ -462,6 +459,7 @@ async function startBatch(adminId: string, previewToken: string) {
       totalMembers: snapshot.members.length,
       expected: {
         newActivationCount,
+        paymentBackedActivationRepairCount,
         existingActivationGrantCount,
         newActivationEntitlementGrantCount,
         lifetimeGrantCount,
@@ -472,6 +470,7 @@ async function startBatch(adminId: string, previewToken: string) {
       progress: {
         processedMembers: 0,
         newActivationCount: 0,
+        paymentBackedActivationRepairCount: 0,
         lifetimeGrantCount: 0,
         debitTotalInr: 0,
         demoConversionCount: 0,
@@ -529,7 +528,7 @@ async function continueBatch(adminId: string, batchId: string) {
     ) throw new Error("BATCH_NOT_FOUND");
 
     const manifest = getManifest(record.metadata);
-    if (manifest.adminId !== adminId || manifest.rootUserId !== CREDIT_ACTIVATION_BATCH_ROOT_USER_ID) {
+    if (manifest.adminId !== adminId || manifest.rootUserId !== CREDIT_ACTIVATION_BATCH_ROOT_USER_ID || manifest.maximumLevel !== CREDIT_ACTIVATION_BATCH_EXECUTION_MAX_LEVEL) {
       throw new Error("BATCH_NOT_AUTHORIZED");
     }
     if (manifest.status === "COMPLETED") {
@@ -547,6 +546,7 @@ async function continueBatch(adminId: string, batchId: string) {
     const currentStates = await readChunkStates(tx, chunk);
 
     let chunkNewActivations = 0;
+    let chunkPaymentBackedActivationRepairs = 0;
     let chunkLifetimeGrants = 0;
     let chunkDebitTotal = 0;
     let chunkDemoConversions = 0;
@@ -558,8 +558,8 @@ async function continueBatch(adminId: string, batchId: string) {
       const current = currentStates.get(member.userId);
       if (!current) throw new Error("MEMBER_ELIGIBILITY_CHANGED");
 
-      const expectedHash = createCreditActivationBatchSnapshotHash([member]);
-      const currentHash = createCreditActivationBatchSnapshotHash([current]);
+      const expectedHash = createCreditActivationBatchSnapshotHash([member], manifest.maximumLevel);
+      const currentHash = createCreditActivationBatchSnapshotHash([current], manifest.maximumLevel);
       if (expectedHash !== currentHash) throw new Error("MEMBER_SNAPSHOT_CHANGED");
 
       const currentClassification = classifyCreditActivationBatchMember(current);
@@ -614,7 +614,7 @@ async function continueBatch(adminId: string, batchId: string) {
             amount: new Prisma.Decimal(CREDIT_ACTIVATION_BATCH_FEE_INR).negated(),
             balanceBefore,
             balanceAfter,
-            description: "Credit Activation membership fee - level 1–111 resumable batch",
+            description: "Credit Activation membership fee - level 1–21 resumable batch",
           },
           select: { id: true },
         });
@@ -627,6 +627,12 @@ async function continueBatch(adminId: string, batchId: string) {
 
         chunkNewActivations += 1;
         chunkDebitTotal += CREDIT_ACTIVATION_BATCH_FEE_INR;
+      } else if (stored.classification === "PAYMENT_BACKED_ACTIVATION_REPAIR") {
+        if (!entitlementId || current.entitlement?.source !== "PAYMENT" || !current.entitlement.paymentId || !current.entitlementPaymentIsConfirmedLifetimeMembership) throw new Error("PAYMENT_BACKED_REPAIR_ENTITLEMENT_INVALID");
+        const activation = await tx.creditActivation.create({ data: { userId: member.userId, activatedById: adminId, feeAmount: new Prisma.Decimal(0), currency: "INR" }, select: { id: true } });
+        activationId = activation.id;
+        chunkPaymentBackedActivationRepairs += 1;
+        auditRows.push({ actorId: adminId, action: "CREDIT_ACTIVATION_REPAIRED_FROM_CONFIRMED_PAYMENT", entityType: "CreditActivation", entityId: activationId, metadata: { userId: member.userId, paymentId: current.entitlement.paymentId, entitlementId, feeAmountInr: 0, batchId } });
       } else if (stored.classification === "CREDIT_ACTIVATION_NEEDS_LIFETIME_GRANT") {
         const existing = await tx.creditActivation.findUnique({
           where: { userId: member.userId },
@@ -657,8 +663,8 @@ async function continueBatch(adminId: string, batchId: string) {
             grantedById: adminId,
             reason:
               stored.classification === "CREDIT_ACTIVATION_NEEDS_LIFETIME_GRANT"
-                ? "Lifetime access granted with existing Credit Activation in level 1–111 batch."
-                : "Lifetime access granted with Credit Activation in level 1–111 batch.",
+                ? "Lifetime access granted with existing Credit Activation in level 1–21 batch."
+                : "Lifetime access granted with Credit Activation in level 1–21 batch.",
           },
           select: { id: true },
         });
@@ -692,7 +698,7 @@ async function continueBatch(adminId: string, batchId: string) {
           entityId: member.userId,
           metadata: {
             userId: member.userId,
-            reason: "CREDIT_ACTIVATION_LEVEL_1_111_BATCH",
+            reason: "CREDIT_ACTIVATION_LEVEL_1_21_BATCH",
             activationId,
             batchId,
           },
@@ -712,7 +718,7 @@ async function continueBatch(adminId: string, batchId: string) {
             amountInr: CREDIT_ACTIVATION_BATCH_FEE_INR,
             balanceBefore: balanceBefore?.toString(),
             balanceAfter: balanceAfter?.toString(),
-            activationType: "LEVEL_1_111_BATCH",
+            activationType: "LEVEL_1_21_BATCH",
             demoConverted: member.isDemo,
             batchId,
           },
@@ -730,6 +736,7 @@ async function continueBatch(adminId: string, batchId: string) {
     manifest.updatedAt = new Date().toISOString();
     manifest.progress.processedMembers += processedCount;
     manifest.progress.newActivationCount += chunkNewActivations;
+    manifest.progress.paymentBackedActivationRepairCount += chunkPaymentBackedActivationRepairs;
     manifest.progress.lifetimeGrantCount += chunkLifetimeGrants;
     manifest.progress.debitTotalInr += chunkDebitTotal;
     manifest.progress.demoConversionCount += chunkDemoConversions;
@@ -740,6 +747,7 @@ async function continueBatch(adminId: string, batchId: string) {
       const exact =
         manifest.progress.processedMembers === manifest.totalMembers &&
         manifest.progress.newActivationCount === manifest.expected.newActivationCount &&
+        manifest.progress.paymentBackedActivationRepairCount === manifest.expected.paymentBackedActivationRepairCount &&
         manifest.progress.lifetimeGrantCount === manifest.expected.lifetimeGrantCount &&
         manifest.progress.debitTotalInr === manifest.expected.debitTotalInr &&
         manifest.progress.demoConversionCount === manifest.expected.demoConversionCount &&
@@ -859,6 +867,7 @@ export async function POST(request: Request) {
       "MEMBER_CLASSIFICATION_CHANGED",
       "ACTIVATION_STATE_CHANGED",
       "BATCH_FINAL_TOTALS_MISMATCH",
+      "PAYMENT_BACKED_REPAIR_ENTITLEMENT_INVALID",
     ];
 
     if (conflictMessages.includes(message)) {

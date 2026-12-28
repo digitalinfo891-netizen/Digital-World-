@@ -293,9 +293,15 @@ export default function HomePage() {
           <div className="footer-column footer-help">
             <h3>Get started</h3>
             <p>Take the first step toward learning something new.</p>
+
             <Link href="/register" className="footer-cta">
               Join Digital World <ArrowRight size={16} />
             </Link>
+          </div>
+          <div className="footer-column">
+            <h3>Contact Information</h3>
+            <a href="mailto:Digitalinfo891@gmail.com">Digitalinfo891@gmail.com</a>
+            <a href="tel:+919429635561">+91 9429635561</a>
           </div>
         </div>
         <div className="container footer-bottom">

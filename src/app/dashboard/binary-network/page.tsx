@@ -142,7 +142,7 @@ export default async function RewardsPage() {
     totals.set(item.currency, previous.plus(item._sum.amount ?? new Prisma.Decimal(0)));
   }
   const downlineLevels = Array.from(
-    new Set(downlineMembers.map((member) => member.level)),
+    new Set([...downlineMembers.map((member) => member.level), 12, 13]),
   ).sort((a, b) => a - b);
 
   const matrixLevels: BinaryMatrixLevel[] = downlineLevels.map((level) => {
@@ -162,6 +162,7 @@ export default async function RewardsPage() {
     return {
       level,
       capacity: 2 ** level,
+      simulationTarget: level === 12 ? 4050 : level === 13 ? 8160 : 0,
       members,
       activeMembers,
       inactiveMembers: levelMembers.length - activeMembers,

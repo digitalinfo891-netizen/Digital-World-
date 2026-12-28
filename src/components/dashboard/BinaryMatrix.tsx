@@ -10,7 +10,8 @@ export type BinaryMatrixMember = {
   matrixIndex: number | null;
   path: string;
   isActive: boolean;
-};
+  isDemo?: boolean;
+}
 
 export type BinaryMatrixLevel = {
   level: number;
@@ -19,7 +20,8 @@ export type BinaryMatrixLevel = {
   activeMembers: number;
   inactiveMembers: number;
   paymentReceived: { currency: string; amount: string }[];
-};
+  simulationTarget?: number;
+}
 
 const PAGE_SIZE = 128;
 
@@ -40,36 +42,25 @@ function formatPaymentTotals(payments: BinaryMatrixLevel["paymentReceived"]) {
 function MatrixLevel({ data }: { data: BinaryMatrixLevel }) {
   const [page, setPage] = useState(0);
 
-  const { leftMembers, rightMembers } = useMemo(() => {
-    const sortMembers = (a: BinaryMatrixMember, b: BinaryMatrixMember) => {
-      if (a.matrixIndex === null && b.matrixIndex === null) {
-        return a.path.localeCompare(b.path);
-      }
-      if (a.matrixIndex === null) return 1;
-      if (b.matrixIndex === null) return -1;
-      return a.matrixIndex - b.matrixIndex;
-    };
-
-    return {
-      leftMembers: data.members
-        .filter((member) => member.path.startsWith("0"))
-        .sort(sortMembers),
-      rightMembers: data.members
-        .filter((member) => member.path.startsWith("1"))
-        .sort(sortMembers),
-    };
-  }, [data.members]);
-
-  const leftCount = leftMembers.length;
-  const rightCount = rightMembers.length;
-
-  // Pagination is based on actual occupied members, not theoretical capacity.
-  const pageCount = Math.max(
-    1,
-    Math.ceil(leftCount / PAGE_SIZE),
-    Math.ceil(rightCount / PAGE_SIZE),
-  );
-
+  const { leftMembers, rightMembers, leftCount, rightCount, leftDemoCount, rightDemoCount } = useMemo(() => {
+    const occupied = new Set(data.members.map(m => m.matrixIndex).filter((i): i is number => i !== null && i >= 0 && i < data.capacity));
+    const demos: BinaryMatrixMember[] = [];
+    const target = Math.max(0, data.simulationTarget ?? 0);
+    let sequence = 0;
+    for (let index = 0; index < data.capacity && sequence < target; index++) {
+      if (occupied.has(index)) continue;
+      sequence++;
+      const path = index.toString(2).padStart(data.level, "0");
+      demos.push({ id: `DEMO-L${data.level}-${String(sequence).padStart(4, "0")}`, name: `DEMO MEMBER ${String(sequence).padStart(4, "0")}`, createdAt: "", matrixIndex: index, path, isActive: false, isDemo: true });
+    }
+    const sort = (a: BinaryMatrixMember, b: BinaryMatrixMember) => (a.matrixIndex ?? Number.MAX_SAFE_INTEGER) - (b.matrixIndex ?? Number.MAX_SAFE_INTEGER);
+    const realLeft = data.members.filter(m => m.path.startsWith("0"));
+    const realRight = data.members.filter(m => m.path.startsWith("1"));
+    const demoLeft = demos.filter(m => m.path.startsWith("0"));
+    const demoRight = demos.filter(m => m.path.startsWith("1"));
+    return { leftMembers: [...realLeft, ...demoLeft].sort(sort), rightMembers: [...realRight, ...demoRight].sort(sort), leftCount: realLeft.length, rightCount: realRight.length, leftDemoCount: demoLeft.length, rightDemoCount: demoRight.length };
+  }, [data]);
+  const pageCount = Math.max(1, Math.ceil(leftMembers.length / PAGE_SIZE), Math.ceil(rightMembers.length / PAGE_SIZE));
   const leftPageMembers = leftMembers.slice(
     page * PAGE_SIZE,
     (page + 1) * PAGE_SIZE,
@@ -121,7 +112,7 @@ function MatrixLevel({ data }: { data: BinaryMatrixLevel }) {
             : "text-red-700 dark:text-red-300"
         }`}
       >
-        {member.isActive ? "ACTIVE" : "INACTIVE"}
+        {member.isDemo ? "DEMO MEMBER - SIMULATION ONLY" : member.isActive ? "ACTIVE" : "INACTIVE"}
       </p>
     </div>
   );
@@ -129,7 +120,7 @@ function MatrixLevel({ data }: { data: BinaryMatrixLevel }) {
   return (
     <details
       className="group overflow-hidden rounded-2xl border border-blue-200 bg-white shadow-sm dark:border-blue-800 dark:bg-slate-900"
-      open={data.level === 1}
+      open={data.level === 1 || (data.simulationTarget ?? 0) > 0}
     >
       <summary className="flex cursor-pointer flex-wrap items-center gap-3 bg-gradient-to-r from-blue-50 to-sky-100 px-4 py-4 hover:from-blue-100 hover:to-sky-100 dark:from-blue-950 dark:to-slate-800 dark:hover:from-blue-900 dark:hover:to-slate-800 sm:px-5">
         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 font-extrabold text-white shadow-sm dark:bg-blue-500">
@@ -155,7 +146,7 @@ function MatrixLevel({ data }: { data: BinaryMatrixLevel }) {
         </span>
 
         <span className="binary-matrix-occupied-count rounded-full border px-3 py-1 text-xs font-extrabold">
-          {data.members.length} / {data.capacity} occupied
+          {leftMembers.length + rightMembers.length} / {data.capacity} occupied
         </span>
 
         <span className="text-sm font-bold text-blue-700 dark:text-blue-300">
@@ -170,7 +161,7 @@ function MatrixLevel({ data }: { data: BinaryMatrixLevel }) {
               LEFT SIDE
             </p>
             <p className="mt-1 text-xl font-extrabold text-blue-900 dark:text-blue-100">
-              {leftCount}
+              {leftMembers.length} members
             </p>
           </div>
 
@@ -179,7 +170,7 @@ function MatrixLevel({ data }: { data: BinaryMatrixLevel }) {
               RIGHT SIDE
             </p>
             <p className="mt-1 text-xl font-extrabold text-sky-900 dark:text-sky-100">
-              {rightCount}
+              {rightMembers.length} members
             </p>
           </div>
         </div>
@@ -218,7 +209,7 @@ function MatrixLevel({ data }: { data: BinaryMatrixLevel }) {
           </div>
         </div>
 
-        {leftCount === 0 && rightCount === 0 && (
+        {leftMembers.length === 0 && rightMembers.length === 0 && (
           <p className="rounded-xl border border-dashed border-slate-300 p-5 text-center text-sm text-slate-500 dark:border-slate-700">
             No members are recorded at this level.
           </p>
@@ -253,8 +244,7 @@ function MatrixLevel({ data }: { data: BinaryMatrixLevel }) {
         )}
 
         <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">
-          Members are displayed according to their actual LEFT/RIGHT database
-          placements. Vacant positions are hidden.
+          SIMULATION — NOT REAL MEMBERS. DEMO MEMBER cards fill vacant LEFT/RIGHT positions for visual preview only. They do not create database records or affect real member counts, activation status, payments, rewards, or wallet totals.
         </p>
       </div>
     </details>

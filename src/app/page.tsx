@@ -301,7 +301,7 @@ export default function HomePage() {
           <div className="footer-column">
             <h3>Contact Information</h3>
             <a href="mailto:Digitalinfo891@gmail.com">Digitalinfo891@gmail.com</a>
-            <a href="tel:+919429635561">+91 9429635561</a>
+            <a href="tel:+919409635464">+91 9409635464</a>
           </div>
         </div>
         <div className="container footer-bottom">

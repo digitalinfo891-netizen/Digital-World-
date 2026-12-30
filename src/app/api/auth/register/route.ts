@@ -453,7 +453,7 @@ INVALID_REFERRAL: {
         message: "This referral code is invalid or unavailable.",
         status: 400,
       },
-      MAX_DIRECT_REFERRALS: { message: "This referral sponsor already has the maximum of 2 direct referrals.", status: 409 },
+      MAX_DIRECT_REFERRALS: { message: "This member already has 2 direct referrals. Please use another referral code.", status: 409 },
       REGISTRATION_ACTIVATION_ACTOR_UNAVAILABLE: { message: "Registration is temporarily unavailable. Please try again later.", status: 503 },
       SPONSOR_PLACEMENT_MISSING: {
         message: "This sponsor is not eligible for binary placement.",

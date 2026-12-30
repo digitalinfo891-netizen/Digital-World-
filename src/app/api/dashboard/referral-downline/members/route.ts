@@ -22,13 +22,9 @@ export async function GET(request: NextRequest) {
     const level = Number(searchParams.get("level"));
     const page = Number(searchParams.get("page") || "1");
 
-    if (
-      !Number.isInteger(level) ||
-      level < 1 ||
-      level > MAX_LEVELS
-    ) {
+    if (!Number.isInteger(level) || level < 1 || level > MAX_LEVELS) {
       return NextResponse.json(
-        { error: "Invalid binary level." },
+        { error: "Invalid referral level." },
         { status: 400 },
       );
     }
@@ -40,17 +36,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const rootPlacement = await prisma.binaryPlacement.findUnique({
-      where: { userId: currentUser.id },
-      select: { id: true },
-    });
-
-    let frontier = rootPlacement ? [rootPlacement.id] : [];
-    const visited = new Set<string>();
-
-    if (rootPlacement) {
-      visited.add(rootPlacement.id);
-    }
+    let frontier = [currentUser.id];
 
     for (let currentLevel = 1; currentLevel <= level; currentLevel++) {
       const nextFrontier: string[] = [];
@@ -65,46 +51,37 @@ export async function GET(request: NextRequest) {
           start + PARENT_BATCH_SIZE,
         );
 
-        const children = await prisma.binaryPlacement.findMany({
+        const children = await prisma.user.findMany({
           where: {
-            parentId: { in: parentIds },
+            referredById: { in: parentIds },
+            isDemo: false,
           },
           select: { id: true },
         });
 
-        for (const child of children) {
-          if (!visited.has(child.id)) {
-            visited.add(child.id);
-            nextFrontier.push(child.id);
-          }
-        }
+        nextFrontier.push(...children.map((user) => user.id));
       }
 
       frontier = nextFrontier;
 
-      if (frontier.length === 0) {
-        break;
-      }
+      if (frontier.length === 0) break;
     }
 
     const total = frontier.length;
     const totalPages = Math.ceil(total / PAGE_SIZE);
     const skip = (page - 1) * PAGE_SIZE;
 
-    const placements =
+    const members =
       total > 0 && skip < total
-        ? await prisma.binaryPlacement.findMany({
+        ? await prisma.user.findMany({
             where: {
               id: { in: frontier },
+              isDemo: false,
             },
             select: {
-              user: {
-                select: {
-                  id: true,
-                  name: true,
-                  createdAt: true,
-                },
-              },
+              id: true,
+              name: true,
+              createdAt: true,
             },
             orderBy: [
               { createdAt: "desc" },
@@ -122,7 +99,7 @@ export async function GET(request: NextRequest) {
         pageSize: PAGE_SIZE,
         total,
         totalPages,
-        members: placements.map(({ user }) => ({
+        members: members.map((user) => ({
           id: user.id,
           name: user.name,
           createdAt: user.createdAt.toISOString(),
@@ -137,10 +114,10 @@ export async function GET(request: NextRequest) {
       },
     );
   } catch (error) {
-    console.error("Binary downline members API error:", error);
+    console.error("Referral downline members API error:", error);
 
     return NextResponse.json(
-      { error: "Unable to load binary members." },
+      { error: "Unable to load referral members." },
       { status: 500 },
     );
   }

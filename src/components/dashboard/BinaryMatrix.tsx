@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
 export type BinaryMatrixMember = {
   id: string;
@@ -10,7 +10,6 @@ export type BinaryMatrixMember = {
   matrixIndex: number | null;
   path: string;
   isActive: boolean;
-  isDemo?: boolean;
 }
 
 export type BinaryMatrixLevel = {
@@ -20,7 +19,6 @@ export type BinaryMatrixLevel = {
   activeMembers: number;
   inactiveMembers: number;
   paymentReceived: { currency: string; amount: string }[];
-  simulationTarget?: number;
 }
 
 const PAGE_SIZE = 128;
@@ -42,24 +40,9 @@ function formatPaymentTotals(payments: BinaryMatrixLevel["paymentReceived"]) {
 function MatrixLevel({ data }: { data: BinaryMatrixLevel }) {
   const [page, setPage] = useState(0);
 
-  const { leftMembers, rightMembers, leftCount, rightCount, leftDemoCount, rightDemoCount } = useMemo(() => {
-    const occupied = new Set(data.members.map(m => m.matrixIndex).filter((i): i is number => i !== null && i >= 0 && i < data.capacity));
-    const demos: BinaryMatrixMember[] = [];
-    const target = Math.max(0, data.simulationTarget ?? 0);
-    let sequence = 0;
-    for (let index = 0; index < data.capacity && sequence < target; index++) {
-      if (occupied.has(index)) continue;
-      sequence++;
-      const path = index.toString(2).padStart(data.level, "0");
-      demos.push({ id: `DEMO-L${data.level}-${String(sequence).padStart(4, "0")}`, name: `DEMO MEMBER ${String(sequence).padStart(4, "0")}`, createdAt: "", matrixIndex: index, path, isActive: false, isDemo: true });
-    }
-    const sort = (a: BinaryMatrixMember, b: BinaryMatrixMember) => (a.matrixIndex ?? Number.MAX_SAFE_INTEGER) - (b.matrixIndex ?? Number.MAX_SAFE_INTEGER);
-    const realLeft = data.members.filter(m => m.path.startsWith("0"));
-    const realRight = data.members.filter(m => m.path.startsWith("1"));
-    const demoLeft = demos.filter(m => m.path.startsWith("0"));
-    const demoRight = demos.filter(m => m.path.startsWith("1"));
-    return { leftMembers: [...realLeft, ...demoLeft].sort(sort), rightMembers: [...realRight, ...demoRight].sort(sort), leftCount: realLeft.length, rightCount: realRight.length, leftDemoCount: demoLeft.length, rightDemoCount: demoRight.length };
-  }, [data]);
+  const sort = (a: BinaryMatrixMember, b: BinaryMatrixMember) => (a.matrixIndex ?? Number.MAX_SAFE_INTEGER) - (b.matrixIndex ?? Number.MAX_SAFE_INTEGER);
+  const leftMembers = data.members.filter((member) => member.path.startsWith("0")).sort(sort);
+  const rightMembers = data.members.filter((member) => member.path.startsWith("1")).sort(sort);
   const pageCount = Math.max(1, Math.ceil(leftMembers.length / PAGE_SIZE), Math.ceil(rightMembers.length / PAGE_SIZE));
   const leftPageMembers = leftMembers.slice(
     page * PAGE_SIZE,
@@ -112,7 +95,7 @@ function MatrixLevel({ data }: { data: BinaryMatrixLevel }) {
             : "text-red-700 dark:text-red-300"
         }`}
       >
-        {member.isDemo ? "DEMO MEMBER - SIMULATION ONLY" : member.isActive ? "ACTIVE" : "INACTIVE"}
+        {member.isActive ? "ACTIVE" : "INACTIVE"}
       </p>
     </div>
   );
@@ -120,7 +103,7 @@ function MatrixLevel({ data }: { data: BinaryMatrixLevel }) {
   return (
     <details
       className="group overflow-hidden rounded-2xl border border-blue-200 bg-white shadow-sm dark:border-blue-800 dark:bg-slate-900"
-      open={data.level === 1 || (data.simulationTarget ?? 0) > 0}
+      open={data.level === 1}
     >
       <summary className="flex cursor-pointer flex-wrap items-center gap-3 bg-gradient-to-r from-blue-50 to-sky-100 px-4 py-4 hover:from-blue-100 hover:to-sky-100 dark:from-blue-950 dark:to-slate-800 dark:hover:from-blue-900 dark:hover:to-slate-800 sm:px-5">
         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 font-extrabold text-white shadow-sm dark:bg-blue-500">
@@ -242,10 +225,6 @@ function MatrixLevel({ data }: { data: BinaryMatrixLevel }) {
             </button>
           </div>
         )}
-
-        <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">
-          SIMULATION — NOT REAL MEMBERS. DEMO MEMBER cards fill vacant LEFT/RIGHT positions for visual preview only. They do not create database records or affect real member counts, activation status, payments, rewards, or wallet totals.
-        </p>
       </div>
     </details>
   );
@@ -309,4 +288,3 @@ export default function BinaryMatrix({
     </div>
   );
 }
-

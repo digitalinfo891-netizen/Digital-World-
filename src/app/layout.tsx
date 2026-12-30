@@ -4,6 +4,8 @@ import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import PublicHeaderGate from "@/components/PublicHeaderGate";
+import FloatingWhatsApp from "@/components/FloatingWhatsApp";
+import { getAuthenticatedUser } from "@/lib/auth";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import "./globals.css";
@@ -69,7 +71,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [locale, messages] = await Promise.all([getLocale(), getMessages()]);
+  const [locale, messages, user] = await Promise.all([getLocale(), getMessages(), getAuthenticatedUser()]);
 
   return (
     <html
@@ -84,6 +86,7 @@ export default async function RootLayout({
             <Suspense fallback={null}>
               <PublicHeaderGate />
             </Suspense>
+            <FloatingWhatsApp isAuthenticated={!!user} registerHref={`/${locale}/register`} />
             {children}
           </NextIntlClientProvider>
         </ThemeProvider>

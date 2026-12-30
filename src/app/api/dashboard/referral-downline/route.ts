@@ -1,10 +1,8 @@
-
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 const MAX_LEVELS = 111;
-const PARENT_BATCH_SIZE = 1000;
 
 export async function GET() {
   try {
@@ -17,48 +15,60 @@ export async function GET() {
       );
     }
 
-    const levels: { level: number; count: number }[] = [];
-    let frontier = [currentUser.id];
+    const referralCounts = await prisma.$queryRaw<
+      { level: number; count: bigint }[]
+    >`
+      WITH RECURSIVE referral_tree AS (
+        SELECT
+          u.id,
+          1 AS level
+        FROM "User" u
+        WHERE u."referredById" = ${currentUser.id}
+          AND u."isDemo" = false
 
-    for (let level = 1; level <= MAX_LEVELS; level++) {
-      const nextFrontier: string[] = [];
+        UNION ALL
 
-      for (
-        let start = 0;
-        start < frontier.length;
-        start += PARENT_BATCH_SIZE
-      ) {
-        const parentIds = frontier.slice(
-          start,
-          start + PARENT_BATCH_SIZE,
-        );
-
-        const children = await prisma.user.findMany({
-          where: {
-            referredById: { in: parentIds },
-            isDemo: false,
-          },
-          select: { id: true },
-        });
-
-        nextFrontier.push(...children.map((user) => user.id));
-      }
-
-      levels.push({
+        SELECT
+          child.id,
+          parent.level + 1 AS level
+        FROM "User" child
+        INNER JOIN referral_tree parent
+          ON child."referredById" = parent.id
+        WHERE child."isDemo" = false
+          AND parent.level < ${MAX_LEVELS}
+      )
+      SELECT
         level,
-        count: nextFrontier.length,
-      });
+        COUNT(*)::bigint AS count
+      FROM referral_tree
+      GROUP BY level
+      ORDER BY level
+    `;
 
-      frontier = nextFrontier;
-    }
+    const countByLevel = new Map(
+      referralCounts.map((item) => [
+        item.level,
+        Number(item.count),
+      ]),
+    );
+
+    const levels = Array.from(
+      { length: MAX_LEVELS },
+      (_, index) => ({
+        level: index + 1,
+        count: countByLevel.get(index + 1) ?? 0,
+      }),
+    );
+
+    const totalMembers = levels.reduce(
+      (total, item) => total + item.count,
+      0,
+    );
 
     return NextResponse.json(
       {
         maxLevels: MAX_LEVELS,
-        totalMembers: levels.reduce(
-          (total, item) => total + item.count,
-          0,
-        ),
+        totalMembers,
         levels,
       },
       {

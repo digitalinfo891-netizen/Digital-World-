@@ -1,0 +1,1 @@
+CREATE INDEX IF NOT EXISTS "User_referredById_isDemo_idx" ON public."User"("referredById", "isDemo");

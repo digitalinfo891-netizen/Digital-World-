@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import ReferralLinkActions from "@/components/dashboard/ReferralLinkActions";
+import PrintPdfButton from "@/components/dashboard/PrintPdfButton";
 import DashboardShell from "@/components/dashboard/DashboardShell";
 export const instant = false;
 function formatNumber(value: number) {
@@ -339,10 +340,11 @@ export default async function DashboardPage() {
     <p className="text-xs font-bold uppercase tracking-widest !text-white">Digital World Dashboard</p>
     <h1 className="mt-2 break-words text-2xl font-extrabold !text-white sm:text-3xl">Welcome, {user.name}</h1>
     <p className="mt-2 text-sm !text-white">Your network, rewards, wallets and learning overview.</p>
-    <p className="mt-3 text-xs !text-white/90">{user.email ?? "Email not available"} · {user.role.replaceAll("_", " ")}</p>
+    <p className="mt-3 text-xs !text-white/90">{user.email ?? "Email not available"} Â· {user.role.replaceAll("_", " ")}</p>
     <div className="mt-4 flex flex-wrap gap-2">
       <Link href="/account" className="rounded-xl border border-white/50 bg-white/10 px-4 py-2 text-sm font-semibold !text-white transition hover:bg-white/20">My Account</Link>
       <Link href="/payment" className="rounded-xl border border-amber-300 bg-gradient-to-r from-orange-800 to-amber-700 px-4 py-2 text-sm font-extrabold !text-white shadow-md transition hover:from-orange-900 hover:to-amber-800 dark:from-purple-700 dark:to-pink-600">Payment & Access</Link>
+      <PrintPdfButton label="Download Dashboard PDF" />
     </div>
   </div>
   <div className="inline-flex w-full max-w-sm shrink-0 flex-col rounded-xl border border-white/25 bg-black/15 px-3 py-2 text-xs !text-white [&_*]:!text-white md:mt-1 md:w-[280px]">
@@ -651,7 +653,7 @@ export default async function DashboardPage() {
                       </p>{" "}
                       <p className="mt-1 text-xs text-blue-800 dark:text-slate-300">
                         {" "}
-                        {reward.type === "POINTS_TO_USDT" ? "USDT CONVERSION" : reward.type.replaceAll("_", " ")} ·{" "}
+                        {reward.type === "POINTS_TO_USDT" ? "USDT CONVERSION" : reward.type.replaceAll("_", " ")} Â·{" "}
                         {reward.createdAt.toLocaleDateString("en-IN")}{" "}
                       </p>{" "}
                     </div>{" "}
@@ -681,7 +683,7 @@ export default async function DashboardPage() {
                         Redemption: {redemption.status.replaceAll(
                           "_",
                           " ",
-                        )} ·{" "}
+                        )} Â·{" "}
                         {redemption.createdAt.toLocaleDateString("en-IN")}{" "}
                       </p>{" "}
                     </div>{" "}
@@ -698,7 +700,7 @@ export default async function DashboardPage() {
               className="mt-4 inline-block text-sm font-bold text-white hover:underline dark:text-white"
             >
               {" "}
-              View All Activity →{" "}
+              View All Activity â†’{" "}
             </Link>{" "}
           </Section>{" "}
           {/* Admin access */}{" "}

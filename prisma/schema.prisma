@@ -219,6 +219,7 @@ model User {
   loanDisbursementsProcessed LoanDisbursement[] @relation("LoanDisbursementProcessor")
 
   @@index([isDemo, demoBatchId])
+  @@index([referredById, isDemo])
 }
 
 model BinaryPlacement {
@@ -1185,4 +1186,5 @@ model SupportRequest {
   @@index([topic, createdAt])
   @@index([mobile, createdAt])
 }
+
 

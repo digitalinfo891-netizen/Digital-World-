@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import BinaryDownlineSection from "@/components/dashboard/BinaryDownlineSection";
 import ReferralSharePanel from "@/components/dashboard/ReferralSharePanel";
 import MyReferralNetwork from "@/components/dashboard/MyReferralNetwork";
+import PrintPdfButton from "@/components/dashboard/PrintPdfButton";
 
 export const instant = false;
 
@@ -42,6 +43,7 @@ export default async function RewardsPage() {
 
   return (
     <main className="dw-referral-page mx-auto min-h-screen max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className="no-print mb-4 flex justify-end"><PrintPdfButton label="Download Invite & Earn PDF" /></div>
       <header className="mt-6 rounded-3xl bg-gradient-to-br from-emerald-900 via-emerald-700 to-teal-700 p-6 text-white shadow-lg sm:p-8">
         <p className="text-xs font-bold uppercase tracking-widest text-emerald-100">
           Digital World Referral Programme

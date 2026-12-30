@@ -75,7 +75,7 @@ export async function GET() {
       courses: courses.map((course) => ({
         ...course,
         accessType: "MEMBERSHIP",
-        _count: { modules: 0, enrollments: 0, payments: 0 },
+        _count: { ...course._count, enrollments: 0, payments: 0 },
         price: null,
         certificateEnabled: false,
         createdAt: course.createdAt.toISOString(),

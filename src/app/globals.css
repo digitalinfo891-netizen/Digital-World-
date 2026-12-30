@@ -8776,8 +8776,8 @@ html.dark body .dw-dashboard-content main.course-details-page {
 
 /* Hero - light theme */
 html:not(.dark) body .dw-dashboard-content main.course-details-page > section.course-details-hero {
-  background: linear-gradient(115deg, #2446ad 0%, #3157d5 50%, #7047d3 100%) !important;
-  background-color: #3157d5 !important;
+  background:linear-gradient(115deg,#C2410C 0%,#EA580C 48%,#F59E0B 100%) !important;
+  background-color:#EA580C !important;
   color: #ffffff !important;
   border: 1px solid rgba(255,255,255,.3);
   border-radius: 0 0 24px 24px;
@@ -11735,3 +11735,99 @@ html:not(.dark) body .dw-dashboard-shell .dw-dashboard-content details.group > s
 }
 
 /* END BINARY MATRIX LIGHT MODE FIX */
+/* COURSE DETAILS - LIGHT THEME ORANGE GRADIENT */
+html:not(.dark) body .course-details-hero { background: radial-gradient(ellipse at 85% 10%, rgba(255,255,255,.22), transparent 38%), linear-gradient(115deg,#C2410C 0%,#EA580C 48%,#F59E0B 100%) !important; color:#FFFFFF !important; }
+html:not(.dark) body .course-details-hero [class*="text-blue-100"] { color:#FFF7ED !important; }
+html:not(.dark) body .course-details-hero [class*="text-blue-600"] { color:#9A3412 !important; }
+html:not(.dark) body .course-details-hero [class*="bg-white/10"] { background:rgba(255,255,255,.16) !important; border-color:rgba(255,255,255,.30) !important; backdrop-filter:blur(12px); }
+
+html:not(.dark) .course-details-hero { background:linear-gradient(115deg,#C2410C 0%,#EA580C 48%,#F59E0B 100%) !important; color:#fff !important; }
+html.dark .course-details-hero { background:linear-gradient(115deg,#581C87 0%,#7E22CE 50%,#BE185D 100%) !important; color:#fff !important; }
+
+
+
+/* COURSE DETAIL BOXES - LIGHT THEME READABILITY */
+html:not(.dark) body .course-details-hero .course-access-panel,
+html:not(.dark) body .course-details-hero .course-progress-panel { background:rgba(255,247,237,.97) !important; border:1px solid rgba(124,45,18,.25) !important; color:#7C2D12 !important; }
+html:not(.dark) body .course-details-hero .course-access-panel p,
+html:not(.dark) body .course-details-hero .course-access-panel span,
+html:not(.dark) body .course-details-hero .course-progress-panel p,
+html:not(.dark) body .course-details-hero .course-progress-panel span { color:#7C2D12 !important; -webkit-text-fill-color:#7C2D12 !important; }
+html:not(.dark) body .course-details-hero .course-access-panel a { background:linear-gradient(110deg,#C2410C,#F59E0B) !important; color:#FFFFFF !important; -webkit-text-fill-color:#FFFFFF !important; border:0 !important; }
+html:not(.dark) body .course-details-hero .course-access-panel a * { color:#FFFFFF !important; -webkit-text-fill-color:#FFFFFF !important; }
+
+
+/* COURSE DETAIL PAGE - THEMED BOXES ONLY */
+html:not(.dark) body .dw-dashboard-content main.course-details-page div[class*='rounded'][class*='bg-white'],
+html:not(.dark) body .dw-dashboard-content main.course-details-page div[class*='rounded'][class*='bg-slate-50'],
+html:not(.dark) body .dw-dashboard-content main.course-details-page div[class*='rounded'][class*='bg-gray-50'],
+html:not(.dark) body .dw-dashboard-content main.course-details-page .course-access-panel,
+html:not(.dark) body .dw-dashboard-content main.course-details-page .course-progress-panel { background:linear-gradient(120deg,#C2410C 0%,#EA580C 48%,#F59E0B 100%) !important; border-color:rgba(255,255,255,.35) !important; }
+html.dark body .dw-dashboard-content main.course-details-page div[class*='rounded'][class*='bg-white'],
+html.dark body .dw-dashboard-content main.course-details-page div[class*='rounded'][class*='bg-slate-50'],
+html.dark body .dw-dashboard-content main.course-details-page div[class*='rounded'][class*='bg-gray-50'],
+html.dark body .dw-dashboard-content main.course-details-page .course-access-panel,
+html.dark body .dw-dashboard-content main.course-details-page .course-progress-panel { background:linear-gradient(120deg,#581C87 0%,#9333EA 52%,#BE185D 100%) !important; border-color:rgba(255,255,255,.25) !important; }
+html:not(.dark) body .dw-dashboard-content main.course-details-page div[class*='rounded'][class*='bg-white'] :is(p,h1,h2,h3,h4),
+html:not(.dark) body .dw-dashboard-content main.course-details-page div[class*='rounded'][class*='bg-slate-50'] :is(p,h1,h2,h3,h4),
+html:not(.dark) body .dw-dashboard-content main.course-details-page div[class*='rounded'][class*='bg-gray-50'] :is(p,h1,h2,h3,h4) { color:#FFF7ED !important; }
+html.dark body .dw-dashboard-content main.course-details-page div[class*='rounded'][class*='bg-white'] :is(p,h1,h2,h3,h4),
+html.dark body .dw-dashboard-content main.course-details-page div[class*='rounded'][class*='bg-slate-50'] :is(p,h1,h2,h3,h4),
+html.dark body .dw-dashboard-content main.course-details-page div[class*='rounded'][class*='bg-gray-50'] :is(p,h1,h2,h3,h4) { color:#FFFFFF !important; }
+
+
+/* COURSE CURRICULUM AND LEARNING PANELS - THEME GRADIENTS */
+html:not(.dark) body .course-details-page .course-curriculum-panel,
+html:not(.dark) body .course-details-page .course-learning-panel { background:linear-gradient(135deg,#FDBA74 0%,#FDE68A 100%) !important; border-color:#F59E0B !important; color:#7C2D12 !important; }
+html.dark body .course-details-page .course-curriculum-panel,
+html.dark body .course-details-page .course-learning-panel { background:linear-gradient(135deg,#BAE6FD 0%,#FBCFE8 100%) !important; border-color:#C084FC !important; color:#312E81 !important; }
+html:not(.dark) body .course-details-page .course-curriculum-panel > div:first-child,
+html:not(.dark) body .course-details-page .course-learning-panel > div { background:transparent !important; }
+html.dark body .course-details-page .course-curriculum-panel > div:first-child,
+html.dark body .course-details-page .course-learning-panel > div { background:transparent !important; }
+
+
+/* FINAL COURSE DETAIL GRADIENT OVERRIDE */
+html:not(.dark) main.course-details-page .course-curriculum-panel,html:not(.dark) main.course-details-page .course-learning-panel{background:linear-gradient(135deg,#FDBA74 0%,#FDE68A 100%)!important;background-image:linear-gradient(135deg,#FDBA74 0%,#FDE68A 100%)!important;border-color:#F59E0B!important;color:#7C2D12!important}
+html.dark main.course-details-page .course-curriculum-panel,html.dark main.course-details-page .course-learning-panel{background:linear-gradient(135deg,#BAE6FD 0%,#FBCFE8 100%)!important;background-image:linear-gradient(135deg,#BAE6FD 0%,#FBCFE8 100%)!important;border-color:#C084FC!important;color:#312E81!important}
+html:not(.dark) main.course-details-page .course-curriculum-panel>div:first-child,html.dark main.course-details-page .course-curriculum-panel>div:first-child{background:transparent!important}
+
+/* COURSE DETAIL FINAL HIGH PRIORITY FIX */
+html:not(.dark) body .dw-dashboard-content main.course-details-page aside.course-curriculum-panel,html:not(.dark) body .dw-dashboard-content main.course-details-page .course-learning-panel{background:linear-gradient(135deg,#FDBA74 0%,#FDE68A 100%)!important;background-image:linear-gradient(135deg,#FDBA74 0%,#FDE68A 100%)!important;background-color:#FDE68A!important;border-color:#F59E0B!important;color:#7C2D12!important}
+html.dark body .dw-dashboard-content main.course-details-page aside.course-curriculum-panel,html.dark body .dw-dashboard-content main.course-details-page .course-learning-panel{background:linear-gradient(135deg,#BAE6FD 0%,#FBCFE8 100%)!important;background-image:linear-gradient(135deg,#BAE6FD 0%,#FBCFE8 100%)!important;background-color:#BAE6FD!important;border-color:#C084FC!important;color:#312E81!important}
+html:not(.dark) body .course-details-hero .course-access-panel p,html:not(.dark) body .course-details-hero .course-access-panel span,html:not(.dark) body .course-details-hero .course-progress-panel p,html:not(.dark) body .course-details-hero .course-progress-panel span{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important}
+html.dark body .course-details-hero .course-access-panel p,html.dark body .course-details-hero .course-access-panel span,html.dark body .course-details-hero .course-progress-panel p,html.dark body .course-details-hero .course-progress-panel span{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important}
+
+/* DARK THEME - COURSE LESSON VISIBILITY FIX */
+html.dark body main.course-details-page .course-curriculum-panel button:not([aria-expanded]){background:#1E293B!important;color:#F8FAFC!important;border:1px solid rgba(255,255,255,.12)!important}
+html.dark body main.course-details-page .course-curriculum-panel button:not([aria-expanded]):hover{background:#334155!important}
+html.dark body main.course-details-page .course-curriculum-panel button:not([aria-expanded]) span{color:#F8FAFC!important;-webkit-text-fill-color:#F8FAFC!important}
+html.dark body main.course-details-page .course-curriculum-panel button:not([aria-expanded]) span span:last-child{color:#CBD5E1!important;-webkit-text-fill-color:#CBD5E1!important}
+html.dark body main.course-details-page .course-curriculum-panel button:not([aria-expanded]) svg{color:#CBD5E1!important}
+
+/* LIGHT THEME - LIFETIME MEMBERSHIP BADGE */
+html:not(.dark) body .course-details-hero .course-access-panel span.text-emerald-100{color:#000000!important;-webkit-text-fill-color:#000000!important;background:rgba(255,255,255,.85)!important;border:1px solid rgba(0,0,0,.12)!important}
+
+/* LIGHT THEME - LIFETIME MEMBERSHIP BADGE */
+html:not(.dark) body .course-details-hero .course-access-panel span.text-emerald-100{color:#000000!important;-webkit-text-fill-color:#000000!important;background:rgba(255,255,255,.85)!important;border:1px solid rgba(0,0,0,.12)!important}
+
+/* FINAL COURSE DETAIL LIGHT THEME COLORS */
+html:not(.dark) body main.course-details-page{background-color:#FFF7ED!important}
+html:not(.dark) body main.course-details-page .course-access-panel span.rounded-full{background:#FFFFFF!important;color:#000000!important;-webkit-text-fill-color:#000000!important;border:1px solid #E5A84B!important}
+html:not(.dark) body main.course-details-page .course-access-panel p.text-xl{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important}
+html:not(.dark) body main.course-details-page .course-access-panel p.text-sm{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important}
+html:not(.dark) body main.course-details-page .course-progress-panel p{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important}
+
+/* COURSE DETAIL PAGE - COMPLETE BACKGROUND THEME */
+html:not(.dark) body main.course-details-page{background:linear-gradient(135deg,#FFF7ED 0%,#FFEDD5 45%,#FEF3C7 100%)!important;background-color:#FFF7ED!important}
+html:not(.dark) body main.course-details-page>section{background:linear-gradient(135deg,#FFF7ED 0%,#FFEDD5 50%,#FEF3C7 100%)!important}
+html.dark body main.course-details-page{background:linear-gradient(135deg,#111827 0%,#172554 50%,#312E81 100%)!important;background-color:#111827!important}
+html.dark body main.course-details-page>section{background:linear-gradient(135deg,#111827 0%,#172554 55%,#312E81 100%)!important}
+html.dark body main.course-details-page .course-curriculum-panel{background:linear-gradient(135deg,#BAE6FD 0%,#E9D5FF 55%,#FBCFE8 100%)!important}
+html:not(.dark) body main.course-details-page .course-curriculum-panel{background:linear-gradient(135deg,#FDBA74 0%,#FDE68A 100%)!important}
+
+/* FINAL COURSE DETAIL THEME OVERRIDE */
+html.dark body main.course-details-page .course-curriculum-panel,html.dark body main.course-details-page .course-learning-panel{background:linear-gradient(135deg,#111827 0%,#1E1B4B 55%,#3B0764 100%)!important;background-image:linear-gradient(135deg,#111827 0%,#1E1B4B 55%,#3B0764 100%)!important;background-color:#111827!important;border-color:#6D28D9!important;color:#F8FAFC!important}
+html.dark body main.course-details-page .course-curriculum-panel :is(h1,h2,h3,h4,p,span,label){color:#F8FAFC!important;-webkit-text-fill-color:#F8FAFC!important}
+html.dark body main.course-details-page .course-learning-panel :is(h1,h2,h3,h4,p,span,label){color:#F8FAFC!important;-webkit-text-fill-color:#F8FAFC!important}
+html:not(.dark) body main.course-details-page .course-curriculum-panel,html:not(.dark) body main.course-details-page .course-learning-panel{background:linear-gradient(135deg,#FED7AA 0%,#FDE68A 100%)!important;background-image:linear-gradient(135deg,#FED7AA 0%,#FDE68A 100%)!important;border-color:#F59E0B!important;color:#7C2D12!important}

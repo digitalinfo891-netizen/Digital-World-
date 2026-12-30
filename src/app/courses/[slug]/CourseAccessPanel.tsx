@@ -147,7 +147,7 @@ export default function CourseAccessPanel({
   }
 
   return (
-    <div className="mt-7 rounded-2xl border border-white/20 bg-white/10 p-5 backdrop-blur sm:p-6">
+    <div className="course-access-panel mt-7 rounded-2xl border border-white/20 bg-white/10 p-5 backdrop-blur sm:p-6">
       <div className="flex flex-wrap items-center gap-2">
         {accessType === "FREE" && (
           <span className="rounded-full bg-emerald-400/20 px-3 py-1 text-xs font-extrabold text-emerald-100">

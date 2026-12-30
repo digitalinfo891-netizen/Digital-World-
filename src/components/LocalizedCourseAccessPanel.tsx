@@ -166,7 +166,7 @@ export default function LocalizedCourseAccessPanel({
         )}
 
         {accessType === "MEMBERSHIP" && (
-          <span className="rounded-full bg-blue-400/20 px-3 py-1 text-xs font-extrabold text-blue-100">
+          <span className="rounded-full bg-amber-200 px-3 py-1 text-xs font-extrabold text-slate-900 dark:bg-blue-400/20 dark:text-blue-100">
             {t("lifetimeMembership")}
           </span>
         )}

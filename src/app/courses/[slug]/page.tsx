@@ -280,11 +280,6 @@ export default function CourseDetailsPage() {
         <>
           <section
             className="course-details-hero px-4 py-10 text-white"
-            style={{
-              background:
-                "linear-gradient(115deg, #2446ad 0%, #3157d5 50%, #7047d3 100%)",
-              color: "#ffffff",
-            }}
           >
             <div className="mx-auto max-w-7xl">
               <div className="mb-5 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-blue-100">
@@ -327,7 +322,7 @@ export default function CourseDetailsPage() {
                   />
                 </div>
 
-                <div className="rounded-2xl border border-white/20 bg-white/10 p-6 backdrop-blur">
+                <div className="course-progress-panel rounded-2xl border border-white/20 bg-white/10 p-6 backdrop-blur">
                   <p className="text-xs font-bold uppercase tracking-widest text-blue-100">
                     Your course progress
                   </p>
@@ -352,7 +347,7 @@ export default function CourseDetailsPage() {
           </section>
 
           <section className="mx-auto grid max-w-7xl gap-7 px-4 py-10 sm:px-6 lg:grid-cols-[350px_1fr]">
-            <aside className="h-fit overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <aside className="course-curriculum-panel h-fit overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
               <div className="border-b border-slate-200 p-5 dark:border-slate-800">
                 <h2 className="text-lg font-black">
                   Course Curriculum
@@ -464,7 +459,7 @@ export default function CourseDetailsPage() {
             </aside>
 
             <div className="min-w-0">
-              <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <div className="course-learning-panel overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
                 {!selectedLessonId && !lessonLoading && (
                   <div className="flex min-h-[420px] flex-col items-center justify-center px-6 py-14 text-center">
                     <span className="flex h-20 w-20 items-center justify-center rounded-3xl bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">

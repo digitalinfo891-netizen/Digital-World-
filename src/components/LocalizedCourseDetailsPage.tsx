@@ -246,14 +246,14 @@ export default function CourseDetailsPage({ slug }: { slug: string }) {
   }
 
   return (
-    <main className="course-details-page min-h-screen bg-slate-50 text-slate-900 dark:bg-[#080e1d] dark:text-white">
+    <main className="course-details-page min-h-screen bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 text-slate-900 dark:from-[#080e1d] dark:via-[#111a35] dark:to-[#21143d] dark:text-white">
       {loading && (
         <div className="mx-auto max-w-7xl px-4 py-20 text-center">
           <RefreshCw
             className="mx-auto animate-spin text-blue-600"
             size={32}
           />
-          <p className="mt-4 text-sm text-slate-500">
+          <p className="mt-4 text-sm text-slate-600 dark:text-slate-300">
             {t("loading")}
           </p>
         </div>
@@ -265,7 +265,7 @@ export default function CourseDetailsPage({ slug }: { slug: string }) {
           <h1 className="mt-5 text-2xl font-black">
             {t("unavailable")}
           </h1>
-          <p className="mt-3 text-sm text-slate-500">{error}</p>
+          <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">{error}</p>
           <Link
             href="/courses"
             className="mt-6 inline-flex rounded-xl bg-blue-600 px-5 py-3 font-bold text-white"
@@ -278,7 +278,7 @@ export default function CourseDetailsPage({ slug }: { slug: string }) {
       {!loading && course && (
         <>
           <section
-            className="course-details-hero px-4 py-10 text-white"
+            className="course-details-hero bg-gradient-to-r from-orange-700 via-amber-600 to-yellow-600 px-4 py-10 text-white dark:from-slate-950 dark:via-indigo-950 dark:to-purple-950"
             style={{
               background:
                 "linear-gradient(115deg, #2446ad 0%, #3157d5 50%, #7047d3 100%)",
@@ -351,12 +351,12 @@ export default function CourseDetailsPage({ slug }: { slug: string }) {
           </section>
 
           <section className="mx-auto grid max-w-7xl gap-7 px-4 py-10 sm:px-6 lg:grid-cols-[350px_1fr]">
-            <aside className="h-fit overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <aside className="h-fit overflow-hidden rounded-2xl border border-orange-200 bg-gradient-to-br from-white via-orange-50 to-amber-100 shadow-sm dark:border-indigo-800 dark:bg-gradient-to-br dark:from-slate-900 dark:via-indigo-950 dark:to-purple-950">
               <div className="border-b border-slate-200 p-5 dark:border-slate-800">
                 <h2 className="text-lg font-black">
                   {t("curriculum")}
                 </h2>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
                   {t("selectLesson")}
                 </p>
               </div>
@@ -441,7 +441,7 @@ export default function CourseDetailsPage({ slug }: { slug: string }) {
                                   {lesson.title}
                                 </span>
 
-                                <span className="mt-1 flex items-center gap-1 text-[11px] text-slate-500">
+                                <span className="mt-1 flex items-center gap-1 text-[11px] text-slate-600 dark:text-slate-300">
                                   <Clock3 size={12} />
                                   {formatDuration(lesson.durationSec)}
                                 </span>
@@ -455,7 +455,7 @@ export default function CourseDetailsPage({ slug }: { slug: string }) {
                 ))}
 
                 {course.modules.length === 0 && (
-                  <p className="p-5 text-sm text-slate-500">
+                  <p className="p-5 text-sm text-slate-600 dark:text-slate-300">
                     {t("noModules")}
                   </p>
                 )}
@@ -463,7 +463,7 @@ export default function CourseDetailsPage({ slug }: { slug: string }) {
             </aside>
 
             <div className="min-w-0">
-              <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <div className="overflow-hidden rounded-2xl border border-orange-200 bg-gradient-to-br from-white via-orange-50 to-amber-100 shadow-sm dark:border-indigo-800 dark:bg-gradient-to-br dark:from-slate-900 dark:via-indigo-950 dark:to-purple-950">
                 {!selectedLessonId && !lessonLoading && (
                   <div className="flex min-h-[420px] flex-col items-center justify-center px-6 py-14 text-center">
                     <span className="flex h-20 w-20 items-center justify-center rounded-3xl bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">
@@ -474,7 +474,7 @@ export default function CourseDetailsPage({ slug }: { slug: string }) {
                       {t("startLearning")}
                     </h2>
 
-                    <p className="mt-3 max-w-md text-sm leading-7 text-slate-500">
+                    <p className="mt-3 max-w-md text-sm leading-7 text-slate-600 dark:text-slate-300">
                       {t("chooseLesson")}
                     </p>
                   </div>
@@ -486,7 +486,7 @@ export default function CourseDetailsPage({ slug }: { slug: string }) {
                       size={32}
                       className="animate-spin text-blue-600"
                     />
-                    <p className="mt-4 text-sm text-slate-500">
+                    <p className="mt-4 text-sm text-slate-600 dark:text-slate-300">
                       {t("checkingAccess")}
                     </p>
                   </div>
@@ -504,7 +504,7 @@ export default function CourseDetailsPage({ slug }: { slug: string }) {
                           {t("loginRequired")}
                         </h2>
 
-                        <p className="mt-2 max-w-md text-sm leading-7 text-slate-500">
+                        <p className="mt-2 max-w-md text-sm leading-7 text-slate-600 dark:text-slate-300">
                           {t("signInToAccess")}
                         </p>
 
@@ -523,7 +523,7 @@ export default function CourseDetailsPage({ slug }: { slug: string }) {
                               {t("purchaseRequired")}
                             </h2>
 
-                            <p className="mt-2 max-w-md text-sm leading-7 text-slate-500">
+                            <p className="mt-2 max-w-md text-sm leading-7 text-slate-600 dark:text-slate-300">
                               {t("purchaseInstructions")}
                             </p>
                           </>
@@ -533,7 +533,7 @@ export default function CourseDetailsPage({ slug }: { slug: string }) {
                               {t("membershipRequired")}
                             </h2>
 
-                            <p className="mt-2 max-w-md text-sm leading-7 text-slate-500">
+                            <p className="mt-2 max-w-md text-sm leading-7 text-slate-600 dark:text-slate-300">
                               {t("membershipInstructions")}
                             </p>
 
@@ -550,7 +550,7 @@ export default function CourseDetailsPage({ slug }: { slug: string }) {
                               {t("accessRequired")}
                             </h2>
 
-                            <p className="mt-2 max-w-md text-sm leading-7 text-slate-500">
+                            <p className="mt-2 max-w-md text-sm leading-7 text-slate-600 dark:text-slate-300">
                               {t("freeCourseInstructions")}
                             </p>
 
@@ -569,7 +569,7 @@ export default function CourseDetailsPage({ slug }: { slug: string }) {
                           {t("unableOpenLesson")}
                         </h2>
 
-                        <p className="mt-2 max-w-md text-sm leading-7 text-slate-500">
+                        <p className="mt-2 max-w-md text-sm leading-7 text-slate-600 dark:text-slate-300">
                           {lessonError}
                         </p>
 
@@ -604,7 +604,7 @@ export default function CourseDetailsPage({ slug }: { slug: string }) {
                         {selectedLesson.title}
                       </h2>
 
-                      <p className="mt-2 text-xs font-semibold text-slate-500">
+                      <p className="mt-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
                         {selectedLesson.type} ·{" "}
                         {formatDuration(selectedLesson.durationSec)}
                       </p>
@@ -612,7 +612,7 @@ export default function CourseDetailsPage({ slug }: { slug: string }) {
 
                     <div className="min-h-[320px] p-5 sm:p-7">
                       {selectedLesson.type === "TEXT" && (
-                        <article className="whitespace-pre-wrap text-sm leading-8 text-slate-700 dark:text-slate-200">
+                        <article className="whitespace-pre-wrap text-sm leading-8 text-slate-800 dark:text-slate-100">
                           {selectedLesson.textContent ||
                             t("noLessonText")}
                         </article>

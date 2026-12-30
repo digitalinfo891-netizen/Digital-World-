@@ -1,9 +1,10 @@
-
+﻿
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import BinaryDownlineSection from "@/components/dashboard/BinaryDownlineSection";
 import ReferralSharePanel from "@/components/dashboard/ReferralSharePanel";
 import MyReferralNetwork from "@/components/dashboard/MyReferralNetwork";
+import MilestoneRewardsSection from "@/components/dashboard/MilestoneRewardsSection";
 import PrintPdfButton from "@/components/dashboard/PrintPdfButton";
 
 export const instant = false;
@@ -101,6 +102,8 @@ export default async function RewardsPage() {
 
       <MyReferralNetwork />
 
+      <MilestoneRewardsSection userId={user.id} />
+
       <section className="mt-8">
         <h2 className="mb-4 text-xl font-extrabold text-slate-900">
           Binary Placement Network
@@ -114,3 +117,4 @@ export default async function RewardsPage() {
     </main>
   );
 }
+

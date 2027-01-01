@@ -47,6 +47,16 @@ export default function FloatingWhatsApp({
         </svg>
       ),
     },
+    {
+      name: "Telegram",
+      href: "https://t.me/+V50hghrLbTM2ZTE1",
+      color: "bg-[#26A5E4]",
+      icon: (
+        <svg viewBox="0 0 24 24" className="h-6 w-6" fill="currentColor">
+          <path d="M21.9 4.2 18.6 20c-.25 1.12-.91 1.4-1.84.87l-5.08-3.74-2.45 2.36c-.27.27-.5.5-1.02.5l.36-5.17 9.41-8.5c.41-.36-.09-.56-.63-.2L5.72 13.43.72 11.87c-1.09-.34-1.11-1.09.23-1.61L20.5 2.69c.91-.34 1.71.22 1.4 1.51Z" />
+        </svg>
+      ),
+    },
   ];
 
   return (

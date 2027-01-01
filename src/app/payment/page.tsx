@@ -1,4 +1,3 @@
-
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import PaymentForm from "./PaymentForm";
@@ -85,15 +84,24 @@ function validPrice(value: unknown): number | null {
 export default async function PaymentPage() {
   const user = await requireUser();
 
-  const [userPaymentPermission, entitlement, latestPayment, settings, paymentRecords] =
-    await Promise.all([
-      prisma.user.findUnique({ where: { id: user.id }, select: { canPayWithUsdt: true } }),
+  const [
+    userPaymentPermission,
+    entitlement,
+    confirmedMembershipPayment,
+    latestPayment,
+    settings,
+    paymentRecords,
+  ] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id: user.id },
+      select: { canPayWithUsdt: true },
+    }),
 
-      prisma.entitlement.findFirst({
-        where: {
-          userId: user.id,
-          revokedAt: null,
-          OR: [
+    prisma.entitlement.findFirst({
+      where: {
+        userId: user.id,
+        revokedAt: null,
+        OR: [
           {
             source: "ADMIN",
             grantedById: { not: null },
@@ -108,63 +116,74 @@ export default async function PaymentPage() {
             },
           },
         ],
-        },
-        select: { id: true },
-      }),
+      },
+      select: { id: true },
+    }),
 
-      prisma.payment.findFirst({
-        where: {
-          userId: user.id,
-          purpose: "LIFETIME_MEMBERSHIP",
-          status: {
-            in: ["PENDING", "UNDER_REVIEW"],
-          },
-        },
-        orderBy: { createdAt: "desc" },
-        select: {
-          id: true,
-          amount: true,
-          currency: true,
-          status: true,
-          method: true,
-          network: true,
-          destinationSnapshot: true,
-        },
-      }),
+    // Only a genuinely confirmed lifetime-membership payment counts as paid.
+    // An ADMIN/Credit Activation entitlement does not satisfy this query.
+    prisma.payment.findFirst({
+      where: {
+        userId: user.id,
+        purpose: "LIFETIME_MEMBERSHIP",
+        status: "CONFIRMED",
+      },
+      select: { id: true },
+    }),
 
-      prisma.platformSetting.findMany({
-        where: {
-          key: { in: SETTINGS_KEYS },
+    prisma.payment.findFirst({
+      where: {
+        userId: user.id,
+        purpose: "LIFETIME_MEMBERSHIP",
+        status: {
+          in: ["PENDING", "UNDER_REVIEW"],
         },
-        select: {
-          key: true,
-          value: true,
-        },
-      }),
+      },
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        amount: true,
+        currency: true,
+        status: true,
+        method: true,
+        network: true,
+        destinationSnapshot: true,
+      },
+    }),
 
-      prisma.payment.findMany({
-        where: {
-          userId: user.id,
-        },
-        orderBy: {
-          createdAt: "desc",
-        },
-        select: {
-          id: true,
-          createdAt: true,
-          method: true,
-          network: true,
-          amount: true,
-          currency: true,
-          transactionRef: true,
-          payerReference: true,
-          status: true,
-          adminNote: true,
-          purpose: true,
-          destinationSnapshot: true,
-        },
-      }),
-    ]);
+    prisma.platformSetting.findMany({
+      where: {
+        key: { in: SETTINGS_KEYS },
+      },
+      select: {
+        key: true,
+        value: true,
+      },
+    }),
+
+    prisma.payment.findMany({
+      where: {
+        userId: user.id,
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
+      select: {
+        id: true,
+        createdAt: true,
+        method: true,
+        network: true,
+        amount: true,
+        currency: true,
+        transactionRef: true,
+        payerReference: true,
+        status: true,
+        adminNote: true,
+        purpose: true,
+        destinationSnapshot: true,
+      },
+    }),
+  ]);
 
   const settingMap = new Map(
     settings.map((setting) => [setting.key, setting.value]),
@@ -192,6 +211,7 @@ export default async function PaymentPage() {
     <>
       <PaymentForm
         hasAccess={Boolean(entitlement)}
+        hasConfirmedPayment={Boolean(confirmedMembershipPayment)}
         isDemo={Boolean(user.isDemo)}
         membershipPriceInr={membershipPriceInr}
         membershipEnabled={membershipEnabled}
@@ -218,7 +238,10 @@ export default async function PaymentPage() {
         }
       />
 
-      <div id="payment-history" className="mx-auto max-w-6xl scroll-mt-24 px-4 pb-10 sm:px-6">
+      <div
+        id="payment-history"
+        className="mx-auto max-w-6xl scroll-mt-24 px-4 pb-10 sm:px-6"
+      >
         <PaymentHistory
           payments={paymentRecords.map((payment) => ({
             ...payment,

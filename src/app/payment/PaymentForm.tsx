@@ -125,7 +125,7 @@ function FieldLabel({ children }: { children: React.ReactNode }) {
 
 export default function PaymentForm({
   initialPayment,
-  hasAccess,
+  hasConfirmedPayment,
   isDemo,
   membershipPriceInr,
   membershipEnabled,
@@ -135,7 +135,8 @@ export default function PaymentForm({
   destinations,
 }: {
   initialPayment: PaymentInfo | null;
-  hasAccess: boolean;
+  hasAccess?: boolean;
+  hasConfirmedPayment: boolean;
   isDemo: boolean;
   membershipPriceInr: number | null;
   membershipEnabled: boolean;
@@ -344,7 +345,7 @@ export default function PaymentForm({
 
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_330px]">
           <section className="min-w-0 space-y-6">
-            {hasAccess ? (
+            {hasConfirmedPayment ? (
               <div className="rounded-3xl border border-emerald-200 bg-white p-6 shadow-sm dark:border-emerald-900 dark:bg-slate-900 sm:p-8">
                 <div className="flex items-start gap-4">
                   <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
@@ -358,8 +359,7 @@ export default function PaymentForm({
                       Lifetime access is active
                     </h2>
                     <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                      Your membership payment has been confirmed. You can
-                      continue learning with your included membership courses.
+                      Your lifetime membership payment has been confirmed. No further membership payment is required.
                     </p>
                   </div>
                 </div>

@@ -1,6 +1,6 @@
 
 import { NextResponse } from "next/server";
-import {EntitlementSource,
+import {
   PaymentMethod,
   PaymentPurpose,
   PaymentStatus,
@@ -175,33 +175,21 @@ export async function POST(request: Request) {
       );
     }
 
-    // Check confirmed lifetime membership access.
-    const entitlement = await prisma.entitlement.findFirst({
+    // Credit Activation / ADMIN entitlement grants access, but must not
+    // prevent the user from making a voluntary lifetime membership payment.
+    // Block only when a lifetime membership payment has already been confirmed.
+    const confirmedLifetimePayment = await prisma.payment.findFirst({
       where: {
         userId: user.id,
-        revokedAt: null,
-        OR: [
-          {
-            source: EntitlementSource.ADMIN,
-            grantedById: { not: null },
-          },
-          {
-            source: EntitlementSource.PAYMENT,
-            payment: {
-              is: {
-                status: PaymentStatus.CONFIRMED,
-                purpose: PaymentPurpose.LIFETIME_MEMBERSHIP,
-              },
-            },
-          },
-        ],
+        purpose: PaymentPurpose.LIFETIME_MEMBERSHIP,
+        status: PaymentStatus.CONFIRMED,
       },
       select: { id: true },
     });
 
-    if (entitlement) {
+    if (confirmedLifetimePayment) {
       return NextResponse.json(
-        { error: "Your lifetime access is already active." },
+        { error: "Your lifetime membership payment is already confirmed." },
         { status: 409 },
       );
     }

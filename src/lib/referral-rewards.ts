@@ -8,7 +8,7 @@ import {
 } from "@prisma/client";
 
 const MAX_REFERRAL_LEVEL = 111;
-const MAX_PAID_BONUS_LEVEL = 4;
+const MAX_PAID_BONUS_LEVEL = 15;
 
 const BASE_POINTS: Record<number, number> = {
   1: 5,
@@ -22,6 +22,17 @@ const PAID_BONUS_POINTS: Record<number, number> = {
   2: 10,
   3: 10,
   4: 5,
+  5: 1,
+  6: 1,
+  7: 1,
+  8: 1,
+  9: 1,
+  10: 1,
+  11: 1,
+  12: 1,
+  13: 1,
+  14: 1,
+  15: 1,
 };
 
 type EligibleUser = {
@@ -69,7 +80,7 @@ async function wasPaidAt(
       userId,
       status: PaymentStatus.CONFIRMED,
       purpose: PaymentPurpose.LIFETIME_MEMBERSHIP,
-      createdAt: {
+      verifiedAt: {
         lte: eventAt,
       },
     },
@@ -114,9 +125,9 @@ async function hasLegacyDirectPaidBonus(
  * - Awarded to eligible ancestors at levels 1–111.
  *
  * PAID_BONUS rewards:
- * - Awarded to historically paid eligible ancestors at levels 1–4.
+ * - Awarded to historically paid eligible ancestors at levels 1–15.
  * - Also awarded to the newly paid member for qualifying existing
- *   historically paid descendants at levels 1–4.
+ *   historically paid descendants at levels 1–15.
  *
  * All relationship rewards are lifetime-idempotent through referralRewardKey.
  */
@@ -257,7 +268,7 @@ export async function processMembershipReferralRewards(
       userId: true,
       status: true,
       purpose: true,
-      createdAt: true,
+      verifiedAt: true,
       user: {
         select: {
           id: true,
@@ -302,7 +313,18 @@ export async function processMembershipReferralRewards(
     };
   }
 
-  const eventAt = payment.createdAt;
+  if (!payment.verifiedAt) {
+    return {
+      processed: false,
+      reason: "PAYMENT_VERIFICATION_TIME_MISSING",
+      paymentId,
+      attemptedRewards: 0,
+      insertedRewards: 0,
+      attemptedPoints: 0,
+    };
+  }
+
+  const eventAt = payment.verifiedAt;
   const member = payment.user;
 
   if (!isEligibleAt(member, eventAt)) {
@@ -346,7 +368,7 @@ export async function processMembershipReferralRewards(
     if (!ancestor) break;
 
     if (isEligibleAt(ancestor, eventAt)) {
-      // Paid bonus applies only to levels 1–4.
+      // Paid bonus applies only to levels 1–15.
       if (
         level <= MAX_PAID_BONUS_LEVEL &&
         (await wasPaidAt(tx, ancestor.id, eventAt))
@@ -385,7 +407,7 @@ export async function processMembershipReferralRewards(
 
   // ------------------------------------------------------------
   // 2. The newly paid member receives PAID_BONUS for qualifying
-  //    existing paid descendants up to four referral levels.
+  //    existing paid descendants up to fifteen referral levels.
   // ------------------------------------------------------------
 
   const descendantVisited = new Set<string>([member.id]);

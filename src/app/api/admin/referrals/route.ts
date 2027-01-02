@@ -339,9 +339,11 @@ export async function GET(request: NextRequest) {
         OR COALESCE("referrerCode", '') ILIKE '%' || ${search} || '%'
     `;
 
+    const paidBonusLevelRows = await prisma.$queryRaw<{referralLevel:number;rewardCount:number;referrerCount:number;paidBonusPoints:number}[]>`SELECT levels.level::int AS "referralLevel", COUNT(ledger."userId")::int AS "rewardCount", COUNT(DISTINCT ledger."userId")::int AS "referrerCount", COALESCE(SUM(ledger."points"),0)::int AS "paidBonusPoints" FROM generate_series(1,15) AS levels(level) LEFT JOIN "RewardLedger" ledger ON ledger."referralLevel"=levels.level AND ledger."type"='REFERRAL_BONUS' AND ledger."referralComponent"='PAID_BONUS' GROUP BY levels.level ORDER BY levels.level ASC`; const paidBonusLevels=paidBonusLevelRows.map(row=>({level:row.referralLevel,rewardCount:row.rewardCount,referrerCount:row.referrerCount,paidBonusUsdt:Number((row.paidBonusPoints/100).toFixed(2))})); const paidBonusTotalUsdt=Number(paidBonusLevels.reduce((sum,row)=>sum+row.paidBonusUsdt,0).toFixed(2));
     const total = countRows[0]?.total ?? 0;
 
     return NextResponse.json({
+      paidBonusSummary: { levels: paidBonusLevels, totalUsdt: paidBonusTotalUsdt },
       referrals,
       pagination: {
         page,

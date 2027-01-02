@@ -63,6 +63,10 @@ type ApiResponse = {
     rewarded: number;
     reviewNeeded: number;
   };
+  paidBonusSummary?: {
+    levels: { level: number; rewardCount: number; referrerCount: number; paidBonusUsdt: number }[];
+    totalUsdt: number;
+  };
 };
 
 const formatDate = (value: string | null) =>
@@ -215,6 +219,32 @@ export default function ReferralsManager() {
             </article>
           );
         })}
+      </section>
+
+      <section className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm dark:border-emerald-900 dark:bg-slate-900">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">Paid Bonus Level Summary</h2>
+            <p className="text-sm text-slate-500 dark:text-slate-400">Global PAID_BONUS rewards across referral levels 1–15</p>
+          </div>
+          <div className="rounded-xl bg-emerald-50 px-4 py-3 dark:bg-emerald-950/40">
+            <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">Total Paid Bonus</p>
+            <p className="text-2xl font-extrabold text-emerald-700 dark:text-emerald-300">${(data?.paidBonusSummary?.totalUsdt ?? 0).toFixed(2)} USDT</p>
+          </div>
+        </div>
+        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          {Array.from({ length: 15 }, (_, index) => {
+            const item = data?.paidBonusSummary?.levels.find((level) => level.level === index + 1);
+            return (
+              <div key={index + 1} className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
+                <p className="text-sm font-bold text-slate-700 dark:text-slate-200">Level {index + 1}</p>
+                <p className="mt-2 text-xl font-extrabold text-emerald-700 dark:text-emerald-300">${(item?.paidBonusUsdt ?? 0).toFixed(2)} USDT</p>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Rewards: {item?.rewardCount ?? 0}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Referrers: {item?.referrerCount ?? 0}</p>
+              </div>
+            );
+          })}
+        </div>
       </section>
 
       <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900 sm:p-5">
